@@ -1,0 +1,154 @@
+# MevzuatAI kaynak tanımları (M1).
+# Katman 1-2 belgeler resmî sitelerdeki güncel listelerden KEŞFEDİLİR; burada yalnızca
+# keşif noktaları, Katman 1'in brief'te adı geçen temel kanunları ve filtre kuralları var.
+
+crawler:
+  delay_seconds: 2.0
+  retries: 3
+  timeout_seconds: 90
+
+# Katman 1: brief'te adıyla istenen temel kanunlar (mevzuat.gov.tr kimlikleri).
+explicit:
+  - title: Yükseköğretim Kanunu
+    short_name: 2547 SK
+    mevzuat: {tur: 1, tertip: 5, numara: 2547}
+    doc_type: kanun
+    student_levels: [onlisans, lisans, lisansustu]
+  - title: Yükseköğretim Personel Kanunu
+    short_name: 2914 SK
+    mevzuat: {tur: 1, tertip: 5, numara: 2914}
+    doc_type: kanun
+
+discovery:
+  # YÖK Eğitim-Öğretim Dairesi mevzuat sayfası: öğrenciye dönük kanun/yönetmelik/usul-esas listesi.
+  - name: yok_egitim_mevzuat
+    kind: link_page
+    url: https://egitim.yok.gov.tr/tr/page/594
+    filter: exclude_only
+  - name: yok_egitim_ogrenci_islemleri
+    kind: link_page
+    url: https://egitim.yok.gov.tr/tr/page/492
+    filter: exclude_only
+  - name: yok_egitim_ilkeler
+    kind: link_page
+    url: https://egitim.yok.gov.tr/tr/page/486
+    filter: exclude_only
+  # YÖK ana mevzuat sayfası: personel/teşkilat belgeleri de içerir, öğrenci filtresi uygulanır.
+  - name: yok_mevzuat
+    kind: link_page
+    url: https://www.yok.gov.tr/tr/page/mevzuat-aYrMB
+    filter: include_and_exclude
+  # mevzuat.gov.tr başlık araması: listede bulunmayan öğrenci mevzuatını tamamlamak için.
+  - name: mevzuat_search
+    kind: mevzuat_search
+    filter: include_and_exclude
+    queries:
+      - {ifade: "Öğrenci Disiplin", mevzuat_tur: Yonetmelik, yonetmelik_tur: TumYonetmelik, title_must: ["yuksekogretim"]}
+      - {ifade: "Yükseköğretim Kurumları", mevzuat_tur: Yonetmelik, yonetmelik_tur: TumYonetmelik}
+      - {ifade: "Öğrenci", mevzuat_tur: Yonetmelik, yonetmelik_tur: KurumVeKurulusYonetmeligi, title_must: ["yuksekogretim"]}
+      - {ifade: "Lisansüstü", mevzuat_tur: Yonetmelik, yonetmelik_tur: KurumVeKurulusYonetmeligi}
+
+# Başlık filtreleri (Türkçe karakterden bağımsız, küçük harf eşleşmesi).
+relevance:
+  include_keywords:
+    - ogrenci
+    - lisans
+    - onlisans
+    - egitim ve ogretim
+    - egitim-ogretim
+    - egitim ogretim
+    - ogretim program
+    - degisim program
+    - diploma
+    - denklik
+    - katki pay
+    - ogrenim ucret
+    - yabanci dil
+    - uzaktan ogretim
+    - acik yuksekogretim
+    - yatay gecis
+    - disiplin
+    - engelli
+    - uygulamali egitim
+    - mikro yeterlilik
+    - yuksekogretim kanunu
+    - egitim program
+    - vakif yuksekogretim kurumlari yonetmeligi
+    - yayin etigi
+    - mediko-sosyal
+  exclude_keywords:
+    - personel
+    - devlet memurlari
+    - gorevde yukselme
+    - kadro
+    - atama
+    - doner sermaye
+    - teminat hesab
+    - ihale
+    - teskilat
+    - docentlik
+    - akademik tesvik
+    - ogretim uyeligine
+    - ogretim elemani
+    - arastirma gorevli
+    - arastirmaci
+    - kamu ihale
+    - konservatuvar
+    - turk silahli kuvvetleri
+    - ceza infaz
+    - tipta uzmanlik
+    - dis hekimliginde uzmanlik
+    - ukrayna
+    - aydinlatma metni
+    - kvkk
+    - unvan verilmesi
+    - tuzugu
+    - sura
+    - mevzuat hazirlama
+    - teknoloji transfer
+    - bulus
+    - ortak uygulama ve arastirma merkez
+    - saglik calisanlarina
+    - danisma kurulu
+    - kalite guvencesi
+    - bilimsel arastirma projeleri
+    - ozel hesab
+    # kuruma özel (askerî/kolluk/enstitü) yönetmelikler: bu üniversitenin öğrencilerine uygulanmaz
+    - milli savunma universitesi
+    - polis akademisi
+    - jandarma
+    - sahil guvenlik
+    - stratejik arastirmalar enstitusu
+    - amme idaresi
+
+# Belge türü kuralları (başlıkta ilk eşleşen kazanır).
+type_rules:
+  - {pattern: "katki pay", doc_type: cb_karari}
+  - {pattern: "cumhurbaskani karar", doc_type: cb_karari}
+  - {pattern: "yonetmeli", doc_type: yonetmelik}
+  - {pattern: "usul ve esas", doc_type: usul_esas}
+  - {pattern: "esaslar", doc_type: usul_esas}
+  - {pattern: "ilkeler", doc_type: usul_esas}
+  - {pattern: "esdegerlik", doc_type: usul_esas}
+  - {pattern: "yonerge", doc_type: yonerge}
+  - {pattern: "kanun", doc_type: kanun}
+
+# Katman 3-4: üniversite ve fakülte kaynakları. Ekip tarafından doldurulacak.
+# Ayrıca data/inbox/ klasörüne bırakılan PDF/DOCX dosyaları otomatik işlenir
+# (isteğe bağlı aynı adlı .yaml yan dosyasıyla başlık/tür/katman verilebilir).
+local_sources:
+  - title: TODO Üniversite Önlisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği
+    url: TODO
+    doc_type: yonetmelik
+    layer: 3
+    institution: TODO Üniversite adı
+  - title: TODO Fakülte yönergesi
+    url: TODO
+    doc_type: yonerge
+    layer: 4
+    institution: TODO Fakülte adı
+  - title: TODO Fakülte SSS sayfası
+    url: TODO
+    doc_type: sss
+    layer: 4
+    institution: TODO Fakülte adı
