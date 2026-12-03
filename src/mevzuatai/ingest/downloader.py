@@ -18,7 +18,7 @@ from mevzuatai.ingest.sources import Candidate, MevzuatKey
 log = logging.getLogger(__name__)
 
 _RG_RE = re.compile(
-    r"Resm[iî] Gazete Tarihi:\s*(\d{1,2}\.\d{1,2}\.\d{4})\s*Resm[iî] Gazete Sayısı:\s*([\d\s/A-Za-zü()]+?)(?:\s{2,}|<|$)"
+    r"Resm[iî] Gazete Tarihi:\s*(\d{1,2}\.\d{1,2}\.\d{4})\s*Resm[iî] Gazete Sayısı:\s*(\d+(?:\s*\(\w+\))?)"
 )
 _KABUL_RE = re.compile(r"Kabul Tarihi:\s*(\d{1,2}\.\d{1,2}\.\d{4})")
 
@@ -110,6 +110,8 @@ def download_candidate(
         entry.content_type = res.content_type
         entry.meta["final_url"] = res.final_url
         if "resmigazete.gov.tr" in c.url:
+            if m := re.search(r"/(\d{4})(\d{2})(\d{2})-\d+\.(?:htm|pdf)", c.url):
+                entry.meta["rg_tarih"] = f"{m.group(3)}.{m.group(2)}.{m.group(1)}"
             entry.meta["note"] = (
                 "Resmî Gazete ilk yayım metni; sonraki değişiklikler işlenmemiş olabilir"
             )
@@ -166,6 +168,13 @@ def _download_mevzuat(
         entry.content_type = "text/html"
         entry.meta["note"] = "PDF yok; mevzuat.gov.tr HTML metni kullanıldı"
         entry, changed = manifest.record_download(entry, iframe.content, raw_root, ".html")
+        if detail.doc_url and entry.raw_path:
+            doc = client.fetch(detail.doc_url, use_cache=False)
+            if doc.status < 400 and len(doc.content) > 1000:
+                suffix = ".docx" if detail.doc_url.lower().endswith(".docx") else ".doc"
+                doc_path = Path(entry.raw_path).with_suffix(suffix)
+                doc_path.write_bytes(doc.content)
+                entry.meta["doc_path"] = str(doc_path)
     if iframe_ok and entry.raw_path:
         html_path = Path(entry.raw_path).with_suffix(".html")
         html_path.write_bytes(iframe.content)

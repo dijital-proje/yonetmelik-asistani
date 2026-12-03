@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 from mevzuatai.core.config import Settings, load_yaml
@@ -82,7 +83,39 @@ def run_ingest(settings: Settings, limit: int | None = None) -> dict[str, Any]:
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     write_manual_downloads(settings, failed)
+    write_ingest_report(settings, manifest, report)
     return report
+
+
+def write_ingest_report(settings: Settings, manifest: Manifest, report: dict[str, Any]) -> None:
+    entries = sorted(manifest.entries.values(), key=lambda e: (e.layer, e.doc_type, e.title))
+    lines = [
+        "# Veri Toplama Raporu (M1)",
+        "",
+        f"_Son çalıştırma: {report['run_at'][:16].replace('T', ' ')} UTC — `make ingest` ile yeniden üretilir._",
+        "",
+        f"- Manifest durumu: {report['manifest_summary']}",
+        f"- Elenen aday: {len(report['rejected'])} (öğrenci dışı konu veya yinelenen)",
+        f"- Keşif hataları: {len(report['discovery_errors'])}",
+        "",
+        "## İndirilen belgeler",
+        "",
+        "| Katman | Tür | Belge | Biçim | RG tarihi | Sürüm | Durum |",
+        "|---:|---|---|---|---|---:|---|",
+    ]
+    for e in entries:
+        fmt = Path(e.raw_path).suffix.lstrip(".") if e.raw_path else "–"
+        lines.append(
+            f"| {e.layer} | {e.doc_type.value} | [{e.title}]({e.url}) | {fmt} | "
+            f"{e.meta.get('rg_tarih', '–')} | {e.version} | {e.status}{' – ' + e.reason if e.reason else ''} |"
+        )
+    lines += ["", "## Elenen adaylar", "", "| Belge | Kaynak | Neden |", "|---|---|---|"]
+    lines += [f"| {r['title']} | {r['origin']} | {r['reason']} |" for r in report["rejected"]]
+    if report["discovery_errors"]:
+        lines += ["", "## Keşif hataları", ""]
+        lines += [f"- {d['source']}: {d['error']}" for d in report["discovery_errors"]]
+    path = settings.data_dir.parent / "docs" / "ingest_report.md"
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def write_manual_downloads(settings: Settings, failed: list[dict[str, Any]]) -> None:
