@@ -62,3 +62,13 @@ kanunun numarasıyla `X2880-G1` biçiminde tutulur. Numarasız "Geçici Madde �
 ekini alır. Madde yerine numaralı bentlerle yazılmış YÖK ilke/esas belgelerinde bentler
 madde sayılır (`A-3` = A bölümü 3. bent). Hiç yapı bulunamazsa başlık/paragraf bazlı `B1`, `B2`…
 bölümleri oluşturulur ve raporda işaretlenir.
+
+## D-011 · Atıf grafı: regex tabanlı çözücü, dış düğümler, iki aşamalı doğrulama (M3)
+Atıf çıkarımı tamamen kural tabanlıdır (`graph/citations.py`): kanun numarası, bağlamsal "bu/aynı",
+zincir ve liste atıfları, başlıkla anılan korpus belgeleri. Değiştiren işlemler korpusta olmadığından
+`ext:kanun:<no>:md<n>` / `ext:rg:<tarih>:<sayı>` dış düğümleriyle temsil edilir. Grafik hem JSONL
+(çevrimdışı/tekrarlanabilir) hem PostgreSQL `edges` tablosu olarak saklanır. Doğruluk iki ayrı 50'lik
+örnekle ölçüldü. İlki hataları bulmak için kullanıldığından raporlanan değer ikinci, bağımsız
+örnektir (%90). LLM destekli çözümleme Faz 2'ye bırakıldı: regex ile %90 kabul için yeterli, LLM
+çağrısı ise tekrarlanabilirliği düşürüyor.
+Alternatifler: LLM ile tam çıkarım (yavaş, deterministik değil), Neo4j (Faz 1'de gereksiz bağımlılık).

@@ -1,7 +1,7 @@
 # İlerleme
 
 ## Son durum
-- **Aktif kilometre taşı:** M3 — Atıf grafı (M0 Docker build'i doğrulanıyor)
+- **Aktif kilometre taşı:** M4 — İndeksleme ve getirme
 - **Son güncelleme:** 2026-12-03
 
 ## Makine durumu (2026-12-03)
@@ -21,10 +21,11 @@
 ## Kilometre taşları
 | # | Durum | Not |
 |---|---|---|
-| M0 | kod tamam; `make up` doğrulaması bekliyor | uv, ruff/mypy/pytest, compose, Makefile, CI, çekirdek arayüzler |
+| M0 | ✔ tamam | `make up`: postgres, qdrant, api, web container'ları sağlıklı; `make test` geçiyor; API container'ı host Ollama'ya erişiyor |
 | M1 | ✔ tamam | 35 belge indirildi (katman 1: 5, katman 2: 30), 0 başarısız, 77 aday gerekçeyle elendi → `docs/ingest_report.md` |
 | M2 | ✔ tamam | 35/35 belge ayrıştırıldı, 963 madde; 8 belgede madde sayısı orijinalle doğrulandı → `docs/parse_report.md`, `docs/parse_verification.md` |
-| M3–M11 | bekliyor | |
+| M3 | ✔ tamam | 809 kenar (atıf 323, dayanak 32, değiştirir 406, kaldırır 48); 259/355 atıf korpus içine çözüldü; bağımsız 50'lik örnekte doğruluk %90 → `docs/graph_report.md` |
+| M4–M11 | bekliyor | |
 
 ## Bilinen sorunlar / engeller
 - **Öğrenci Disiplin Yönetmeliği bulunamadı** (D-006). Disiplin hükümleri 2547 md. 54'te mevcut. Ekip teyit etmeli.
