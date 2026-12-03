@@ -47,5 +47,20 @@ def ingest(
         typer.echo(f"  BAŞARISIZ {f['title']}: {f['reason']}")
 
 
+@app.command()
+def parse(
+    only: str = typer.Option("", help="Yalnızca bu belge kimliği"),
+    verbose: bool = typer.Option(False, "-v"),
+) -> None:
+    """M2: indirilen belgeleri maddelere ayrıştır."""
+    from mevzuatai.core.config import get_settings
+    from mevzuatai.parse.pipeline import run_parse
+
+    _setup_logging(verbose)
+    stats = run_parse(get_settings(), only=only or None)
+    ok = [s for s in stats if not s.error]
+    typer.echo(f"Ayrıştırılan: {len(ok)}/{len(stats)}  Toplam madde: {sum(s.articles for s in ok)}")
+
+
 if __name__ == "__main__":
     app()
