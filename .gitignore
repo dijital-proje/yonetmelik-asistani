@@ -19,3 +19,4 @@ web/dist/
 .DS_Store
 *.log
 data/graph/
+data/index/
