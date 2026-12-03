@@ -72,3 +72,37 @@ zincir ve liste atıfları, başlıkla anılan korpus belgeleri. Değiştiren i�
 örnektir (%90). LLM destekli çözümleme Faz 2'ye bırakıldı: regex ile %90 kabul için yeterli, LLM
 çağrısı ise tekrarlanabilirliği düşürüyor.
 Alternatifler: LLM ile tam çıkarım (yavaş, deterministik değil), Neo4j (Faz 1'de gereksiz bağımlılık).
+
+## D-012 · Getirme hattı (M4)
+Dense `bge-m3` + Türkçe BM25 (F5 kök kısaltma, Qdrant IDF değiştiricisi) RRF ile birleştirilir;
+madde düzeyinde toplanıp `bge-reranker-v2-m3` ile yeniden sıralanır; ardından atıf grafından en fazla
+4 madde eklenir. Reranker'a **genişletilmiş sorgu** verilir: öğrenci asistanı bağlamında eşanlamlı
+terimler (ör. "kınama" → "öğrenci disiplin cezası") personel hükümleri yerine öğrenci hükümlerini öne
+çıkarır. Duman testinde etkisi: MRR 0,854 → 0,850 (fark yok), "kınama" sorusunda md. 54 birinci sıraya
+yükseldi. Alternatif: yalnızca dense (AR-2'de ölçülecek); BGE-M3'ün kendi sparse çıktısı (FlagEmbedding
+bağımlılığı ve indeks boyutu nedeniyle Faz 1'de BM25 tercih edildi).
+
+## D-013 · Cevap üretimi: kısa kaynak etiketleri + deterministik atıf biçimi (M5)
+LLM'den `[K1]`, `[K1, f.2]` etiketleri istenir. Brief'in `[Belge kısa adı, md. X/f. Y]` biçimine
+dönüşümü kod yapar (`render_citations`). Gerekçe: 7B yerel model uzun atıf biçimlerini tutarlı
+üretemiyor ve madde numarası uydurabiliyor; etiket→madde eşlemesi deterministik olduğundan atıftaki
+belge/madde numarası uydurulamaz. Küçük modelin ürettiği varyantlar (`[1, f.2]`, `[K2, md.18]`)
+toleranslı regex ile yakalanır.
+İstem: talimatlar kaynaklardan önce; tek bir "biçim örneği" **korpus dışı uydurma bir kütüphane
+yönergesiyle** verilir. Mevzuattan alınan örnek cevaplar modelce kopyalandı (gözlendi), soyut
+şablon ise kaliteyi düşürdü. "BULUNAMADI" kuralı yalnızca "hiçbir kaynak ilgili değilse" koşuluyla ve
+bir kez verilir; kullanıcı mesajının sonunda tekrar edilince 7B model cevap kaynakta olsa bile
+BULUNAMADI yazıyordu (gözlendi).
+Kaynak seçimi: önce alaka skoruna göre (en iyinin %15'inden zayıflar elenir, en fazla 6), sonra norm
+hiyerarşisine göre sıralama. Yalnızca hiyerarşiye göre sıralamak ilgisiz kanun maddelerini K1 yapıyordu.
+
+## D-014 · Doğrulama katmanı: hibrit (kural + LLM hakem) (M5)
+Cevap cümlelere bölünür. Her etiketli cümle için önce deterministik kural uygulanır: cümledeki tüm
+sayılar (rakam/yazıyla) atıf yapılan **tek bir fıkrada** geçmeli ve içerik köklerinin ≥%60'ı o fıkrada
+bulunmalı. Kuralı geçemeyenler LLM hakemine (aynı yerel model, JSON çıktı) gider. Desteklenmeyen ve
+etiketsiz cümleler çıkarılır; "öğrenci işlerine danışın" türü tavsiye cümleleri korunur. Güven skoru =
+0,6 × desteklenen cümle oranı + 0,4 × en iyi reranker olasılığı.
+Gerekçe: 7B hakem doğru cümleleri de reddedebiliyordu (gözlendi: "yedi yıl" cümlesi). Kural hem yanlış
+negatifleri hem gecikmeyi azaltır. Kuralın madde yerine fıkra düzeyinde çalışması, uzun maddelerde genel
+kelimelerin her zaman örtüşmesini engeller. AR-5'te `none` / `rule` / `llm` / `hybrid` karşılaştırılır.
+Reranker çıktısı sentence-transformers'ta sigmoid uygulanmış olasılıktır; "getirme boş" eşiği 0,02.

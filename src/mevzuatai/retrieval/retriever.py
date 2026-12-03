@@ -55,6 +55,7 @@ class RetrievedArticle:
     cited_from: str | None = None
     chunk_ids: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    passage: str | None = None  # best-matching chunk text (without its header line)
 
     @property
     def norm_rank(self) -> int:
@@ -228,7 +229,8 @@ class Retriever:
                 doc, art = self.registry.get(aid)  # type: ignore[misc]
                 best_chunk = payloads[art_chunks[aid][0]]["text"]
                 passages.append(best_chunk[:2000])
-            scores = self.reranker.score(query, passages)
+            # Rerank with the expanded query so that synonym terms (student framing) count.
+            scores = self.reranker.score(expanded, passages)
             art_scores = dict(zip(cands, scores, strict=True))
             ranked = sorted(cands, key=lambda a: -art_scores[a])
             debug["reranked"] = len(cands)
@@ -236,8 +238,16 @@ class Retriever:
         results: list[RetrievedArticle] = []
         for aid in ranked[: cfg.final_k]:
             doc, art = self.registry.get(aid)  # type: ignore[misc]
+            chunks = art_chunks.get(aid, [])
+            best = payloads[chunks[0]]["text"] if chunks else None
             results.append(
-                RetrievedArticle(art, doc, art_scores[aid], chunk_ids=art_chunks.get(aid, []))
+                RetrievedArticle(
+                    art,
+                    doc,
+                    art_scores[aid],
+                    chunk_ids=chunks,
+                    passage=best.split("\n", 1)[-1] if best else None,
+                )
             )
 
         if cfg.citation_expansion and self.graph is not None:
