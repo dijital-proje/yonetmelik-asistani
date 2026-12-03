@@ -62,5 +62,20 @@ def parse(
     typer.echo(f"Ayrıştırılan: {len(ok)}/{len(stats)}  Toplam madde: {sum(s.articles for s in ok)}")
 
 
+@app.command()
+def graph(
+    no_db: bool = typer.Option(False, "--no-db", help="PostgreSQL'e yazma"),
+    verbose: bool = typer.Option(False, "-v"),
+) -> None:
+    """M3: atıf grafını çıkar."""
+    from mevzuatai.core.config import get_settings
+    from mevzuatai.graph.pipeline import run_graph
+
+    _setup_logging(verbose)
+    stats = run_graph(get_settings(), use_postgres=not no_db)
+    for k, v in stats.items():
+        typer.echo(f"{k}: {v}")
+
+
 if __name__ == "__main__":
     app()

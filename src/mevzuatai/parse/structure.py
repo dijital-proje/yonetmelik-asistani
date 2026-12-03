@@ -51,6 +51,7 @@ END_MARKERS = (
     "kanuna ek ve degisiklik getiren mevzuatin",
     "yururluge giris tarihini gosterir liste",
     "ek ve degisiklik getiren mevzuatin",
+    "gosterir liste",
 )
 
 _KIND_MAP = {"değişik": "degisik", "mülga": "mulga", "ek": "ek", "iptal": "iptal"}
