@@ -39,9 +39,7 @@ class Settings(BaseSettings):
     admin_password_hash: str | None = None
     session_secret: str = "change-me"
 
-    user_agent: str = (
-        "MevzuatAI-AcademicProject/0.1 (university course project; higher-education regulation research)"
-    )
+    user_agent: str = "MevzuatAI-AcademicProject/0.1 (university course project; higher-education regulation research)"
 
     @property
     def raw_dir(self) -> Path:

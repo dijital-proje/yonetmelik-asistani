@@ -71,8 +71,27 @@ class Paragraph(BaseModel):
     number: int
     text: str
     clauses: list[Clause] = Field(default_factory=list)
+    label: str | None = None  # letter label in laws citing "(c) fıkrası" (2547 md. 44)
     explicit: bool = True  # False when number was inferred from line breaks
     amendments: list[AmendmentNote] = Field(default_factory=list)
+
+
+def display_article_number(number: str) -> str:
+    """'G1' -> 'Geçici 1', 'E3' -> 'Ek 3', 'X2880-G1' -> '2880 s. Kanun geçici 1',
+    'A-3' -> 'A-3' (item-numbered documents), 'B2' -> 'Bölüm 2' (unstructured)."""
+    import re
+
+    if m := re.fullmatch(r"X(\w+)-(.+)", number):
+        return f"{m.group(1)} s. Kanun {display_article_number(m.group(2)).lower()}"
+    if m := re.fullmatch(r"G0\.(\d+)", number):
+        return f"Numarasız geçici ({m.group(1)})"
+    if re.fullmatch(r"G\d.*", number):
+        return f"Geçici {number[1:]}"
+    if re.fullmatch(r"E\d.*", number):
+        return f"Ek {number[1:]}"
+    if re.fullmatch(r"B\d+", number):
+        return f"Bölüm {number[1:]}"
+    return number
 
 
 class Article(BaseModel):
@@ -93,11 +112,7 @@ class Article(BaseModel):
 
     @property
     def display_number(self) -> str:
-        if self.number.startswith("G"):
-            return f"Geçici {self.number[1:]}"
-        if self.number.startswith("E"):
-            return f"Ek {self.number[1:]}"
-        return self.number
+        return display_article_number(self.number)
 
 
 class DocumentVersion(BaseModel):
