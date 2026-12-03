@@ -1,0 +1,59 @@
+no,kaynak,atif_metni,cozulen_hedef,hedef_baslik,hedef_ipucu,dogru_mu,dogru_hedef,not
+1,mvz-1-5-2547:md58,aynı Kanunun 4 üncü maddesinin (B) bendine,,,657 sayılı Kanun md. 4 (b.B),evet,,korpus dışı kanun; hedef ipucu doğru
+2,egitim-yuksekogretim-kurumlarinda-uzaktan-ogretime-iliski:md14,2547 sayılı Kanunun 46 ncı maddesine,mvz-1-5-2547:md46,"2547 SK md. 46 – Cari hizmet maliyetinin hesaplanması, öğrenci katkı payları ve öğrenim ücretleri",2547 sayılı Kanun md. 46,evet,,
+3,mvz-1-5-2547:mdE27,3843 sayılı Kanunun 12 nci maddesinde,mvz-1-5-3843:md12,3843 sayılı Kanun md. 12 – Fazla Çalışma Ücreti,3843 sayılı Kanun md. 12,evet,,
+4,mvz-1-5-2547:mdG78,ek 30 uncu madde,mvz-1-5-2547:mdE30,2547 SK md. Ek 30 – ,bu belge md. E30,evet,,
+5,mvz-1-5-2547:mdG56,1111 sayılı Askerlik Kanununun 35 inci maddesi,,,1111 sayılı Kanun md. 35,evet,,korpus dışı kanun; hedef ipucu doğru
+6,mvz-1-5-2547:md34,2914 sayılı Kanunun 16 ncı maddesine,mvz-1-5-2914:md16,2914 SK md. 16 – Yabancı öğretim elemanlarına ödenecek ücretler: 6,2914 sayılı Kanun md. 16,evet,,
+7,mvz-7-5-21510:md18,2547 sayılı Kanunun ek 46 ncı maddesi,mvz-1-5-2547:mdE46,2547 SK md. Ek 46 – ,2547 sayılı Kanun md. E46,evet,,
+8,mvz-1-5-2547:mdX4702-G1,657 sayılı Kanunun 125 inci maddesinin,,,657 sayılı Kanun md. 125,hayir,kaynak yanlış,2547 sonundaki 'yürürlükten kaldırılan hükümler' tablosu son maddeye karışmış (ayrıştırma sınırı)
+9,mvz-1-5-2547:md58,631 sayılı Memurlar ve Diğer Kamu Görevlilerinin Mali ve Sosyal Haklarında Düzenlemeler ile Bazı Kanun ve Kanun Hükmünde Kararnamelerde Değişiklik Yapılması Hakkında Kanun Hükmünde Kararnamenin 16 ncı maddesi,,,631 sayılı Kanun md. 16,evet,,korpus dışı kanun; hedef ipucu doğru
+10,mvz-1-5-2547:md36,2914 sayılı Kanunun 11 inci maddesinin dördüncü fıkrası,mvz-1-5-2914:md11,2914 SK md. 11 – Ek ders ücreti,2914 sayılı Kanun md. 11 (f.4),evet,,
+11,mvz-7-5-8315:md3,4702 sayılı Kanununla 45’nci maddesine,,,4702 sayılı Kanun md. 45,hayir,2547 md. 45,"'4702 sayılı Kanunla 45’nci maddesine eklenen': madde 2547'ye ait, 4702 değiştiren kanun"
+12,mvz-7-5-21475:mdG1,8 inci maddede,mvz-7-5-21475:md8,Yabancı Dil Öğretimi ve Yabancı… md. 8 – Yabancı dille öğretim ve yabancı dil hazırlık sınıfı,bu belge md. 8,evet,,
+13,mvz-1-5-2914:mdG3,bu Kanunun 5 inci maddesine,mvz-1-5-2914:md5,2914 SK md. 5 – Gösterge tablosu ve ek göstergeler,bu belge md. 5,evet,,
+14,mvz-1-5-2914:mdG10,Ek 4 üncü maddenin birinci fıkrasına,mvz-1-5-2914:mdE4,2914 SK md. Ek 4 – Akademik teşvik ödeneği,bu belge md. E4 (f.1),evet,,
+15,www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md5,3843 sayılı Kanunun 7 nci maddesinden,mvz-1-5-3843:md7,3843 sayılı Kanun md. 7 – Öğrenim Ücreti,3843 sayılı Kanun md. 7,evet,,
+16,www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md1,10 uncu maddede,www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md10,2025-2026 Eğitim-Öğretim Yılında Yükseköğretim Kurumlarında… md. 10 – Süresinde mezun olamayan öğrencilerin katkı payı ve öğrenim ücreti tutarları,bu belge md. 10,evet,,
+17,mvz-1-5-2547:mdE11,Bu Kanunun 47 nci maddesinde,mvz-1-5-2547:md47,2547 SK md. 47 – Sosyal hizmetler,bu belge md. 47,evet,,
+18,mvz-1-5-2914:mdG2,1765 sayılı Üniversite Personel Kanununun değişik 16 ncı maddesi,,,1765 sayılı Kanun md. 16,evet,,korpus dışı kanun; hedef ipucu doğru
+19,mvz-1-5-2547:mdG78,50 nci maddenin birinci fıkrasının,mvz-1-5-2547:md50,2547 SK md. 50 – Lisans üstü öğretim,bu belge md. 50 (f.1),evet,,
+20,mvz-7-5-21510:mdG2,5 inci maddenin birinci fıkrasının,mvz-7-5-21510:md5,Lisansüstü Eğitim ve Öğretim Yön. md. 5 – Başvuru ve kabul,bu belge md. 5 (f.1),evet,,
+21,mvz-1-5-2547:mdG56,2547 sayılı Yükseköğretim Kanununun 35 inci maddesi,mvz-1-5-2547:md35,2547 SK md. 35 – Öğretim elemanı yetiştirme,2547 sayılı Kanun md. 35,evet,,
+22,mvz-7-5-22912:md3,2547 sayılı Yükseköğretim Kanununun 43 üncü maddesinin birinci fıkrasının,mvz-1-5-2547:md43,2547 SK md. 43 – Lisans düzeyinde öğretim,2547 sayılı Kanun md. 43 (f.1),evet,,
+23,mvz-7-5-21475:md7,2547 sayılı Kanunun 5 inci maddesinin birinci fıkrasının,mvz-1-5-2547:md5,2547 SK md. 5 – Ana ilkeler,2547 sayılı Kanun md. 5 (f.1),evet,,
+24,mvz-1-5-2547:md58,657 sayılı Devlet Memurları Kanununa tabi memurlar ile aynı Kanunun 4 üncü maddesinin (B) fıkrasına,,,657 sayılı Kanun md. 4 (f.B),evet,,korpus dışı kanun; hedef ipucu doğru
+25,mvz-7-5-9768:md13,9 uncu maddesinde,,,korpus dışı: …konuda açık ve seçik iradesinin mevcudiyetinin tespitinden sonra bu Yönetmeliğin md. 9,hayir,Vakıf Yük. Kur. Yön. md. 9,'bu Yönetmeliğin' kalıbı k→ğ yumuşaması nedeniyle tanınmadı
+26,mvz-1-5-2547:mdX4702-G1,"2547 sayılı Kanunun 45 inci maddesinin © bendi ile 46 ncı maddesinin 4 üncü fıkrası
+29/5/1991
+3747
+5
+292 sayılı Kanun Hükmünde Kararname
+17/2/1993
+3865
+1
+2547 sayılı Kanunun 50 nci maddesinin",mvz-1-5-2547:md50,2547 SK md. 50 – Lisans üstü öğretim,2547 sayılı Kanun md. 50,hayir,kaynak yanlış,2547 sonundaki değişiklik tablosu maddeye karışmış (ayrıştırma sınırı)
+27,egitim-yuksekogretim-kurumlarinda-mikro-yeterlilikler-cer:md7,5’inci madde,egitim-yuksekogretim-kurumlarinda-mikro-yeterlilikler-cer:md5,Mikro Yeterlilikler Çerçevesine İlş. U.E. md. 5 – Yetki,bu belge md. 5,evet,,
+28,mvz-7-5-15219:md3,"2547 sayılı Yükseköğretim Kanununun 7 nci, 10 uncu ve 65 inci maddelerine",mvz-1-5-2547:md65,2547 SK md. 65 – Yönetmelikler,2547 sayılı Kanun md. 65,evet,,
+29,mvz-1-5-2914:mdX4505-5,4 üncü maddesi,mvz-1-5-2914:md4,2914 SK md. 4 – Öğretim elemanlarının görev aylıkları,bu belge md. 4,hayir,çözülemez (4505 s. K. içi atıf),kanuna işlenemeyen hüküm içindeki iç atıf ana kanuna bağlandı
+30,egitim-yuksekogretim-kurumlarinda-uzaktan-ogretime-iliski:md3,2547 sayılı Yükseköğretim Kanununun 44 üncü ve 46 ncı maddelerine,mvz-1-5-2547:md44,"2547 SK md. 44 – Diploma alma, ders kredilerinin hesaplanması, öğrencilik haklarından yararlanma ve sınavlar",2547 sayılı Kanun md. 44,evet,,
+31,mvz-1-5-2914:mdX4048-G2,2914 sayılı Yükseköğretim Personel Kanununun 14 üncü maddesi,mvz-1-5-2914:md14,2914 SK md. 14 – Geliştirme ödeneği,2914 sayılı Kanun md. 14,evet,,
+32,egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md1,5846 sayılı Fikir ve Sanat Eserleri Kanununun 71 inci maddesinde,,,5846 sayılı Kanun md. 71,evet,,korpus dışı kanun; hedef ipucu doğru
+33,mvz-7-5-22912:md16,9 uncu madde,mvz-7-5-22912:md9,Yurt Dışı Yükseköğretim Kurumlarıyla Ortak… md. 9 – Ortak programların öğrenim ücretlerinin kullanımı,bu belge md. 9,evet,,
+34,mvz-1-5-2547:mdE26,2914 sayılı Kanunun 11 inci maddesi,mvz-1-5-2914:md11,2914 SK md. 11 – Ek ders ücreti,2914 sayılı Kanun md. 11,evet,,
+35,mvz-1-5-2547:mdG74,3308 sayılı Mesleki Eğitim Kanununun 25 inci maddesinin dördüncü fıkrası,,,3308 sayılı Kanun md. 25 (f.4),evet,,korpus dışı kanun; hedef ipucu doğru
+36,mvz-1-5-2547:mdG74,4447 sayılı İşsizlik Sigortası Kanununun 53 üncü maddesinin üçüncü fıkrasının,,,4447 sayılı Kanun md. 53 (f.3),evet,,korpus dışı kanun; hedef ipucu doğru
+37,mvz-7-5-22912:md19,2547 sayılı Kanunun 44 üncü maddesinde,mvz-1-5-2547:md44,"2547 SK md. 44 – Diploma alma, ders kredilerinin hesaplanması, öğrencilik haklarından yararlanma ve sınavlar",2547 sayılı Kanun md. 44,evet,,
+38,mvz-1-5-2547:mdG53,657 sayılı Devlet Memurları Kanununun 48 inci maddesinde,,,657 sayılı Kanun md. 48,evet,,korpus dışı kanun; hedef ipucu doğru
+39,mvz-1-5-2547:mdG60,46 ncı maddenin,mvz-1-5-2547:md46,"2547 SK md. 46 – Cari hizmet maliyetinin hesaplanması, öğrenci katkı payları ve öğrenim ücretleri",bu belge md. 46,evet,,
+40,mvz-1-5-2547:mdG84,50 nci maddenin birinci fıkrasının,mvz-1-5-2547:md50,2547 SK md. 50 – Lisans üstü öğretim,bu belge md. 50 (f.1),evet,,
+41,mvz-1-5-2547:mdG55,2547 sayılı Kanunun 24 üncü maddesinin,mvz-1-5-2547:md24,2547 SK md. 24 – Doçentlik ve atama,2547 sayılı Kanun md. 24,evet,,
+42,mvz-1-5-2914:mdG1,657 sayılı Devlet Memurları Kanununa tabi öğretmenlerden 28/3/1993 tarih ve 2809 sayılı Kanunun geçici 3 üncü maddesi,,,657 sayılı Kanun md. G3,hayir,2809 s. K. geçici 3,iki kanun anıldığında en yakın yerine ilk kanun seçildi
+43,mvz-1-5-2547:md9,bu Kanunun 53 üncü maddesine,mvz-1-5-2547:md53,2547 SK md. 53 – Genel esaslar,bu belge md. 53,evet,,
+44,mvz-1-5-2547:md54,5199 sayılı Kanunun 28/A maddesinin ikinci fıkrasında,,,5199 sayılı Kanun md. 28/A (f.2),evet,,korpus dışı kanun; hedef ipucu doğru
+45,mvz-1-5-2914:mdG5,Geçici 4 üncü madde,mvz-1-5-2914:mdG4,2914 SK md. Geçici 4 – ,bu belge md. G4,evet,,
+46,mvz-1-5-2547:mdE32,58 inci maddenin (b) fıkrasında,mvz-1-5-2547:md58,2547 SK md. 58 – Döner sermaye,bu belge md. 58 (f.b),evet,,
+47,mvz-1-5-2547:md44,bu Kanunun 36 ncı maddesinde,mvz-1-5-2547:md36,2547 SK md. 36 – Çalışma esasları,bu belge md. 36,evet,,
+48,mvz-7-5-24138:md7,6 ncı maddeler,mvz-7-5-24138:md5,Yurtdışı Yükseköğretim Diplomaları Tanıma ve… md. 5 – Yükseköğretim kurumları ve programlarının tanınması,bu belge md. 5,evet,,
+49,mvz-1-5-2547:mdG83,5846 sayılı Fikir ve Sanat Eserleri Kanununun 71 inci maddesinde,,,5846 sayılı Kanun md. 71,evet,,korpus dışı kanun; hedef ipucu doğru
+50,mvz-1-5-2547:mdE25,Bu Kanunun 55 inci maddesine,mvz-1-5-2547:md55,2547 SK md. 55 – Gelir kaynakları,bu belge md. 55,evet,,

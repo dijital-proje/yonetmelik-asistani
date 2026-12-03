@@ -7,7 +7,7 @@
   "temporary": 87,
   "additional": 48,
   "repealed": 6,
-  "paragraphs": 887,
+  "paragraphs": 834,
   "located": 229,
   "ocr": false,
   "ocr_conf": null,
@@ -26,7 +26,7 @@
   "temporary": 10,
   "additional": 4,
   "repealed": 0,
-  "paragraphs": 245,
+  "paragraphs": 163,
   "located": 39,
   "ocr": false,
   "ocr_conf": null,
@@ -79,9 +79,7 @@
   "ocr": true,
   "ocr_conf": 93.44349005424955,
   "fallback": false,
-  "warnings": [
-   "yürürlük tarihi bilinmiyor"
-  ],
+  "warnings": [],
   "error": null
  },
  {
@@ -588,9 +586,7 @@
   "ocr": false,
   "ocr_conf": null,
   "fallback": false,
-  "warnings": [
-   "yürürlük tarihi bilinmiyor"
-  ],
+  "warnings": [],
   "error": null
  }
 ]
