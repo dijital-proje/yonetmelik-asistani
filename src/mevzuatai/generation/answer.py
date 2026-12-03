@@ -1,0 +1,477 @@
+"""M5: grounded answer generation, citation rendering, verification, confidence, conflicts."""
+
+from __future__ import annotations
+
+import json
+import logging
+import math
+import re
+import time
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+from datetime import date
+from typing import Any
+
+from mevzuatai.core.interfaces import ChatMessage, LLMProvider
+from mevzuatai.core.text import fold
+from mevzuatai.generation.prompts import (
+    JUDGE_SYSTEM,
+    JUDGE_TEMPLATE,
+    SYSTEM_PROMPT,
+    USER_TEMPLATE,
+)
+from mevzuatai.retrieval.retriever import RetrievalResult, RetrievedArticle, Retriever
+
+log = logging.getLogger(__name__)
+
+NOT_FOUND = "Mevzuatta bu konuda hüküm bulunamadı."
+DISCLAIMER = (
+    "Bu yanıt bilgilendirme amaçlıdır, resmî görüş değildir. "
+    "Kesin bilgi için öğrenci işleri ile iletişime geçin."
+)
+# [K1], [K1, f.2], and the variants small models produce: [1, f.2], [K 1], [K1 f.2], [K2, md.18]
+TAG_RE = re.compile(
+    r"\[\s*K?\s*(\d+)\s*(?:[,;]?\s*(?:f\.?|fıkra)\s*([0-9a-zçğıöşü]+))?[^\]\[]{0,20}\]", re.I
+)
+# Sentence end: punctuation, then any citation tags that belong to the sentence, then space.
+SENT_END = re.compile(r"([.!?…](?:\s*\[[^\]]+\])*)\s+(?=[A-ZÇĞİÖŞÜ0-9(\"“\-•])")
+LEVEL_TR = {"onlisans": "önlisans", "lisans": "lisans", "lisansustu": "lisansüstü"}
+TYPE_TR = {
+    "kanun": "Kanun",
+    "cb_karari": "Cumhurbaşkanı Kararı",
+    "yonetmelik": "Yönetmelik",
+    "usul_esas": "Usul ve Esaslar",
+    "yonerge": "Yönerge",
+    "sss": "SSS",
+    "duyuru": "Duyuru",
+}
+
+
+@dataclass
+class GenerationConfig:
+    verify: bool = True
+    verifier: str = "hybrid"  # hybrid (rule, then LLM judge) | llm | rule | none
+    # Reranker scores are probabilities (sentence-transformers applies a sigmoid). If the best
+    # search hit is below this, retrieval is considered empty -> "not found" without the LLM.
+    min_rerank_score: float = 0.02
+    min_confidence: float = 0.35
+    relative_floor: float = 0.15  # keep search hits scoring >= 15% of the best one
+    max_context_chars: int = 1500
+    max_sources: int = 6
+    max_tokens: int = 700
+
+
+@dataclass
+class SentenceCheck:
+    text: str
+    sources: list[int]
+    supported: bool | None
+    reason: str = ""
+
+
+@dataclass
+class Answer:
+    question: str
+    answer: str
+    raw_answer: str
+    sources: list[dict[str, Any]]
+    cited: list[str]
+    confidence: float
+    not_found: bool
+    warnings: list[str] = field(default_factory=list)
+    conflict: str | None = None
+    sentences: list[SentenceCheck] = field(default_factory=list)
+    disclaimer: str = DISCLAIMER
+    llm: str = ""
+    timings: dict[str, int] = field(default_factory=dict)
+    retrieval_debug: dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "question": self.question,
+            "answer": self.answer,
+            "raw_answer": self.raw_answer,
+            "sources": self.sources,
+            "cited": self.cited,
+            "confidence": round(self.confidence, 3),
+            "not_found": self.not_found,
+            "warnings": self.warnings,
+            "conflict": self.conflict,
+            "sentences": [s.__dict__ for s in self.sentences],
+            "disclaimer": self.disclaimer,
+            "llm": self.llm,
+            "timings": self.timings,
+        }
+
+
+def citation_label(r: RetrievedArticle, para: str | None = None) -> str:
+    d, a = r.document, r.article
+    label = f"{d.short_name or d.title}, md. {a.display_number}"
+    if para:
+        label += f"/f. {para}"
+    return label
+
+
+def build_context(sources: list[RetrievedArticle], max_chars: int) -> str:
+    blocks = []
+    for i, r in enumerate(sources, 1):
+        d, a = r.document, r.article
+        title = f" – {a.title}" if a.title else ""
+        if len(a.text) <= max_chars:
+            text = a.text
+        elif r.passage:  # long article: the part that matched the question
+            text = "… " + r.passage[:max_chars] + " …"
+        else:
+            text = a.text[:max_chars] + " …"
+        blocks.append(
+            f"[K{i}] {d.short_name or d.title}, md. {a.display_number}{title} "
+            f"(Katman {d.layer}, {TYPE_TR.get(d.doc_type.value, d.doc_type.value)})\n{text}"
+        )
+    return "\n\n".join(blocks)
+
+
+def render_citations(text: str, sources: list[RetrievedArticle]) -> tuple[str, list[int]]:
+    """Replace [K1, f.2] tags with '[Kısa ad, md. X/f. 2]'. Unknown tags are dropped."""
+    used: list[int] = []
+
+    def repl(m: re.Match[str]) -> str:
+        k = int(m.group(1))
+        if not 1 <= k <= len(sources):
+            return ""
+        if k not in used:
+            used.append(k)
+        return f"[{citation_label(sources[k - 1], m.group(2))}]"
+
+    return TAG_RE.sub(repl, text), used
+
+
+def split_sentences(text: str) -> list[str]:
+    text = " ".join(text.split())
+    return [p.strip() for p in SENT_END.sub(r"\1\n", text).split("\n") if p.strip()]
+
+
+_NUM_WORDS = {
+    "bir", "iki", "uc", "dort", "bes", "alti", "yedi", "sekiz", "dokuz", "on", "yirmi", "otuz",
+    "kirk", "elli", "altmis", "yetmis", "seksen", "doksan", "yuz", "bin",
+}  # fmt: skip
+ADVICE_RE = re.compile(r"(ogrenci islerine|ogrenci isleri ile|danis|ilgili birim)", re.I)
+
+
+def rule_supported(sentence: str, source_text: str, min_overlap: float = 0.6) -> bool:
+    """Deterministic support check: every number in the sentence (digits or Turkish number
+    words) occurs in the source, and most content stems (F5) of the sentence occur there too."""
+    from mevzuatai.index.sparse import tokenize
+
+    sent = fold(TAG_RE.sub(" ", sentence))
+    src = fold(source_text)
+    src_words = set(re.findall(r"[a-z0-9]+", src))
+    nums = set(re.findall(r"\d+(?:[.,]\d+)?", sent)) | {
+        w for w in re.findall(r"[a-z]+", sent) if w in _NUM_WORDS
+    }
+    if any(n not in src_words for n in nums):
+        return False
+    toks = set(tokenize(sent))
+    if len(toks) < 3:
+        return False
+    return len(toks & set(tokenize(src))) / len(toks) >= min_overlap
+
+
+def _sigmoid(x: float) -> float:
+    return 1.0 / (1.0 + math.exp(-x))
+
+
+def _parse_json(text: str) -> dict[str, Any]:
+    m = re.search(r"\{.*\}", text, re.S)
+    if not m:
+        return {}
+    try:
+        data = json.loads(m.group(0))
+        return data if isinstance(data, dict) else {}
+    except json.JSONDecodeError:
+        return {}
+
+
+class AnswerService:
+    def __init__(
+        self, retriever: Retriever, llm: LLMProvider, config: GenerationConfig | None = None
+    ) -> None:
+        self.retriever = retriever
+        self.llm = llm
+        self.config = config or GenerationConfig()
+
+    # --------------------------------------------------------------- retrieval
+    def _retrieve(self, question: str, filters: dict[str, Any] | None) -> RetrievalResult:
+        return self.retriever.retrieve(question, filters)
+
+    def _select_sources(self, res: RetrievalResult) -> list[RetrievedArticle]:
+        """Pick the most relevant articles, then order them by norm hierarchy (brief §1.1).
+
+        Selection is by relevance (weak hits relative to the best one are dropped, citation
+        expansions fill at most two slots); ordering by hierarchy puts the governing rule first.
+        """
+        search = sorted((a for a in res.articles if a.via == "search"), key=lambda a: -a.score)
+        if search and res.debug.get("reranked"):
+            top = search[0].score
+            search = [
+                a
+                for i, a in enumerate(search)
+                if i < 2 or a.score >= self.config.relative_floor * top
+            ]
+        expanded = [a for a in res.articles if a.via == "citation"][:2]
+        chosen = search[: self.config.max_sources - min(2, len(expanded))] + expanded
+        chosen = chosen[: self.config.max_sources]
+        return sorted(chosen, key=lambda r: (r.norm_rank, -r.score))
+
+    def _retrieval_empty(self, res: RetrievalResult) -> bool:
+        search = [a for a in res.articles if a.via == "search"]
+        if not search:
+            return True
+        if res.debug.get("reranked"):
+            return max(a.score for a in search) < self.config.min_rerank_score
+        return False
+
+    # --------------------------------------------------------------- prompting
+    def _messages(
+        self, question: str, sources: list[RetrievedArticle], profile: dict[str, Any]
+    ) -> list[ChatMessage]:
+        prof = ""
+        if profile.get("entry_year") or profile.get("level"):
+            bits = []
+            if profile.get("level"):
+                bits.append(f"program türü: {LEVEL_TR.get(profile['level'], profile['level'])}")
+            if profile.get("entry_year"):
+                bits.append(f"giriş yılı: {profile['entry_year']}")
+            prof = f"ÖĞRENCİ BİLGİSİ: {', '.join(bits)}\n\n"
+        user = USER_TEMPLATE.format(
+            context=build_context(sources, self.config.max_context_chars),
+            profile=prof,
+            question=question,
+        )
+        return [ChatMessage("system", SYSTEM_PROMPT), ChatMessage("user", user)]
+
+    # --------------------------------------------------------------- verification
+    def verify(self, sentences: list[SentenceCheck], sources: list[RetrievedArticle]) -> str | None:
+        """Marks each cited sentence supported/unsupported. Returns a conflict note, if any.
+
+        hybrid: rule_supported() first (no LLM call), LLM judge for the rest; llm: judge only;
+        rule: deterministic only.
+        """
+        to_check = [s for s in sentences if s.sources]
+        mode = self.config.verifier
+        if mode in ("hybrid", "rule"):
+            for s in to_check:
+                # Check against single paragraphs: in a long article, generic words would
+                # otherwise always "overlap" somewhere.
+                spans = [
+                    p.text for k in s.sources for p in (sources[k - 1].article.paragraphs or [])
+                ] or [sources[k - 1].article.text for k in s.sources]
+                if any(rule_supported(s.text, span) for span in spans):
+                    s.supported, s.reason = True, "kural"
+                elif mode == "rule":
+                    s.supported, s.reason = False, "kural"
+            to_check = [s for s in to_check if s.supported is None]
+        if not to_check or mode == "rule":
+            return None
+        used = sorted({k for s in to_check for k in s.sources})
+        ctx = build_context([sources[k - 1] for k in used], self.config.max_context_chars)
+        # Re-number tags to the reduced context.
+        remap = {k: i for i, k in enumerate(used, 1)}
+        lines = []
+        for i, s in enumerate(to_check, 1):
+            tags = "".join(f"[K{remap[k]}]" for k in s.sources)
+            plain = TAG_RE.sub("", s.text).strip()
+            lines.append(f"{i}. {plain} {tags}")
+        raw = self.llm.complete(
+            [
+                ChatMessage("system", JUDGE_SYSTEM),
+                ChatMessage("user", JUDGE_TEMPLATE.format(context=ctx, sentences="\n".join(lines))),
+            ],
+            temperature=0.0,
+            max_tokens=400,
+            json_mode=True,
+        )
+        data = _parse_json(raw)
+        results = {
+            int(r.get("no", 0)): bool(r.get("destekleniyor"))
+            for r in data.get("sonuclar", [])
+            if isinstance(r, dict)
+        }
+        for i, s in enumerate(to_check, 1):
+            s.supported = results.get(i)
+            if s.supported is None:
+                s.reason = "hakem cevap vermedi"
+        if data.get("celiski"):
+            return str(data.get("celiski_aciklama") or "Kaynaklar arasında çelişki olabilir.")
+        return None
+
+    # --------------------------------------------------------------- main
+    def answer(
+        self,
+        question: str,
+        filters: dict[str, Any] | None = None,
+        profile: dict[str, Any] | None = None,
+        retrieval: RetrievalResult | None = None,
+        raw_answer: str | None = None,
+    ) -> Answer:
+        t0 = time.time()
+        profile = profile or {}
+        filters = dict(filters or {})
+        if profile.get("entry_year") and "ref_date" not in filters:
+            filters["ref_date"] = date(int(profile["entry_year"]), 9, 1)
+        if profile.get("level") and "student_level" not in filters:
+            filters["student_level"] = profile["level"]
+        res = retrieval or self._retrieve(question, filters)
+        t_ret = time.time()
+        sources = self._select_sources(res)
+        timings = {"retrieval_ms": int((t_ret - t0) * 1000)}
+
+        if self._retrieval_empty(res):
+            return self._not_found(question, sources, timings, res, reason="getirme boş/ilgisiz")
+
+        if raw_answer is None:
+            raw_answer = self.llm.complete(
+                self._messages(question, sources, profile),
+                temperature=0.0,
+                max_tokens=self.config.max_tokens,
+            )
+        t_gen = time.time()
+        timings["generation_ms"] = int((t_gen - t_ret) * 1000)
+        if raw_answer.strip().upper().startswith("BULUNAMADI") or (
+            "BULUNAMADI" in raw_answer.upper() and not TAG_RE.search(raw_answer)
+        ):
+            return self._not_found(
+                question, sources, timings, res, "model kaynakta hüküm bulamadı", raw_answer
+            )
+
+        sentences = []
+        for s in split_sentences(raw_answer):
+            tags = [int(m.group(1)) for m in TAG_RE.finditer(s)]
+            tags = [k for k in dict.fromkeys(tags) if 1 <= k <= len(sources)]
+            sentences.append(SentenceCheck(text=s, sources=tags, supported=None if tags else False,
+                                           reason="" if tags else "kaynaksız"))  # fmt: skip
+
+        for st in sentences:
+            if not st.sources and ADVICE_RE.search(fold(st.text)):
+                st.supported, st.reason = None, "tavsiye"
+
+        conflict = None
+        if self.config.verify and self.config.verifier != "none":
+            try:
+                conflict = self.verify(sentences, sources)
+            except Exception as e:  # verification must never break answering
+                log.warning("Doğrulama başarısız: %s", e)
+        timings["verification_ms"] = int((time.time() - t_gen) * 1000)
+
+        kept = (
+            [s for s in sentences if s.sources and s.supported is not False]
+            if self.config.verify
+            else [s for s in sentences if s.sources]
+        )
+        advice = [s for s in sentences if s.reason == "tavsiye"]
+        removed = len(sentences) - len(kept) - len(advice)
+        if not kept:
+            return self._not_found(
+                question, sources, timings, res, "desteklenen cümle kalmadı", raw_answer
+            )
+
+        text, used = render_citations(" ".join(s.text for s in kept + advice), sources)
+        checked = [s for s in sentences if s.sources]
+        frac_supported = (
+            sum(1 for s in checked if s.supported) / len(checked)
+            if (checked and self.config.verify)
+            else 0.5
+        )
+        top = max((a.score for a in res.articles if a.via == "search"), default=0.0)
+        retr_conf = (
+            (top if 0.0 <= top <= 1.0 else _sigmoid(top)) if res.debug.get("reranked") else 0.5
+        )
+        confidence = 0.6 * frac_supported + 0.4 * retr_conf
+
+        warnings = []
+        if removed:
+            warnings.append(f"{removed} cümle kaynakla desteklenmediği için çıkarıldı.")
+        if confidence < self.config.min_confidence:
+            warnings.append("Güven düşük: cevabı mutlaka resmî kaynaktan doğrulayın.")
+        if conflict:
+            warnings.append(
+                f"Çelişki uyarısı: {conflict} Üst norm (Kanun > Yönetmelik > Yönerge) esas alınmalıdır."
+            )
+        cited_sources = [sources[k - 1] for k in used]
+        if any("referans_tarihinden_sonra_degismis" in r.warnings for r in cited_sources):
+            warnings.append(
+                "Atıf yapılan maddelerden en az biri giriş yılınızdan sonra değişmiş. Önceki metin sistemde "
+                "yok; size hangi hükmün uygulanacağını (geçiş hükümleri) öğrenci işlerine sorun."
+            )
+        return Answer(
+            question=question,
+            answer=text,
+            raw_answer=raw_answer,
+            sources=[self._source_dict(r, i + 1 in used) for i, r in enumerate(sources)],
+            cited=[r.article.id for r in cited_sources],
+            confidence=confidence,
+            not_found=False,
+            warnings=warnings,
+            conflict=conflict,
+            sentences=sentences,
+            llm=self.llm.name,
+            timings=timings,
+            retrieval_debug=res.debug,
+        )
+
+    def _source_dict(self, r: RetrievedArticle, cited: bool) -> dict[str, Any]:
+        d = r.to_dict()
+        d["cited"] = cited
+        d["label"] = citation_label(r)
+        return d
+
+    def _not_found(
+        self,
+        question: str,
+        sources: list[RetrievedArticle],
+        timings: dict[str, int],
+        res: RetrievalResult,
+        reason: str,
+        raw_answer: str = "",
+    ) -> Answer:
+        return Answer(
+            question=question,
+            answer=NOT_FOUND,
+            raw_answer=raw_answer,
+            sources=[self._source_dict(r, False) for r in sources[:3]],
+            cited=[],
+            confidence=0.0,
+            not_found=True,
+            warnings=[
+                f"Neden: {reason}. Konu üniversitenize özgü olabilir; öğrenci işlerine danışın."
+            ],
+            llm=self.llm.name,
+            timings=timings,
+            retrieval_debug=res.debug,
+        )
+
+    def stream(
+        self,
+        question: str,
+        filters: dict[str, Any] | None = None,
+        profile: dict[str, Any] | None = None,
+    ) -> Iterator[dict[str, Any]]:
+        """Yields {'type': 'sources'|'token'|'final', ...}. Tokens are the unverified draft; the
+        final event carries the verified answer that replaces it."""
+        profile = profile or {}
+        filters = dict(filters or {})
+        if profile.get("entry_year") and "ref_date" not in filters:
+            filters["ref_date"] = date(int(profile["entry_year"]), 9, 1)
+        if profile.get("level") and "student_level" not in filters:
+            filters["student_level"] = profile["level"]
+        res = self._retrieve(question, filters)
+        sources = self._select_sources(res)
+        yield {"type": "sources", "sources": [self._source_dict(r, False) for r in sources]}
+        draft = ""
+        if not self._retrieval_empty(res):
+            for chunk in self.llm.stream(
+                self._messages(question, sources, profile), max_tokens=self.config.max_tokens
+            ):
+                draft += chunk
+                yield {"type": "token", "text": chunk}
+        final = self.answer(question, filters, profile, retrieval=res, raw_answer=draft or None)
+        yield {"type": "final", "answer": final.to_dict()}
