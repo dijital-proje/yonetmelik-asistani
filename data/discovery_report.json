@@ -1,0 +1,473 @@
+{
+  "run_at": "2026-12-03T09:22:16.213523+00:00",
+  "selected": 35,
+  "manifest_summary": {
+    "ok": 35
+  },
+  "failed": [],
+  "rejected": [
+    {
+      "title": "Bazı Lise, Okul ve Fakülte Mezunlarına Unvan Verilmesi Hakkında Kanun",
+      "url": "http://mevzuat.gov.tr/mevzuat?MevzuatNo=3795&MevzuatTur=1&MevzuatTertip=5",
+      "origin": "yok_egitim_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'unvan verilmesi')"
+    },
+    {
+      "title": "Devlet Memurları Kanunu",
+      "url": "http://www.mevzuat.gov.tr/mevzuat?MevzuatNo=657&MevzuatTur=1&MevzuatTertip=5",
+      "origin": "yok_egitim_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'devlet memurlari')"
+    },
+    {
+      "title": "Ukrayna-Rusya savaşı nedeniyle Ukrayna’daki Yükseköğretim Kurumlarında Eğitim Gören Türkiye Cumhuriyeti Vatandaşı Öğrenciler ile Yabancı Uyruklu Öğrencilerin Ülkemizdeki Yükseköğretim Kurumlarına Yatay Geçişleri ve Özel Öğrencilik İşlemleri",
+      "url": "https://egitim.yok.gov.tr/tr/document/493",
+      "origin": "yok_egitim_ogrenci_islemleri",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'ukrayna')"
+    },
+    {
+      "title": "Ukrayna’daki Yükseköğretim Kurumlarında Eğitim Gören Türkiye Cumhuriyeti Vatandaşı Öğrenciler ile Yabancı Uyruklu Öğrencilerin Ülkemizdeki Yükseköğretim Kurumlarına Yatay Geçişlerine ve Özel Öğrenci Olarak Eğitimlerine Devamlarına İlişkin Şartlar ile İlgili Kısa Soru ve Cevaplar",
+      "url": "https://egitim.yok.gov.tr/tr/document/494",
+      "origin": "yok_egitim_ogrenci_islemleri",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'ukrayna')"
+    },
+    {
+      "title": "KVKK Aydınlatma Metni",
+      "url": "https://www.yok.gov.tr/documents/documents/6a2be8993c16a.pdf",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'aydinlatma metni')"
+    },
+    {
+      "title": "Yükseköğretim Kurumları Teşkilatı Kanunu (2809)",
+      "url": "http://www.mevzuat.gov.tr/MevzuatMetin/1.5.2809.pdf",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'teskilat')"
+    },
+    {
+      "title": "Kişisel Verilerin Korunması Kanunu",
+      "url": "http://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6698&MevzuatTur=1&MevzuatTertip=5",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenciyle ilgili anahtar kelime yok"
+    },
+    {
+      "title": "Yükseköğretim Kurulu Aydınlatma Metni",
+      "url": "https://veriyonetim.yok.gov.tr/tr/document/597",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'aydinlatma metni')"
+    },
+    {
+      "title": "Genel Kadro ve Usulü Hakkında Cumhurbaşkanlığı Kararnamesi (Kararname Numarası:2)",
+      "url": "http://www.mevzuat.gov.tr/MevzuatMetin/19.5.2.pdf",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'kadro')"
+    },
+    {
+      "title": "Üst Kademe Kamu Yöneticileri ile Kamu Kurum ve Kuruluşlarında Atama Usûllerine Dair Cumhurbaşkanlığı Kararnamesi (Kararname Numarası: 3)",
+      "url": "http://www.mevzuat.gov.tr/MevzuatMetin/19.5.3.pdf",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'atama')"
+    },
+    {
+      "title": "Bakanlıklara Bağlı, İlgili, İlişkili Kurum ve Kuruluşlar ile Diğer Kurum ve Kuruluşların Teşkilatı Hakkında Cumhurbaşkanlığı Kararnamesi (Kararname Numarası: 4)",
+      "url": "http://www.mevzuat.gov.tr/MevzuatMetin/19.5.4.pdf",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'teskilat')"
+    },
+    {
+      "title": "Hoca Ahmet Yesevi Uluslararası Türk - Kazak Üniversitesi Tüzüğü",
+      "url": "https://www.yok.gov.tr/documents/documents/68e8fd038a4ea.pdf",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'tuzugu')"
+    },
+    {
+      "title": "Kırgızistan - Türkiye Manas Üniversitesi Tüzüğü",
+      "url": "https://www.yok.gov.tr/documents/documents/68e7a841d30bf.pdf",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'tuzugu')"
+    },
+    {
+      "title": "Yükseköğretim Kurulu Teşkilâtı ve Çalışma Usulleri Yönetmeliği",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.10186&MevzuatIliski=0&sourceXmlSearch=Y%C3%BCksek%C3%B6%C4%9Fretim%20Kurulu%20Te%C5%9Fkil%C3%A2t%C4%B1%20ve%20%C3%87al%C4%B1%C5%9Fma%20Usulleri%20Y%C3%B6netmeli%C4%9Fi",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'teskilat')"
+    },
+    {
+      "title": "Yükseköğretim Denetleme Kurulu Teşkilât, Görev ve Çalışma Usulleri Yönetmeliği",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.10128&MevzuatIliski=0&sourceXmlSearch=Y%C3%BCksek%C3%B6%C4%9Fretim%20Denetleme%20Kurulu%20Te%C5%9Fkil%C3%A2t%2c%20G%C3%B6rev%20ve%20%C3%87al%C4%B1%C5%9Fma%20Usulleri%20Y%C3%B6netmeli%C4%9Fi",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'teskilat')"
+    },
+    {
+      "title": "Yükseköğretim Üst Kuruluşları İle Yükseköğretim Kurumları Personeli Görevde Yükselme ve Unvan Değişikliği Yönetmeliği",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.19573&MevzuatIliski=0&sourceXmlSearch=Y%C3%BCksek%C3%B6%C4%9Fretim%20%C3%9Cst",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'personel')"
+    },
+    {
+      "title": "Öğretim Üyesi Dışındaki Öğretim Elemanı Kadrolarına Yapılacak Atamalarda uygulanacak Merkezi Sınav ile Giriş Sınavlarına İlişkin Usul ve Esaslar Hakkında Yönetmelik",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.28947&MevzuatIliski=0&sourceXmlSearch=%C3%96%C4%9Fretim%20%C3%9Cyesi%20D%C4%B1%C5%9F%C4%B1ndaki",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'kadro')"
+    },
+    {
+      "title": "Bir Üniversite Adına Bir Diğer Üniversitede Lisansüstü Eğitim Gören Araştırma Görevlileri Hakkında Yönetmelik",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.8306&MevzuatIliski=0&sourceXmlSearch=Bir%20%C3%9Cniversite%20Ad%C4%B1na%20Bir%20Di%C4%9Fer%20%C3%9Cniversitede%20Lisans%C3%BCst%C3%BC%20E%C4%9Fitim%20G%C3%B6ren%20Ara%C5%9Ft%C4%B1rma%20G%C3%B6revlileri%20Hakk%C4%B1nda%20Y",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'arastirma gorevli')"
+    },
+    {
+      "title": "Lisansüstü Eğitim-Öğretim Enstitülerinin Teşkilât ve İşleyiş Yönetmeliği",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.10165&MevzuatIliski=0&sourceXmlSearch=Lisans%20%C3%9Cst%C3%BC%20E%C4%9Fitim-%C3%96%C4%9Fretim",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'teskilat')"
+    },
+    {
+      "title": "Öğretim Üyeliğine Yükseltilme ve Atanma Yönetmeliği",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.24672&MevzuatIliski=0&sourceXmlSearch=%C3%96%C4%9Fretim%20%C3%9Cyeli%C4%9Fine%20Y%C3%BCkseltilme%20ve%20Atanma%20Y%C3%B6netmeli%C4%9Fi",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'ogretim uyeligine')"
+    },
+    {
+      "title": "Üniversitelerde Akademik Teşkilât Yönetmeliği",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.10127&MevzuatIliski=0&sourceXmlSearch=%C3%9Cniversitelerde%20Akademik%20Te%C5%9Fkil%C3%A2t%20Y%C3%B6netmeli%C4%9Fi",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'teskilat')"
+    },
+    {
+      "title": "Yurtiçinde ve Dışında Görevlendirmelerde Uyulacak Esaslara İlişkin Yönetmelik",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.10155&MevzuatIliski=0&sourceXmlSearch=Yurti%C3%A7inde%20ve%20D%C4%B1%C5%9F%C4%B1nda%20G%C3%B6revlendirmelerde%20Uyulacak%20Esaslara%20%C4%B0li%C5%9Fkin%20Y%C3%B6netmelik",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenciyle ilgili anahtar kelime yok"
+    },
+    {
+      "title": "Yükseköğretim Kurumları Bilimsel Araştırma Projeleri Hakkında Yönetmelik",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.23065&MevzuatIliski=0&sourceXmlSearch=Y%C3%BCksek%C3%B6%C4%9Fretim%20Kurumlar%C4%B1%20Bilimsel",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'bilimsel arastirma projeleri')"
+    },
+    {
+      "title": "Yükseköğretim Kurumları Öğretim Elemanları ile Yabancı Uyruklu Elemanları Geliştirme Eğitimi Yönetmeliği",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.10151&MevzuatIliski=0&sourceXmlSearch=Y%C3%BCksek%C3%B6%C4%9Fretim%20Kurumlar%C4%B1%20%C3%96%C4%9Fretim%20Elemanlar%C4%B1%20%C4%B0le%20Yabanc%C4%B1%20Uyruklu%20Elemanlar%C4%B1%20Geli%C5%9Ftirme%20E%C4%9Fitimi%20Y%C3%B6netme",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenciyle ilgili anahtar kelime yok"
+    },
+    {
+      "title": "Yükseköğretim Kurumlarında Akademik Kurulların Oluşturulması ve Bilimsel Denetim Yönetmeliği",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.10175&MevzuatIliski=0&sourceXmlSearch=Y%C3%BCksek%C3%B6%C4%9Fretim%20Kurumlar%C4%B1nda%20Akademik%20Kurullar%C4%B1n%20Olu%C5%9Fturulmas%C4%B1%20ve%20Bilimsel%20Denetim%20Y%C3%B6netmeli%C4%9Fi",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenciyle ilgili anahtar kelime yok"
+    },
+    {
+      "title": "Devlet Yükseköğretim Kurumlarında Öğretim Elemanı Norm Kadrolarının Belirlenmesine ve Kullanılmasına İlişkin Yönetmelik",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=27923&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'kadro')"
+    },
+    {
+      "title": "Akademik Teşvik Ödeneği Yönetmeliği",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=3.5.20158305&MevzuatIliski=0&sourceXmlSearch=akademik%20te%C5%9Fvik%20%C3%B6dene%C4%9Fi",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'akademik tesvik')"
+    },
+    {
+      "title": "Üniversiteler Yayın Yönetmeliği",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.8312&MevzuatIliski=0&sourceXmlSearch=%C3%9Cniversiteler%20Yay%C4%B1n%20Y%C3%B6netmeli%C4%9Fi",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenciyle ilgili anahtar kelime yok"
+    },
+    {
+      "title": "Üniversitelerde Ders Aracı Olarak Kullanılan Kitaplar, Teksirler ve Yardımcı Ders Kitapları Dışındaki Yayınlarla İlgili Yönetmelik",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.8338&MevzuatIliski=0&sourceXmlSearch=%C3%9Cniversiteler%20Yay%C4%B1n%20Y%C3%B6netmeli%C4%9Fi",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenciyle ilgili anahtar kelime yok"
+    },
+    {
+      "title": "Devlet Konservatuvarları Orta ve Lise Devreleri Öğrenci Disiplin Yönetmeliği",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.10152&MevzuatIliski=0&sourceXmlSearch=Devlet%20Konservatuvarlar%C4%B1%20Orta%20ve%20Lise%20Devreleri%20%C3%96%C4%9Frenci%20Disiplin%20Y%C3%B6netmeli%C4%9Fi",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'konservatuvar')"
+    },
+    {
+      "title": "Vakıf Yükseköğretim Kurumlarında Teminat Hesabının Açılması, İşletilmesi, İzlenmesi ve Denetimi Hakkında Yönetmelik",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=34580&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'teminat hesab')"
+    },
+    {
+      "title": "2547 Sayılı Yükseköğretim Kanunu'nun 58. Maddesine Göre Döner Sermaye İşletmelerinin Kurulmasında Uyulacak Esaslara İlişkin Yönetmelik",
+      "url": "https://www.resmigazete.gov.tr/eskiler/2020/06/20200618-3.htm",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'doner sermaye')"
+    },
+    {
+      "title": "Yükseköğretim Kurumlarında Döner Sermaye Gelirlerinden Yapılacak Ek Ödemenin Dağıtılmasında Uygulanacak Usul ve Esaslara İlişkin Yönetmelik",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.14728&MevzuatIliski=0&sourceXmlSearch=Y%C3%BCksek%C3%B6%C4%9Fretim%20Kurumlar%C4%B1nda%20D%C3%B6ner%20Sermaye%20Gelirlerinden%20Yap%C4%B1lacak%20Ek%20%C3%96demenin%20Da%C4%9F%C4%B1t%C4%B1lmas%C4%B1nda%20Uygulana",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'doner sermaye')"
+    },
+    {
+      "title": "Açıköğretim Hizmeti Veren Yükseköğretim Kurumları Döner Sermaye İşletmelerinin Gelir Fazlalarının Yükseköğretim Kurulu Hesabına Aktarılarak Kullanımı ve Muhasebeleştirilmesine İlişkin Usul ve Esaslar",
+      "url": "https://www.yok.gov.tr/documents/documents/691db2e2bc3c9.pdf",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'doner sermaye')"
+    },
+    {
+      "title": "Doktora Derecesine Sahip Türk veya Yabancı Uyruklu Nitelikli Araştırmacıların Yükseköğretim Kurumlarında Kısmi Zamanlı Görevlendirilmesine İlişkin Usul ve Esaslar",
+      "url": "https://www.yok.gov.tr/documents/documents/68ecae615f7c2.pdf",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'arastirmaci')"
+    },
+    {
+      "title": "Devlet Yükseköğretim Kurumlarında Doktora Sonrası Sözleşmeli Araştırmacı Çalıştırılmasına İlişkin Usul ve Esaslar",
+      "url": "https://www.yok.gov.tr/documents/documents/68ecae6161bdd.pdf",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'arastirmaci')"
+    },
+    {
+      "title": "Yabancı Uyruklu Öğretim Elemanı İstihdamıyla İlgili Usul ve Esaslar",
+      "url": "https://www.yok.gov.tr/documents/documents/68ecae6164207.pdf",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'ogretim elemani')"
+    },
+    {
+      "title": "Yükseköğretim Şurası Usul ve Esasları",
+      "url": "https://www.yok.gov.tr/documents/documents/68ecae6166f53.pdf",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'sura')"
+    },
+    {
+      "title": "Vakıf Yükseköğretim Kurumları Kuruluş ve İşleyişine Dair Usul ve Esaslar",
+      "url": "https://www.yok.gov.tr/documents/documents/6973748e0a1bb.pdf",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenciyle ilgili anahtar kelime yok"
+    },
+    {
+      "title": "Öncelikli Alanlardaki Doktora Programlarına Öğrenci Seçilmesi ve Bu Öğrencilerin Araştırma Görevlisi Kadrolarına Atanmalarına ve Diğer Hususlara İlişkin Usul ve Esaslar",
+      "url": "https://personel.yok.gov.tr/tr/document/3016",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'kadro')"
+    },
+    {
+      "title": "Araştırma ve Geliştirme Faaliyetlerinin Desteklenmesi Hakkında Kanun (5746)",
+      "url": "http://www.mevzuat.gov.tr/MevzuatMetin/1.5.5746.pdf",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenciyle ilgili anahtar kelime yok"
+    },
+    {
+      "title": "Memurlar ve Diğer Kamu Görevlilerinin Yargılanması Hakkında Kanun (4483)",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=1.5.4483&MevzuatIliski=0&sourceXmlSearch=5216",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenciyle ilgili anahtar kelime yok"
+    },
+    {
+      "title": "Teknoloji Geliştirme Bölgeleri Kanunu (4691)",
+      "url": "http://www.mevzuat.gov.tr/MevzuatMetin/1.5.4691.pdf",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenciyle ilgili anahtar kelime yok"
+    },
+    {
+      "title": "Doçentlik Yönetmeliği",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.24519&MevzuatIliski=0&sourceXmlSearch=Do%C3%A7entlik",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'docentlik')"
+    },
+    {
+      "title": "Yükseköğretim Kalite Güvencesi ve Yükseköğretim Kalite Kurulu Yönetmeliği",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.28996&MevzuatIliski=0&sourceXmlSearch=Kalite%20G%C3%BCvencesi",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'kalite guvencesi')"
+    },
+    {
+      "title": "Tıpta Uzmanlık Eğitimi İçin Öğrenci Seçme Sınavları Hakkındaki Yönetmelik",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.8336&MevzuatIliski=0&sourceXmlSearch=T%C4%B1pta%20Uzmanl%C4%B1k%20E%C4%9Fitimi%20%C4%B0%C3%A7in%20%C3%96%C4%9Frenci%20Se%C3%A7me%20S%C4%B1navlar%C4%B1%20Hakk%C4%B1ndaki%20Y%C3%B6netmelik",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'tipta uzmanlik')"
+    },
+    {
+      "title": "Üniversitelerarası Kurulun ve Kurula Bağlı Komisyonların Çalışma Esasları Yönetmeliği",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.8334&MevzuatIliski=0&sourceXmlSearch=%C3%9Cniversiteleraras%C4%B1%20Kurul",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenciyle ilgili anahtar kelime yok"
+    },
+    {
+      "title": "Sağlık Bakanlığına Bağlı Sağlık Tesisleri ve Üniversitelere Ait İlgili Birimlerin Birlikte Kullanımı ve İşbirliği Usul ve Esasları Hakkında Yönetmelik",
+      "url": "https://www.resmigazete.gov.tr/eskiler/2020/03/20200304-3.htm",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenciyle ilgili anahtar kelime yok"
+    },
+    {
+      "title": "Tıpta ve Diş Hekimliğinde Uzmanlık Eğitimi Yönetmeliği",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.19629&MevzuatIliski=0&sourceXmlSearch=T%C4%B1pta%20ve%20Di%C5%9F%20Hekimli%C4%9Finde%20Uzmanl%C4%B1k%20E%C4%9Fitimi%20Y%C3%B6netmeli%C4%9Fi",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'dis hekimliginde uzmanlik')"
+    },
+    {
+      "title": "Lisansüstü Öğrenim Görenlerden Öğretim Yardımcısı Kadrolarına Atanacakların Hak ve Yükümlülükleri ile Tıpta Uzmanlık Öğrencilerinin Giriş Sınavları Hakkında Yönetmelik",
+      "url": "http://www.mevzuat.gov.tr/Metin.Aspx?MevzuatKod=7.5.8310&MevzuatIliski=0&sourceXmlSearch=Lisans%C3%BCst%C3%BC%20%C3%96%C4%9Frenim%20G%C3%B6renlerden%20%C3%96%C4%9Fretim%20Yard%C4%B1mc%C4%B1s%C4%B1%20Kadrolar%C4%B1na%20Atanacaklar%C4%B1n%20Hak%20ve%20Y%C3%BCk%C3%BCml%C3%BCl%C3%BCkleri%20%C4%B0l",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'kadro')"
+    },
+    {
+      "title": "Mevzuat Hazırlama Usul ve Esasları Hakkında Yönetmelik",
+      "url": "https://www.resmigazete.gov.tr/eskiler/2006/02/20060217-4.htm",
+      "origin": "yok_mevzuat",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'mevzuat hazirlama')"
+    },
+    {
+      "title": "Yükseköğretim Kurumları Tarafından, 4734 Sayılı Kamu İhale Kanununun 3 Üncü Maddesinin (f) Bendi Kapsamında Yapılacak Alımlara ilişkin Usul ve Esaslar",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=9652&MevzuatTur=21&MevzuatTertip=5",
+      "origin": "mevzuat_search:Yükseköğretim Kurumları",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'ihale')"
+    },
+    {
+      "title": "Yükseköğretim Kurulunun Taraf Olduğu Protokollerle Yurt Dışındaki Yükseköğretim Kurumları Bünyesinde Program Açılması hakkında Yönetmelik",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=41077&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Yükseköğretim Kurumları",
+      "reason": "öğrenciyle ilgili anahtar kelime yok"
+    },
+    {
+      "title": "Yükseköğretim Kurumlarına ait Birimlerde Görevli Sağlık Çalışanlarına Karşı İşlenen Suçlar Nedeniyle Yapılacak Hukuki Yardımın Usul ve Esasları hakkında Yönetmelik",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=39692&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Yükseköğretim Kurumları",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'saglik calisanlarina')"
+    },
+    {
+      "title": "Yükseköğretim Kurumlarında Ortak Uygulama ve Araştırma Merkezleri Yönetmeliği",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=34626&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Yükseköğretim Kurumları",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'ortak uygulama ve arastirma merkez')"
+    },
+    {
+      "title": "Yükseköğretim Kurumları Döner Sermaye İşletmelerinin Kurulmasına ilişkin Yönetmelik",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=34625&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Yükseköğretim Kurumları",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'doner sermaye')"
+    },
+    {
+      "title": "Vakıf Yükseköğretim Kurumlarında 2809 Sayılı Yükseköğretim Kurumları Teşkilatı Kanununun Ek 177 Nci Maddesi Uyarınca Özel Hesabın Oluşturulması, Kullanımı ve Denetimine dair Usul ve Esaslar hakkında Yönetmelik",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=34312&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Yükseköğretim Kurumları",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'teskilat')"
+    },
+    {
+      "title": "Vakıf Yükseköğretim Kurumları İhale Yönetmeliği",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=28971&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Yükseköğretim Kurumları",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'ihale')"
+    },
+    {
+      "title": "Yükseköğretim Kurumları Teknoloji Transfer Ofisi Yönetmeliği",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=24143&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Yükseköğretim Kurumları",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'teknoloji transfer')"
+    },
+    {
+      "title": "Çalışan Buluşlarına, Yükseköğretim Kurumlarında Gerçekleştirilen Buluşlara ve Kamu Destekli Projelerde Ortaya Çıkan Buluşlara dair Yönetmelik",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=23927&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Yükseköğretim Kurumları",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'bulus')"
+    },
+    {
+      "title": "Yükseköğretim Kurumlarında Danışma Kurulu Oluşturulmasına ilişkin Yönetmelik",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=22921&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Yükseköğretim Kurumları",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'danisma kurulu')"
+    },
+    {
+      "title": "Yükseköğretim Kurumları Devlet Konservatuvarları Müzik ve Bale İlköğretim Kurumları ile Müzik ve Sahne Sanatları Liseleri Yönetmeliği",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=20452&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Yükseköğretim Kurumları",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'konservatuvar')"
+    },
+    {
+      "title": "2809 Sayılı Yükseköğretim Kurumları Teşkilatı Kanunununek 55 İnci Maddesinde Belirtilen Özel Hesabın Oluşturulması, Kullanımı ve Denetimine dair Yönetmelik",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=13511&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Yükseköğretim Kurumları",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'teskilat')"
+    },
+    {
+      "title": "2809 Sayılı Yükseköğretim Kurumları Teşkilatı Kanununun Ek 5 İnci Maddesinde Belirtilen Özel Hesabın Oluşturulması, Kullanımı ve Denetimine dair Yönetmelik",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=10612&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Yükseköğretim Kurumları",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'teskilat')"
+    },
+    {
+      "title": "Sahil Güvenlik Komutanlığı Personelinin Lisansüstü Eğitim-öğretim Yönetmeliği",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=39533&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Lisansüstü",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'personel')"
+    },
+    {
+      "title": "Milli Savunma Bakanlığı Mensubu Sağlık Personelinin Ön Lisans, Lisans ve Lisansüstü Eğitim ve Öğretim Yönetmeliği",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=39418&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Lisansüstü",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'personel')"
+    },
+    {
+      "title": "Jandarma Genel Komutanlığı Personelinin Lisansüstü Eğitim-öğretim Yönetmeliği",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=38395&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Lisansüstü",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'personel')"
+    },
+    {
+      "title": "Milli Savunma Üniversitesi Lisansüstü Ölçme ve Değerlendirme Yönetmeliği",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=24365&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Lisansüstü",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'milli savunma universitesi')"
+    },
+    {
+      "title": "Milli Savunma Üniversitesi Lisansüstü Eğitim ve Öğretim Yönetmeliği",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=24364&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Lisansüstü",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'milli savunma universitesi')"
+    },
+    {
+      "title": "Jandarma ve Sahil Güvenlik Akademisi Lisansüstü Enstitüleri Kuruluş, Görev ve Çalışma Esasları ile Lisansüstü Eğitim ve Öğretim Yönetmeliği",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=23874&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Lisansüstü",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'jandarma')"
+    },
+    {
+      "title": "Polis Akademisi Lisansüstü Eğitim ve Öğretim Yönetmeliği",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=23328&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Lisansüstü",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'polis akademisi')"
+    },
+    {
+      "title": "Stratejik Araştırmalar Enstitüsü (saren) Lisansüstü Eğitim-öğretim Yönetmeliği",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=12420&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Lisansüstü",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'stratejik arastirmalar enstitusu')"
+    },
+    {
+      "title": "Türk Silahlı Kuvvetleri Lisansüstü Eğitim-öğretim Yönetmeliği",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=12403&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Lisansüstü",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'turk silahli kuvvetleri')"
+    },
+    {
+      "title": "Türkiye ve Orta Doğu Amme İdaresi Enstitüsü Lisansüstü Öğretim Yönetmeliği",
+      "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=4555&MevzuatTur=7&MevzuatTertip=5",
+      "origin": "mevzuat_search:Lisansüstü",
+      "reason": "öğrenci dışı konu (dışlama anahtar kelimesi: 'amme idaresi')"
+    },
+    {
+      "title": "Lisansüstü Eğitim ve Öğretim Yönetmeliği",
+      "url": "https://egitim.yok.gov.tr/tr/document/496",
+      "origin": "yok_egitim_ogrenci_islemleri",
+      "reason": "yinelenen belge (tercih edilen: https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=21510&MevzuatTur=7&MevzuatTertip=5)"
+    },
+    {
+      "title": "Yükseköğretim Kurumlarının Yurt Dışı Yükseköğretim Kurumlarıyla Ortak Eğitim Öğretim Programlarına Dair Yönetmelik",
+      "url": "https://egitim.yok.gov.tr/tr/document/0471",
+      "origin": "yok_egitim_mevzuat",
+      "reason": "yinelenen belge (tercih edilen: https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=22912&MevzuatTur=7&MevzuatTertip=5)"
+    },
+    {
+      "title": "Yükseköğretim Kurumları Öğrenci Konseyleri ve Yükseköğretim Kurumları Ulusal Öğrenci Konseyi Yönetmeliği",
+      "url": "https://www.resmigazete.gov.tr/eskiler/2020/06/20200613-5.htm",
+      "origin": "yok_mevzuat",
+      "reason": "yinelenen belge (tercih edilen: https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=34608&MevzuatTur=7&MevzuatTertip=5)"
+    }
+  ],
+  "discovery_errors": []
+}

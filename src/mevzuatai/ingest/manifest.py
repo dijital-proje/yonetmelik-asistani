@@ -37,10 +37,13 @@ class Manifest:
         digest = sha256_bytes(content)
         prev = self.entries.get(entry.id)
         if prev and prev.sha256 == digest and prev.raw_path and Path(prev.raw_path).exists():
-            prev.status = "ok"
-            prev.reason = None
-            self.entries[entry.id] = prev
-            return prev, False
+            # Content unchanged: keep version/history but refresh descriptive metadata.
+            entry.sha256, entry.version, entry.raw_path = prev.sha256, prev.version, prev.raw_path
+            entry.downloaded_at, entry.history = prev.downloaded_at, prev.history
+            entry.meta = {**prev.meta, **entry.meta}
+            entry.status, entry.reason = "ok", None
+            self.entries[entry.id] = entry
+            return entry, False
         version = (prev.version if prev else 0) + 1
         if prev and prev.sha256:
             entry.history = [
