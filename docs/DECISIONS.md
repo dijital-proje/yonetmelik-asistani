@@ -14,3 +14,51 @@ Makinede başka projelere ait (durmuş) container ve volume'lar var. Compose pro
 
 ## D-004 · Varsayılan LLM: qwen2.5:7b (2026-12-03)
 18 GB birleşik bellek; bge-m3 (~2.3 GB) + reranker (~2.3 GB) ile birlikte 7B Q4 model (~4.7 GB) sığar. Qwen2.5 Türkçe'de llama3.2:3b'den belirgin şekilde iyi. 14B model bellek baskısı yaratır. `config/models.yaml` ile değiştirilebilir.
+
+## D-005 · Belge keşfi: resmî listeler + mevzuat.gov.tr araması + anahtar kelime filtresi (M1)
+Katman 2 listesi ezbere yazılmadı. Keşif noktaları: YÖK Eğitim-Öğretim Dairesi "Mevzuat",
+"Öğrencilerle İlgili İş ve İşlemler" ve "İlkeler" sayfaları, YÖK ana mevzuat sayfası ve
+mevzuat.gov.tr başlık araması (`/Anasayfa/MevzuatDatatable`). Öğrenciyle ilgisiz belgeler
+(personel, teşkilat, döner sermaye, kuruma özel askerî/kolluk yönetmelikleri…) `config/sources.yaml`
+içindeki dışlama/dahil etme listeleriyle elenir. Her elenen aday gerekçesiyle
+`docs/ingest_report.md`'de listelenir. Aynı yönetmelik hem Resmî Gazete ilk yayımı hem konsolide
+metin olarak bulunursa konsolide mevzuat.gov.tr metni tercih edilir.
+Alternatif: elle hazırlanmış sabit liste. Brief keşif istediği için reddedildi.
+
+## D-006 · "Yükseköğretim Kurumları Öğrenci Disiplin Yönetmeliği" bulunamadı (M1)
+mevzuat.gov.tr'de "Öğrenci Disiplin" başlık araması yalnızca kuruma özel (TSK, ceza infaz,
+konservatuvar) yönetmelikleri döndürdü; YÖK listelerinde de yok. Öğrenci disiplin hükümleri
+2547 sayılı Kanunun 54. maddesinde (7437 s. Kanunla 2023'te değişik) yer alıyor ve sistemde
+mevcut. Yönetmeliğin yürürlükten kalkmış olduğu **tahmin edilmedi/iddia edilmedi**. Ekip resmî
+kaynaktan teyit etmeli; bulunursa `data/inbox/`'a bırakılabilir.
+
+## D-007 · Ayrıştırmada birincil metin kaynağı HTML, konum kaynağı PDF (M2)
+mevzuat.gov.tr'nin Word'den dışa aktarılmış HTML metni paragraf (`<p>`) sınırlarını korur.
+PDF satırlarından paragraf çıkarmak ise iki yana yaslı metin ve sayfa sonları nedeniyle gürültülüdür.
+Bu yüzden madde/fıkra yapısı HTML'den çıkarılır, sayfa numarası ve vurgulama koordinatı orijinal
+PDF'te madde başlığı aranarak eşlenir (`parse/locate.py`). HTML'i olmayan belgeler (YÖK usul-esasları)
+PDF satırlarından (girinti, işaret ve satır sonu sezgileriyle), taranmış PDF'ler Tesseract
+(`tur`) OCR ile işlenir.
+
+## D-008 · PDF'i olmayan 9 yönetmelik (M1/M2)
+mevzuat.gov.tr bazı eski yönetmelikler için yalnızca `.doc` ve HTML sunuyor (PDF bağlantısı yok,
+tahmin edilen PDF URL'si 302 döndürüyor). Bunlarda birincil kaynak resmî HTML metnidir, `.doc`
+arşiv olarak saklanır. Arayüz bu belgelerde PDF sayfası yerine HTML madde görünümüne yönlendirir.
+LibreOffice ile `.doc`→PDF dönüştürmesi ek bağımlılık getirdiği için yapılmadı.
+
+## D-009 · Zamana duyarlılık modeli (Faz 1 yaklaşımı) (M2)
+mevzuat.gov.tr yalnızca güncel konsolide metni verir; maddelerin eski metinleri yoktur.
+Faz 1'de her madde için `valid_from` = madde ve fıkra değişiklik notlarındaki (Değişik/Ek)
+en son tarih, not yoksa belgenin RG/yürürlük tarihidir. `valid_to` yalnızca mülga maddelerde
+doludur. Böylece öğrencinin referans tarihinden **sonra** değişmiş bir madde tespit edilip
+"bu hüküm giriş yılınızdan sonra değişti; önceki metin sistemde yok" uyarısı verilebilir.
+Eski metinler uydurulmaz. Gerçek sürüm geçmişi, belgeler yeniden indirilip sha256 değiştikçe
+`DocumentVersion` olarak birikir.
+
+## D-010 · Madde numaralandırma kuralları (M2)
+`G` = geçici, `E` = ek (ör. `G1`, `E3`, `53/A`). Ana kanuna işlenemeyen hükümler, değiştiren
+kanunun numarasıyla `X2880-G1` biçiminde tutulur. Numarasız "Geçici Madde –" için `G0.1`,
+`G0.2`… kullanılır. Kaynakta aynı numara iki kez geçerse (2547 geç. 30, 34) ikinci kimlik `~2`
+ekini alır. Madde yerine numaralı bentlerle yazılmış YÖK ilke/esas belgelerinde bentler
+madde sayılır (`A-3` = A bölümü 3. bent). Hiç yapı bulunamazsa başlık/paragraf bazlı `B1`, `B2`…
+bölümleri oluşturulur ve raporda işaretlenir.
