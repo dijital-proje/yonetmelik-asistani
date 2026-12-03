@@ -1,0 +1,634 @@
+{
+ "summary": {
+  "n": 20,
+  "hit@1": 0.75,
+  "hit@3": 0.95,
+  "hit@5": 1.0,
+  "hit@10": 1.0,
+  "recall@1": 0.6416666666666667,
+  "recall@3": 0.8333333333333334,
+  "recall@5": 0.8833333333333333,
+  "recall@10": 0.925,
+  "mrr": 0.8541666666666666,
+  "ndcg@10": 0.8303746722223516,
+  "ms_mean": 2497.95
+ },
+ "rows": [
+  {
+   "id": "smoke-01",
+   "soru": "Dört yıllık lisans programını en fazla kaç yılda bitirmem gerekiyor?",
+   "beklenen": [
+    "mvz-1-5-2547:md44"
+   ],
+   "getirilen": [
+    "mvz-1-5-2547:md44",
+    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md9",
+    "mvz-7-5-21510:md7",
+    "mvz-1-5-2547:mdG76",
+    "vakif-vakif-yuksekogretim-kurumlarinin-2547-sayili-kanun:md3",
+    "mvz-7-5-13948:md17",
+    "mvz-7-5-21510:md12",
+    "egitim-lisansustu-egitim-ogretim-programi-acilmasi-ve-yur:mdA-5",
+    "mvz-1-5-2547:md36",
+    "mvz-1-5-2547:md46"
+   ],
+   "ilk_isabet": 1,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "recall@10": 1.0,
+   "mrr": 1.0,
+   "ndcg@10": 1.0,
+   "ms": 12997
+  },
+  {
+   "id": "smoke-02",
+   "soru": "Tezli yüksek lisans en çok kaç dönem sürebilir?",
+   "beklenen": [
+    "mvz-7-5-21510:md7"
+   ],
+   "getirilen": [
+    "mvz-7-5-21510:md7",
+    "mvz-7-5-21510:md12",
+    "mvz-7-5-21510:md6",
+    "mvz-7-5-21510:md11",
+    "mvz-7-5-21510:md17",
+    "mvz-7-5-21510:md10",
+    "mvz-7-5-21510:md15",
+    "mvz-7-5-21510:md26"
+   ],
+   "ilk_isabet": 1,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "recall@10": 1.0,
+   "mrr": 1.0,
+   "ndcg@10": 1.0,
+   "ms": 1985
+  },
+  {
+   "id": "smoke-03",
+   "soru": "Tezsiz yüksek lisansın azami süresi ne kadar?",
+   "beklenen": [
+    "mvz-7-5-21510:md12"
+   ],
+   "getirilen": [
+    "mvz-7-5-21510:md17",
+    "mvz-7-5-21510:md12",
+    "mvz-7-5-21510:md26",
+    "mvz-7-5-21510:md7",
+    "mvz-7-5-21510:md10",
+    "mvz-7-5-21510:md11",
+    "mvz-1-5-2547:md44",
+    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md28",
+    "mvz-1-5-2547:md36",
+    "mvz-1-5-2547:md46"
+   ],
+   "ilk_isabet": 2,
+   "hit@1": 0.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "recall@1": 0.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "recall@10": 1.0,
+   "mrr": 0.5,
+   "ndcg@10": 0.6309297535714575,
+   "ms": 1864
+  },
+  {
+   "id": "smoke-04",
+   "soru": "Yüksek lisanstan sonra doktoraya başlayan biri en fazla kaç yarıyılda bitirmeli?",
+   "beklenen": [
+    "mvz-7-5-21510:md17"
+   ],
+   "getirilen": [
+    "mvz-7-5-21510:md17",
+    "egitim-lisansustu-egitim-ogretim-programi-acilmasi-ve-yur:mdA-5",
+    "mvz-7-5-21510:md7",
+    "mvz-1-5-2547:mdG46",
+    "mvz-7-5-21510:md12",
+    "vakif-vakif-yuksekogretim-kurumlarinin-2547-sayili-kanun:md3",
+    "mvz-7-5-21510:md30",
+    "mvz-7-5-15219:md9",
+    "mvz-1-5-2547:mdG40"
+   ],
+   "ilk_isabet": 1,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "recall@10": 1.0,
+   "mrr": 1.0,
+   "ndcg@10": 1.0,
+   "ms": 2045
+  },
+  {
+   "id": "smoke-05",
+   "soru": "Doktora yeterlik sınavına bir yılda kaç kez girebilirim?",
+   "beklenen": [
+    "mvz-7-5-21510:md19"
+   ],
+   "getirilen": [
+    "mvz-7-5-21510:md19",
+    "mvz-1-5-2547:mdG51",
+    "mvz-1-5-2547:mdG46",
+    "mvz-1-5-2547:mdG56",
+    "mvz-1-5-2547:md24",
+    "mvz-1-5-2547:mdG43",
+    "mvz-7-5-21510:md15",
+    "mvz-7-5-21510:md21",
+    "mvz-1-5-2547:mdG40",
+    "mvz-1-5-2547:md35"
+   ],
+   "ilk_isabet": 1,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "recall@10": 1.0,
+   "mrr": 1.0,
+   "ndcg@10": 1.0,
+   "ms": 2106
+  },
+  {
+   "id": "smoke-06",
+   "soru": "Tez izleme komitesi kaç öğretim üyesinden oluşur?",
+   "beklenen": [
+    "mvz-7-5-21510:md20"
+   ],
+   "getirilen": [
+    "mvz-7-5-21510:md20",
+    "mvz-7-5-21510:md22",
+    "mvz-7-5-21510:md9",
+    "mvz-7-5-21510:md28",
+    "mvz-7-5-21510:md21",
+    "mvz-7-5-21510:md19",
+    "mvz-1-5-2547:md53/E",
+    "mvz-1-5-2547:md17",
+    "mvz-7-5-21510:md17",
+    "mvz-7-5-21510:md26"
+   ],
+   "ilk_isabet": 1,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "recall@10": 1.0,
+   "mrr": 1.0,
+   "ndcg@10": 1.0,
+   "ms": 2136
+  },
+  {
+   "id": "smoke-07",
+   "soru": "Yüksek lisansa başvurmak için ALES puanı en az kaç olmalı?",
+   "beklenen": [
+    "mvz-7-5-21510:md5"
+   ],
+   "getirilen": [
+    "mvz-7-5-21510:md5",
+    "mvz-7-5-21510:md16",
+    "mvz-7-5-21510:md25",
+    "mvz-7-5-10150:md6",
+    "mvz-7-5-21510:mdG2",
+    "egitim-lisansustu-egitim-ogretim-programi-acilmasi-ve-yur:mdA-1~2",
+    "egitim-lisansustu-egitim-ogretim-programi-acilmasi-ve-yur:mdA-5",
+    "mvz-7-5-21510:md3"
+   ],
+   "ilk_isabet": 1,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "recall@10": 1.0,
+   "mrr": 1.0,
+   "ndcg@10": 1.0,
+   "ms": 1844
+  },
+  {
+   "id": "smoke-08",
+   "soru": "Çift anadal programına başvurmanın şartları nelerdir?",
+   "beklenen": [
+    "mvz-7-5-13948:md16",
+    "mvz-7-5-13948:md17"
+   ],
+   "getirilen": [
+    "mvz-7-5-13948:md16",
+    "mvz-7-5-13948:md17",
+    "mvz-7-5-13948:md20",
+    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md7",
+    "mvz-7-5-13948:md4",
+    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md18",
+    "mvz-7-5-13948:md19",
+    "mvz-7-5-13948:mdG1",
+    "mvz-1-5-2547:md44",
+    "mvz-1-5-2547:mdG83"
+   ],
+   "ilk_isabet": 1,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "recall@1": 0.5,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "recall@10": 1.0,
+   "mrr": 1.0,
+   "ndcg@10": 1.0,
+   "ms": 1995
+  },
+  {
+   "id": "smoke-09",
+   "soru": "Yandal sertifikası diploma yerine geçer mi?",
+   "beklenen": [
+    "mvz-7-5-13948:md18"
+   ],
+   "getirilen": [
+    "mvz-7-5-13948:md18",
+    "mvz-7-5-13948:md20",
+    "mvz-7-5-13948:md19",
+    "mvz-7-5-13948:md2",
+    "mvz-7-5-13948:md1",
+    "mvz-7-5-13948:md16",
+    "mvz-7-5-13948:md21",
+    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md18",
+    "mvz-1-5-2547:mdG83"
+   ],
+   "ilk_isabet": 1,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "recall@10": 1.0,
+   "mrr": 1.0,
+   "ndcg@10": 1.0,
+   "ms": 1997
+  },
+  {
+   "id": "smoke-10",
+   "soru": "Üniversiteye girdiğim yılki puanım yetiyorsa başka bölüme yatay geçiş yapabilir miyim?",
+   "beklenen": [
+    "mvz-7-5-13948:mdE1"
+   ],
+   "getirilen": [
+    "mvz-7-5-13948:mdE1",
+    "egitim-ek-madde-1-uyarinca-yapilacak-yatay-gecis-islemler:mdA-2",
+    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md18",
+    "egitim-ek-madde-1-uyarinca-yapilacak-yatay-gecis-islemler:mdB-2",
+    "mvz-7-5-13948:md6",
+    "egitim-ek-madde-1-uyarinca-yapilacak-yatay-gecis-islemler:mdA-4",
+    "mvz-1-5-2547:mdG85",
+    "egitim-ek-madde-1-uyarinca-yapilacak-yatay-gecis-islemler:mdB-4",
+    "mvz-1-5-2547:mdG83",
+    "mvz-1-5-2547:md44"
+   ],
+   "ilk_isabet": 1,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "recall@10": 1.0,
+   "mrr": 1.0,
+   "ndcg@10": 1.0,
+   "ms": 1890
+  },
+  {
+   "id": "smoke-11",
+   "soru": "Başka bir üniversiteye kurumlar arası yatay geçiş nasıl yapılır?",
+   "beklenen": [
+    "mvz-7-5-13948:md11",
+    "mvz-7-5-13948:md13",
+    "mvz-7-5-13948:md7"
+   ],
+   "getirilen": [
+    "mvz-7-5-22912:md22",
+    "mvz-7-5-13948:md11",
+    "mvz-7-5-13948:md25",
+    "mvz-7-5-21510:md32",
+    "mvz-7-5-13948:md14",
+    "mvz-7-5-22912:md14",
+    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md19",
+    "mvz-7-5-13948:md12",
+    "mvz-1-5-2547:mdG83"
+   ],
+   "ilk_isabet": 2,
+   "hit@1": 0.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "recall@1": 0.0,
+   "recall@3": 0.3333333333333333,
+   "recall@5": 0.3333333333333333,
+   "recall@10": 0.3333333333333333,
+   "mrr": 0.5,
+   "ndcg@10": 0.2960819109658652,
+   "ms": 1857
+  },
+  {
+   "id": "smoke-12",
+   "soru": "Kınama cezası hangi davranışlarda verilir?",
+   "beklenen": [
+    "mvz-1-5-2547:md54"
+   ],
+   "getirilen": [
+    "mvz-1-5-2547:md53",
+    "mvz-1-5-2547:md53/G",
+    "mvz-1-5-2547:md54",
+    "mvz-1-5-2547:md53/Ç",
+    "mvz-1-5-2547:md53/C",
+    "mvz-1-5-2547:md53/F",
+    "mvz-1-5-2547:mdE47",
+    "mvz-1-5-2547:md53/D",
+    "mvz-1-5-2547:md61"
+   ],
+   "ilk_isabet": 3,
+   "hit@1": 0.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "recall@1": 0.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "recall@10": 1.0,
+   "mrr": 0.3333333333333333,
+   "ndcg@10": 0.5,
+   "ms": 1853
+  },
+  {
+   "id": "smoke-13",
+   "soru": "Katkı payını ödemezsem kaydım silinir mi?",
+   "beklenen": [
+    "mvz-1-5-2547:md44",
+    "www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md2"
+   ],
+   "getirilen": [
+    "mvz-1-5-2547:mdG43",
+    "mvz-1-5-2547:mdG42",
+    "mvz-7-5-12883:md27",
+    "www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md2",
+    "vakif-vakif-yuksekogretim-kurumlarinin-hazirlik-ve-veya:md9",
+    "www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md1",
+    "mvz-1-5-2547:mdG60",
+    "www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md13",
+    "mvz-1-5-2547:md44",
+    "mvz-1-5-2547:mdG40"
+   ],
+   "ilk_isabet": 4,
+   "hit@1": 0.0,
+   "hit@3": 0.0,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "recall@1": 0.0,
+   "recall@3": 0.0,
+   "recall@5": 0.5,
+   "recall@10": 1.0,
+   "mrr": 0.25,
+   "ndcg@10": 0.448643819352159,
+   "ms": 1881
+  },
+  {
+   "id": "smoke-14",
+   "soru": "Yabancı dilde eğitim veren bölümde hazırlık sınıfı zorunlu mu?",
+   "beklenen": [
+    "mvz-7-5-21475:md8"
+   ],
+   "getirilen": [
+    "mvz-7-5-21475:md8",
+    "mvz-7-5-8315:md9",
+    "mvz-1-5-2547:md44",
+    "mvz-7-5-21475:md4",
+    "mvz-1-5-2547:md49",
+    "egitim-ek-madde-1-uyarinca-yapilacak-yatay-gecis-islemler:mdA-17",
+    "egitim-ek-madde-1-uyarinca-yapilacak-yatay-gecis-islemler:mdB-17",
+    "egitim-ek-madde-1-uyarinca-yapilacak-yatay-gecis-islemler:mdA-19",
+    "mvz-7-5-21475:md6",
+    "mvz-7-5-21475:md7"
+   ],
+   "ilk_isabet": 1,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "recall@10": 1.0,
+   "mrr": 1.0,
+   "ndcg@10": 1.0,
+   "ms": 1808
+  },
+  {
+   "id": "smoke-15",
+   "soru": "İlişiği kesilen öğrenciler için af düzenlemesi var mı?",
+   "beklenen": [
+    "mvz-1-5-2547:mdG83",
+    "mvz-1-5-2547:mdG85",
+    "doc:egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g"
+   ],
+   "getirilen": [
+    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md20",
+    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md27",
+    "mvz-1-5-2547:mdG42",
+    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md1",
+    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md9",
+    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md7",
+    "mvz-1-5-2547:mdG56",
+    "mvz-1-5-2547:mdG43",
+    "mvz-1-5-2547:mdG83",
+    "mvz-1-5-2547:md44"
+   ],
+   "ilk_isabet": 1,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "recall@1": 0.3333333333333333,
+   "recall@3": 0.3333333333333333,
+   "recall@5": 0.3333333333333333,
+   "recall@10": 0.6666666666666666,
+   "mrr": 1.0,
+   "ndcg@10": 0.6105456988825855,
+   "ms": 1914
+  },
+  {
+   "id": "smoke-16",
+   "soru": "Örgün bir programda derslerin yüzde kaçı uzaktan öğretimle verilebilir?",
+   "beklenen": [
+    "egitim-yuksekogretim-kurumlarinda-uzaktan-ogretime-iliski:md6"
+   ],
+   "getirilen": [
+    "egitim-yuksekogretim-kurumlarinda-uzaktan-ogretime-iliski:md6",
+    "egitim-yuksekogretim-kurumlarinda-uzaktan-ogretime-iliski:md12",
+    "mvz-1-5-2547:md44",
+    "egitim-yuksekogretim-kurumlarinda-uzaktan-ogretime-iliski:md5",
+    "egitim-yuksekogretim-kurumlarinda-uzaktan-ogretime-iliski:md7",
+    "egitim-yuksekogretim-kurumlarinda-uzaktan-ogretime-iliski:md15",
+    "egitim-yuksekogretim-kurumlarinda-uzaktan-ogretime-iliski:md8",
+    "egitim-yuksekogretim-kurumlarinda-uzaktan-ogretime-iliski:md20",
+    "mvz-1-5-2547:md36",
+    "mvz-1-5-2547:md46"
+   ],
+   "ilk_isabet": 1,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "recall@10": 1.0,
+   "mrr": 1.0,
+   "ndcg@10": 1.0,
+   "ms": 1978
+  },
+  {
+   "id": "smoke-17",
+   "soru": "Yurt dışında aldığım diplomanın denkliği için hangi belgeler gerekiyor?",
+   "beklenen": [
+    "mvz-7-5-24138:md4"
+   ],
+   "getirilen": [
+    "mvz-7-5-24138:md11",
+    "mvz-7-5-24138:md4",
+    "mvz-7-5-24138:md7",
+    "mvz-7-5-24138:md9",
+    "mvz-7-5-24138:md6",
+    "mvz-7-5-24138:md8",
+    "mvz-7-5-24138:md3",
+    "mvz-7-5-24138:md12",
+    "mvz-7-5-24138:md5",
+    "mvz-1-5-2547:md43"
+   ],
+   "ilk_isabet": 2,
+   "hit@1": 0.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "recall@1": 0.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "recall@10": 1.0,
+   "mrr": 0.5,
+   "ndcg@10": 0.6309297535714575,
+   "ms": 1751
+  },
+  {
+   "id": "smoke-18",
+   "soru": "Mevlana değişim programına öğrenciler nasıl seçilir?",
+   "beklenen": [
+    "mvz-7-5-15219:md12"
+   ],
+   "getirilen": [
+    "mvz-7-5-15219:md12",
+    "mvz-7-5-15219:md11",
+    "mvz-7-5-15219:md9",
+    "mvz-7-5-15219:md18",
+    "mvz-7-5-15219:md19",
+    "mvz-7-5-15219:md14",
+    "mvz-7-5-15219:md10",
+    "mvz-7-5-15219:md17"
+   ],
+   "ilk_isabet": 1,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "recall@10": 1.0,
+   "mrr": 1.0,
+   "ndcg@10": 1.0,
+   "ms": 1840
+  },
+  {
+   "id": "smoke-19",
+   "soru": "İkinci öğretim öğrencileri öğrenim ücreti öder mi?",
+   "beklenen": [
+    "mvz-1-5-3843:md7",
+    "www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md5"
+   ],
+   "getirilen": [
+    "mvz-1-5-3843:md7",
+    "mvz-1-5-2547:md46",
+    "www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md13",
+    "www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md5",
+    "mvz-1-5-3843:md14",
+    "www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md11",
+    "www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md3",
+    "mvz-1-5-3843:md3",
+    "mvz-1-5-3843:md6",
+    "www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md10"
+   ],
+   "ilk_isabet": 1,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "recall@1": 0.5,
+   "recall@3": 0.5,
+   "recall@5": 1.0,
+   "recall@10": 1.0,
+   "mrr": 1.0,
+   "ndcg@10": 0.8772153153380493,
+   "ms": 2320
+  },
+  {
+   "id": "smoke-20",
+   "soru": "Üniversitelerde engelli öğrenciler için hangi birim oluşturulur?",
+   "beklenen": [
+    "mvz-7-5-14214:md11",
+    "mvz-7-5-14214:md12"
+   ],
+   "getirilen": [
+    "mvz-7-5-14214:md11",
+    "mvz-7-5-14214:md9",
+    "mvz-7-5-14214:md7",
+    "mvz-7-5-14214:md1",
+    "mvz-7-5-14214:md2",
+    "mvz-7-5-14214:md5",
+    "mvz-7-5-14214:md10",
+    "mvz-7-5-14214:md8"
+   ],
+   "ilk_isabet": 1,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "recall@1": 0.5,
+   "recall@3": 0.5,
+   "recall@5": 0.5,
+   "recall@10": 0.5,
+   "mrr": 1.0,
+   "ndcg@10": 0.6131471927654584,
+   "ms": 1898
+  }
+ ]
+}

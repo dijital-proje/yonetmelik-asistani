@@ -1,0 +1,284 @@
+"""M4 retrieval pipeline.
+
+query -> synonym expansion -> dense + sparse search (filters) -> RRF fusion -> article
+aggregation -> cross-encoder rerank -> citation expansion -> norm-hierarchy tagging.
+Each stage can be switched off for the ablation study (AR-1..AR-3, M10).
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from mevzuatai.core.interfaces import Embedder, GraphStore, Reranker, SparseEncoder, VectorStore
+from mevzuatai.core.models import NORM_RANK, Article, Document, EdgeType, ParsedDocument
+from mevzuatai.core.text import fold
+from mevzuatai.index.chunking import header
+from mevzuatai.index.sparse import BM25SparseEncoder
+
+RRF_K = 60
+
+
+@dataclass
+class RetrievalConfig:
+    strategy: str = "article"
+    embedder: str = "BAAI/bge-m3"
+    dense: bool = True
+    sparse: bool = True
+    rerank: bool = True
+    citation_expansion: bool = True
+    synonyms: bool = True
+    date_filter: bool = True
+    top_k_dense: int = 40
+    top_k_sparse: int = 40
+    rerank_candidates: int = 24
+    final_k: int = 8
+    max_expansion: int = 4
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> RetrievalConfig:
+        return cls(**{k: v for k, v in d.items() if k in cls.__dataclass_fields__})
+
+
+@dataclass
+class RetrievedArticle:
+    article: Article
+    document: Document
+    score: float
+    via: str = "search"  # search | citation
+    cited_from: str | None = None
+    chunk_ids: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+
+    @property
+    def norm_rank(self) -> int:
+        return NORM_RANK[self.document.doc_type]
+
+    @property
+    def citation_label(self) -> str:
+        return f"{self.document.short_name}, md. {self.article.display_number}"
+
+    def to_dict(self) -> dict[str, Any]:
+        a, d = self.article, self.document
+        return {
+            "article_id": a.id,
+            "document_id": d.id,
+            "document_title": d.title,
+            "short_name": d.short_name,
+            "number": a.number,
+            "display_number": a.display_number,
+            "title": a.title,
+            "text": a.text,
+            "layer": d.layer,
+            "doc_type": d.doc_type.value,
+            "institution": d.institution,
+            "source_url": d.source_url,
+            "page": a.page_start,
+            "page_end": a.page_end,
+            "bbox": a.bbox,
+            "valid_from": a.valid_from.isoformat() if a.valid_from else None,
+            "repealed": a.repealed,
+            "score": round(self.score, 4),
+            "via": self.via,
+            "cited_from": self.cited_from,
+            "warnings": self.warnings,
+        }
+
+
+@dataclass
+class RetrievalResult:
+    query: str
+    expanded_query: str
+    articles: list[RetrievedArticle]
+    debug: dict[str, Any] = field(default_factory=dict)
+
+    def hierarchy_sorted(self) -> list[RetrievedArticle]:
+        """Higher norms first (Kanun > CB kararı > yönetmelik > ...), relevance within a layer."""
+        return sorted(self.articles, key=lambda r: (r.norm_rank, -r.score))
+
+
+class SynonymExpander:
+    def __init__(self, mapping: dict[str, list[str]]) -> None:
+        self.rules = [
+            (re.compile(rf"(?<![a-z0-9]){re.escape(fold(k))}(?![a-z0-9])"), v)
+            for k, v in mapping.items()
+        ]
+
+    @classmethod
+    def from_yaml(cls, path: Path) -> SynonymExpander:
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        return cls({str(k): [str(x) for x in v] for k, v in data.items()})
+
+    def expand(self, query: str) -> tuple[str, list[str]]:
+        q = fold(query)
+        added: list[str] = []
+        for pat, terms in self.rules:
+            if pat.search(q):
+                added += [t for t in terms if fold(t) not in q and t not in added]
+        return (f"{query} ({'; '.join(added)})" if added else query), added
+
+
+class ArticleRegistry:
+    def __init__(self, docs: list[ParsedDocument]) -> None:
+        self.articles: dict[str, tuple[Document, Article]] = {
+            a.id: (d.document, a) for d in docs for a in d.articles
+        }
+        self.documents = {d.document.id: d for d in docs}
+        self.unpublished: set[str] = set()
+
+    def get(self, article_id: str) -> tuple[Document, Article] | None:
+        hit = self.articles.get(article_id)
+        if hit is None or hit[0].id in self.unpublished:
+            return None
+        return hit
+
+
+def _date_int(d: date | None) -> int | None:
+    return int(d.strftime("%Y%m%d")) if d else None
+
+
+class Retriever:
+    def __init__(
+        self,
+        config: RetrievalConfig,
+        store: VectorStore,
+        registry: ArticleRegistry,
+        embedder: Embedder | None = None,
+        sparse_encoder: SparseEncoder | None = None,
+        reranker: Reranker | None = None,
+        graph: GraphStore | None = None,
+        synonyms: SynonymExpander | None = None,
+        collection: str | None = None,
+    ) -> None:
+        self.config = config
+        self.store = store
+        self.registry = registry
+        self.embedder = embedder
+        self.sparse_encoder = sparse_encoder or BM25SparseEncoder()
+        self.reranker = reranker
+        self.graph = graph
+        self.synonyms = synonyms
+        self.collection = collection or ""
+
+    # ------------------------------------------------------------------ helpers
+    def _filters(self, filters: dict[str, Any] | None) -> dict[str, Any]:
+        f = dict(filters or {})
+        ref = f.pop("ref_date", None)
+        if ref and self.config.date_filter:
+            f["ref_date"] = _date_int(ref) if isinstance(ref, date) else int(ref)
+        f.setdefault("exclude_repealed", True)
+        return f
+
+    @staticmethod
+    def _rrf(rankings: list[list[str]]) -> dict[str, float]:
+        scores: dict[str, float] = {}
+        for ranking in rankings:
+            for r, cid in enumerate(ranking):
+                scores[cid] = scores.get(cid, 0.0) + 1.0 / (RRF_K + r + 1)
+        return scores
+
+    # ------------------------------------------------------------------ main
+    def retrieve(self, query: str, filters: dict[str, Any] | None = None) -> RetrievalResult:
+        cfg = self.config
+        expanded, added = (
+            self.synonyms.expand(query) if (cfg.synonyms and self.synonyms) else (query, [])
+        )
+        f = self._filters(filters)
+        debug: dict[str, Any] = {"synonyms": added, "filters": f}
+
+        rankings: list[list[str]] = []
+        payloads: dict[str, dict[str, Any]] = {}
+        if cfg.dense and self.embedder is not None:
+            hits = self.store.search_dense(
+                self.collection, self.embedder.embed_query(expanded), cfg.top_k_dense, f
+            )
+            rankings.append([h.id for h in hits])
+            payloads.update({h.id: h.payload for h in hits})
+        if cfg.sparse:
+            hits = self.store.search_sparse(
+                self.collection, self.sparse_encoder.encode_query(expanded), cfg.top_k_sparse, f
+            )
+            rankings.append([h.id for h in hits])
+            payloads.update({h.id: h.payload for h in hits})
+        fused = self._rrf(rankings)
+        chunk_order = sorted(fused, key=lambda c: -fused[c])
+        debug["candidates"] = len(chunk_order)
+
+        # Article aggregation (best chunk per article).
+        art_scores: dict[str, float] = {}
+        art_chunks: dict[str, list[str]] = {}
+        for cid in chunk_order:
+            aid = payloads[cid]["article_id"]
+            if self.registry.get(aid) is None:
+                continue
+            art_chunks.setdefault(aid, []).append(cid)
+            art_scores.setdefault(aid, fused[cid])
+        ranked = sorted(art_scores, key=lambda a: -art_scores[a])
+
+        if cfg.rerank and self.reranker is not None and ranked:
+            cands = ranked[: cfg.rerank_candidates]
+            passages = []
+            for aid in cands:
+                doc, art = self.registry.get(aid)  # type: ignore[misc]
+                best_chunk = payloads[art_chunks[aid][0]]["text"]
+                passages.append(best_chunk[:2000])
+            scores = self.reranker.score(query, passages)
+            art_scores = dict(zip(cands, scores, strict=True))
+            ranked = sorted(cands, key=lambda a: -art_scores[a])
+            debug["reranked"] = len(cands)
+
+        results: list[RetrievedArticle] = []
+        for aid in ranked[: cfg.final_k]:
+            doc, art = self.registry.get(aid)  # type: ignore[misc]
+            results.append(
+                RetrievedArticle(art, doc, art_scores[aid], chunk_ids=art_chunks.get(aid, []))
+            )
+
+        if cfg.citation_expansion and self.graph is not None:
+            results += self._expand(results, f)
+
+        ref = f.get("ref_date")
+        for r in results:
+            if ref and r.article.valid_from and _date_int(r.article.valid_from) > ref:
+                r.warnings.append("referans_tarihinden_sonra_degismis")
+        return RetrievalResult(query, expanded, results, debug)
+
+    def _expand(self, results: list[RetrievedArticle], f: dict[str, Any]) -> list[RetrievedArticle]:
+        assert self.graph is not None
+        have = {r.article.id for r in results}
+        extra: list[RetrievedArticle] = []
+        for r in results:
+            for e in self.graph.neighbors(
+                r.article.id, [EdgeType.ATIF_YAPAR, EdgeType.DAYANAGIDIR]
+            ):
+                if not e.target or e.target in have:
+                    continue
+                hit = self.registry.get(e.target)
+                if hit is None or hit[1].repealed:
+                    continue
+                if f.get("layers") and hit[0].layer not in f["layers"]:
+                    continue
+                have.add(e.target)
+                extra.append(
+                    RetrievedArticle(
+                        hit[1], hit[0], r.score * 0.5, via="citation", cited_from=r.article.id
+                    )
+                )
+                if len(extra) >= self.config.max_expansion:
+                    return extra
+        return extra
+
+
+def passage_for(doc: ParsedDocument, a: Article) -> str:
+    return f"{header(doc, a)}\n{a.text}"
+
+
+def load_index_meta(settings_data_dir: Path, collection: str) -> dict[str, Any]:
+    p = settings_data_dir / "index" / f"{collection}.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}

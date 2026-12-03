@@ -192,7 +192,8 @@ def _resolve_doc(
     if titled is not None:
         return titled.document.id, titled.document.title, None
     if re.search(
-        r"(yonetmelig|kanun|esaslar|karar|kararname|yonerge|ilkeler|anayasa)[\w’']*\s*$", fold(prefix)
+        r"(yonetmelig|kanun|esaslar|karar|kararname|yonerge|ilkeler|anayasa)[\w’']*\s*$",
+        fold(prefix),
     ):
         return None, f"korpus dışı: …{prefix.strip()[-80:]}", None
     return doc.document.id, "bu belge", None
