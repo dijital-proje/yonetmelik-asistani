@@ -1,0 +1,7 @@
+.venv
+data
+eval
+web
+.git
+**/__pycache__
+.env

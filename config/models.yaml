@@ -1,0 +1,13 @@
+# Model registry. Active choices come from env (MEVZUATAI_*) or these defaults.
+llm:
+  default: qwen2.5:7b
+  options:
+    - {name: qwen2.5:7b, provider: ollama, note: "Varsayılan; Türkçe başarımı iyi, 18GB RAM'e sığar"}
+    - {name: llama3.2:3b, provider: ollama, note: "Hızlı, düşük kalite; yedek"}
+embedding:
+  default: BAAI/bge-m3
+  options:
+    - {name: BAAI/bge-m3, dim: 1024, query_prefix: "", doc_prefix: ""}
+    - {name: intfloat/multilingual-e5-large, dim: 1024, query_prefix: "query: ", doc_prefix: "passage: "}
+reranker:
+  default: BAAI/bge-reranker-v2-m3

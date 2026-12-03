@@ -1,0 +1,15 @@
+disclaimer: >-
+  Bu yanıt bilgilendirme amaçlıdır, resmî görüş değildir.
+  Kesin bilgi için öğrenci işleri ile iletişime geçin.
+not_found_message: Mevzuatta bu konuda hüküm bulunamadı.
+retrieval:
+  chunking: article       # fixed | paragraph | article
+  top_k_dense: 40
+  top_k_sparse: 40
+  top_k_rerank: 8
+  citation_expansion: true
+  hybrid: true
+  rerank: true
+generation:
+  verify: true
+  min_confidence: 0.35
