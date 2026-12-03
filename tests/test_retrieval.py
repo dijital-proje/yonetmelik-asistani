@@ -1,0 +1,200 @@
+from collections.abc import Sequence
+from datetime import date
+from typing import Any
+
+from mevzuatai.core.interfaces import SearchHit, SparseVector
+from mevzuatai.core.models import (
+    Article,
+    DocType,
+    Document,
+    Edge,
+    EdgeType,
+    Paragraph,
+    ParsedDocument,
+)
+from mevzuatai.eval.metrics import hit_at_k, mrr, ndcg_at_k, recall_at_k
+from mevzuatai.graph.store import InMemoryGraphStore
+from mevzuatai.index.chunking import chunk_document
+from mevzuatai.index.qdrant_store import build_filter
+from mevzuatai.index.sparse import BM25SparseEncoder, tokenize
+from mevzuatai.retrieval.retriever import (
+    ArticleRegistry,
+    RetrievalConfig,
+    Retriever,
+    SynonymExpander,
+)
+
+
+def _doc() -> ParsedDocument:
+    long_pars = [Paragraph(number=i, text=f"({i}) " + "kelime " * 150) for i in range(1, 5)]
+    arts = [
+        Article(id="d:md1", document_id="d", number="1", title="Amaç", text="(1) Amaç budur.",
+                paragraphs=[Paragraph(number=1, text="(1) Amaç budur.")]),
+        Article(id="d:md2", document_id="d", number="2", title="Uzun", text="\n".join(p.text for p in long_pars),
+                paragraphs=long_pars),
+        Article(id="d:md3", document_id="d", number="3", text="(Mülga:RG-1/1/2020-1)", repealed=True,
+                paragraphs=[]),
+    ]  # fmt: skip
+    return ParsedDocument(
+        document=Document(id="d", title="Örnek Yönetmelik", short_name="Örnek Yön.", doc_type=DocType.YONETMELIK,
+                          layer=2, institution="YÖK", effective_date=date(2020, 1, 1)),
+        articles=arts,
+    )  # fmt: skip
+
+
+def test_chunking_strategies() -> None:
+    d = _doc()
+    art = chunk_document(d, "article")
+    assert art[0].id == "d:md1#a" and art[0].text.startswith("Örnek Yön., md. 1 – Amaç")
+    assert len([c for c in art if c.article_id == "d:md2"]) >= 2  # long article split
+    assert not any(c.article_id == "d:md3" for c in art)  # repealed, empty
+    par = chunk_document(d, "paragraph")
+    assert [c.paragraph for c in par if c.article_id == "d:md2"] == [1, 2, 3, 4]
+    fixed = chunk_document(d, "fixed")
+    assert all(len(c.text.split()) <= 200 for c in fixed) and len(fixed) >= 3
+
+
+def test_turkish_tokenizer_and_bm25() -> None:
+    assert tokenize("Öğrencilerin kayıtları SİLİNİR ve") == ["ogren", "kayit", "silin"]
+    enc = BM25SparseEncoder().fit(["azami öğrenim süresi yedi yıl", "katkı payı ödenir"])
+    d1, d2 = enc.encode_documents(["azami öğrenim süresi yedi yıl", "katkı payı ödenir"])
+    q = enc.encode_query("azami süre nedir")
+    qset = set(q.indices)
+
+    def score(d: SparseVector) -> float:
+        return sum(v for i, v in zip(d.indices, d.values, strict=True) if i in qset)
+
+    assert score(d1) > score(d2) == 0
+
+
+def test_synonym_expansion_word_boundaries() -> None:
+    exp = SynonymExpander({"çap": ["çift anadal"], "af": ["öğrenci affı"]})
+    q, added = exp.expand("ÇAP için şartlar")
+    assert added == ["çift anadal"] and "çift anadal" in q
+    assert exp.expand("kapsamı nedir, ifade et")[1] == []  # no substring matches
+
+
+def test_qdrant_filter_building() -> None:
+    f = build_filter(
+        {
+            "layers": [1, 2],
+            "student_level": "lisans",
+            "ref_date": 20180901,
+            "exclude_repealed": True,
+        }
+    )
+    assert f is not None and f.must and f.must_not
+    assert len(f.must) == 3 and len(f.must_not) == 2
+    assert build_filter(None) is None
+
+
+def test_metrics() -> None:
+    ranked = ["a", "b~2", "c", "d"]
+    assert hit_at_k(ranked, ["b"], 1) == 0 and hit_at_k(ranked, ["b"], 2) == 1
+    assert mrr(ranked, ["c"]) == 1 / 3
+    assert recall_at_k(ranked, ["a", "z"], 5) == 0.5
+    assert abs(ndcg_at_k(ranked, ["a"], 10) - 1.0) < 1e-9
+    # document-level gold ("any article of this document")
+    assert hit_at_k(["x:md1", "doc7:md3"], ["doc:doc7"], 2) == 1
+    assert hit_at_k(["doc70:md1"], ["doc:doc7"], 1) == 0
+
+
+class FakeStore:
+    """Dense: returns preset order; sparse: returns a different order."""
+
+    def __init__(self, dense: list[str], sparse: list[str]) -> None:
+        self.dense, self.sparse = dense, sparse
+        self.last_filters: dict[str, Any] | None = None
+
+    def _hits(self, ids: list[str]) -> list[SearchHit]:
+        return [
+            SearchHit(id=f"{i}#a", score=1.0, payload={"article_id": i, "text": f"metin {i}"})
+            for i in ids
+        ]
+
+    def search_dense(
+        self, collection: str, vector: Sequence[float], limit: int, filters: dict[str, Any] | None
+    ) -> list[SearchHit]:
+        self.last_filters = filters
+        return self._hits(self.dense)
+
+    def search_sparse(
+        self, collection: str, vector: SparseVector, limit: int, filters: dict[str, Any] | None
+    ) -> list[SearchHit]:
+        return self._hits(self.sparse)
+
+    def recreate(self, collection: str, dim: int) -> None: ...
+
+    def upsert(self, *a: Any) -> None: ...
+
+
+class FakeEmbedder:
+    name, dim = "fake", 2
+
+    def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+        return [[0.0, 1.0] for _ in texts]
+
+    def embed_query(self, text: str) -> list[float]:
+        return [0.0, 1.0]
+
+
+class FakeReranker:
+    name = "fake"
+
+    def score(self, query: str, passages: Sequence[str]) -> list[float]:
+        return [10.0 if "md2" in p else 0.0 for p in passages]
+
+
+def _registry() -> ArticleRegistry:
+    law = ParsedDocument(
+        document=Document(id="k", title="Kanun", short_name="K", doc_type=DocType.KANUN, layer=1, institution="TBMM"),
+        articles=[Article(id="k:md9", document_id="k", number="9", text="Kanun hükmü", valid_from=date(2023, 1, 1))],
+    )  # fmt: skip
+    return ArticleRegistry([_doc(), law])
+
+
+def test_retriever_fusion_rerank_expansion_and_warnings() -> None:
+    graph = InMemoryGraphStore()
+    graph.add_edges(
+        [
+            Edge(
+                source="d:md2",
+                target="k:md9",
+                edge_type=EdgeType.ATIF_YAPAR,
+                method="regex",
+                confidence=1,
+                raw="",
+            )
+        ]
+    )
+    store = FakeStore(dense=["d:md1", "d:md2"], sparse=["d:md2", "k:md9"])
+    cfg = RetrievalConfig(final_k=2)
+    r = Retriever(
+        cfg,
+        store,
+        _registry(),
+        FakeEmbedder(),
+        reranker=FakeReranker(),
+        graph=graph,
+        collection="c",
+    )  # type: ignore[arg-type]
+    res = r.retrieve("soru", {"ref_date": date(2020, 6, 1)})
+    ids = [a.article.id for a in res.articles]
+    assert ids[0] == "d:md2"  # reranker wins
+    assert store.last_filters and store.last_filters["ref_date"] == 20200601
+    # k:md9 falls outside final_k=2 after reranking and returns via citation expansion
+    assert ids == ["d:md2", "d:md1", "k:md9"]
+    k9 = res.articles[2]
+    assert k9.via == "citation" and k9.cited_from == "d:md2"
+    assert "referans_tarihinden_sonra_degismis" in k9.warnings
+    # hierarchy sort puts the law first
+    assert res.hierarchy_sorted()[0].article.id == "k:md9"
+
+
+def test_retriever_ablation_switches() -> None:
+    store = FakeStore(dense=["d:md1"], sparse=["d:md2"])
+    cfg = RetrievalConfig(dense=False, rerank=False, citation_expansion=False, date_filter=False)
+    r = Retriever(cfg, store, _registry(), None, collection="c")  # type: ignore[arg-type]
+    res = r.retrieve("soru", {"ref_date": date(2020, 6, 1)})
+    assert [a.article.id for a in res.articles] == ["d:md2"]
+    assert "ref_date" not in res.debug["filters"]
