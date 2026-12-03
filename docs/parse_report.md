@@ -1,9 +1,9 @@
 # Ayrıştırma Raporu (M2)
 
-_Oluşturma: 2026-12-03 09:19 UTC — `make parse` ile yeniden üretilir._
+_Oluşturma: 2026-12-03 09:28 UTC — `make parse` ile yeniden üretilir._
 
 - Belge: **35**, başarılı: **35**, hatalı: **0**
-- Toplam madde: **963**, fıkra/paragraf: **2807**
+- Toplam madde: **963**, fıkra/paragraf: **2672**
 - Madde yapısı bulunamayan (bölüm bazlı yedek): **1**
 - OCR uygulanan: **1**
 
@@ -12,11 +12,11 @@ Madde sayılarının orijinal metinle karşılaştırması: `docs/parse_verifica
 
 | Belge | Kaynak | Madde | Geçici | Ek | Mülga | Fıkra | PDF'te konumlanan | Uyarılar |
 |---|---|---:|---:|---:|---:|---:|---:|---|
-| Yükseköğretim Kanunu | html | 231 | 87 | 48 | 6 | 887 | 229/231 | madde G30 birden fazla kez geçiyor; madde G34 birden fazla kez geçiyor |
-| Yükseköğretim Personel Kanunu | html | 39 | 10 | 4 | 0 | 245 | 39/39 |  |
+| Yükseköğretim Kanunu | html | 231 | 87 | 48 | 6 | 834 | 229/231 | madde G30 birden fazla kez geçiyor; madde G34 birden fazla kez geçiyor |
+| Yükseköğretim Personel Kanunu | html | 39 | 10 | 4 | 0 | 163 | 39/39 |  |
 | Yabancı Dil Eğitimi ve Öğretimi ile Türk Vatandaşlarının Farklı Dil ve | html | 5 | 0 | 0 | 0 | 5 | 5/5 |  |
 | Yükseköğretim Kurumlarında İkili Öğretim Yapılması, 2547 Sayılı Yüksek | html | 22 | 2 | 0 | 0 | 51 | 22/22 |  |
-| 2025-2026 Eğitim-Öğretim Yılında Yükseköğretim Kurumlarında Cari Hizme | ocr | 19 | 2 | 0 | 0 | 55 | 19/19 | yürürlük tarihi bilinmiyor |
+| 2025-2026 Eğitim-Öğretim Yılında Yükseköğretim Kurumlarında Cari Hizme | ocr | 19 | 2 | 0 | 0 | 55 | 19/19 |  |
 | 7417 Sayılı Kanun ile 2547 Sayılı Kanuna Eklenen Geçiçi Madde 83 Uygul | pdf | 35 | 0 | 0 | 0 | 161 | 35/35 | madde yerine numaralı bentler (ilke/esas biçimi); yürürlük tarihi metinden çıkarıldı (karar tarihi) |
 | Ek Madde 1 Uyarınca Yapılacak Yatay Geçiş İşlemlerine Güz ve Bahar Dön | pdf | 36 | 0 | 0 | 0 | 38 | 36/36 | madde yerine numaralı bentler (ilke/esas biçimi); yürürlük tarihi bilinmiyor |
 | Lisansüstü Eğitim-Öğretim Programı Açılması ve Yürütülmesine Dair İlke | pdf | 17 | 0 | 0 | 0 | 24 | 17/17 | madde yerine numaralı bentler (ilke/esas biçimi); yürürlük tarihi bilinmiyor |
@@ -46,4 +46,4 @@ Madde sayılarının orijinal metinle karşılaştırması: `docs/parse_verifica
 | Vakıf Yükseköğretim Kurumlarının 2547 Sayılı Kanunun Ek 9'uncu Maddesi | pdf | 11 | 0 | 0 | 0 | 21 | 11/11 | yürürlük tarihi metinden çıkarıldı (karar tarihi) |
 | Vakıf Yükseköğretim Kurumlarının Hazırlık ve/veya Birinci Sınıf Dışınd | pdf | 13 | 1 | 0 | 0 | 28 | 13/13 | yürürlük tarihi metinden çıkarıldı (karar tarihi) |
 | Yükseköğretim Kurumları Bilimsel Araştırma ve Yayın Etiği Yönetmeliği | pdf | 16 | 1 | 0 | 0 | 41 | 16/16 | yürürlük tarihi bilinmiyor |
-| Yükseköğretimde Uygulamalı Eğitimler Çerçeve Yönetmeliği | html | 26 | 1 | 0 | 0 | 65 | 0/26 | yürürlük tarihi bilinmiyor |
+| Yükseköğretimde Uygulamalı Eğitimler Çerçeve Yönetmeliği | html | 26 | 1 | 0 | 0 | 65 | 0/26 |  |
