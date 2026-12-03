@@ -2,16 +2,16 @@
  "summary": {
   "n": 20,
   "hit@1": 0.75,
-  "hit@3": 0.95,
+  "hit@3": 0.9,
   "hit@5": 1.0,
   "hit@10": 1.0,
   "recall@1": 0.6416666666666667,
-  "recall@3": 0.8333333333333334,
+  "recall@3": 0.8166666666666667,
   "recall@5": 0.8833333333333333,
   "recall@10": 0.925,
-  "mrr": 0.8541666666666666,
-  "ndcg@10": 0.8303746722223516,
-  "ms_mean": 2497.95
+  "mrr": 0.85,
+  "ndcg@10": 0.831217610318649,
+  "ms_mean": 2558.95
  },
  "rows": [
   {
@@ -22,13 +22,13 @@
    ],
    "getirilen": [
     "mvz-1-5-2547:md44",
+    "vakif-vakif-yuksekogretim-kurumlarinin-2547-sayili-kanun:md3",
     "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md9",
     "mvz-7-5-21510:md7",
+    "mvz-7-5-21510:md17",
+    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md28",
     "mvz-1-5-2547:mdG76",
-    "vakif-vakif-yuksekogretim-kurumlarinin-2547-sayili-kanun:md3",
-    "mvz-7-5-13948:md17",
     "mvz-7-5-21510:md12",
-    "egitim-lisansustu-egitim-ogretim-programi-acilmasi-ve-yur:mdA-5",
     "mvz-1-5-2547:md36",
     "mvz-1-5-2547:md46"
    ],
@@ -43,7 +43,7 @@
    "recall@10": 1.0,
    "mrr": 1.0,
    "ndcg@10": 1.0,
-   "ms": 12997
+   "ms": 13971
   },
   {
    "id": "smoke-02",
@@ -52,27 +52,27 @@
     "mvz-7-5-21510:md7"
    ],
    "getirilen": [
-    "mvz-7-5-21510:md7",
     "mvz-7-5-21510:md12",
-    "mvz-7-5-21510:md6",
+    "mvz-7-5-21510:md7",
     "mvz-7-5-21510:md11",
+    "mvz-7-5-21510:md6",
     "mvz-7-5-21510:md17",
-    "mvz-7-5-21510:md10",
-    "mvz-7-5-21510:md15",
-    "mvz-7-5-21510:md26"
+    "mvz-7-5-21510:md26",
+    "mvz-7-5-21510:md4",
+    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md22"
    ],
-   "ilk_isabet": 1,
-   "hit@1": 1.0,
+   "ilk_isabet": 2,
+   "hit@1": 0.0,
    "hit@3": 1.0,
    "hit@5": 1.0,
    "hit@10": 1.0,
-   "recall@1": 1.0,
+   "recall@1": 0.0,
    "recall@3": 1.0,
    "recall@5": 1.0,
    "recall@10": 1.0,
-   "mrr": 1.0,
-   "ndcg@10": 1.0,
-   "ms": 1985
+   "mrr": 0.5,
+   "ndcg@10": 0.6309297535714575,
+   "ms": 2021
   },
   {
    "id": "smoke-03",
@@ -103,7 +103,7 @@
    "recall@10": 1.0,
    "mrr": 0.5,
    "ndcg@10": 0.6309297535714575,
-   "ms": 1864
+   "ms": 1863
   },
   {
    "id": "smoke-04",
@@ -133,7 +133,7 @@
    "recall@10": 1.0,
    "mrr": 1.0,
    "ndcg@10": 1.0,
-   "ms": 2045
+   "ms": 2047
   },
   {
    "id": "smoke-05",
@@ -144,12 +144,12 @@
    "getirilen": [
     "mvz-7-5-21510:md19",
     "mvz-1-5-2547:mdG51",
+    "mvz-7-5-21510:md21",
     "mvz-1-5-2547:mdG46",
     "mvz-1-5-2547:mdG56",
-    "mvz-1-5-2547:md24",
-    "mvz-1-5-2547:mdG43",
+    "mvz-7-5-21510:md20",
+    "mvz-7-5-21510:md22",
     "mvz-7-5-21510:md15",
-    "mvz-7-5-21510:md21",
     "mvz-1-5-2547:mdG40",
     "mvz-1-5-2547:md35"
    ],
@@ -164,7 +164,7 @@
    "recall@10": 1.0,
    "mrr": 1.0,
    "ndcg@10": 1.0,
-   "ms": 2106
+   "ms": 2192
   },
   {
    "id": "smoke-06",
@@ -195,7 +195,7 @@
    "recall@10": 1.0,
    "mrr": 1.0,
    "ndcg@10": 1.0,
-   "ms": 2136
+   "ms": 2164
   },
   {
    "id": "smoke-07",
@@ -205,13 +205,13 @@
    ],
    "getirilen": [
     "mvz-7-5-21510:md5",
+    "mvz-7-5-10150:md6",
     "mvz-7-5-21510:md16",
     "mvz-7-5-21510:md25",
-    "mvz-7-5-10150:md6",
+    "mvz-7-5-21510:md3",
     "mvz-7-5-21510:mdG2",
     "egitim-lisansustu-egitim-ogretim-programi-acilmasi-ve-yur:mdA-1~2",
-    "egitim-lisansustu-egitim-ogretim-programi-acilmasi-ve-yur:mdA-5",
-    "mvz-7-5-21510:md3"
+    "egitim-lisansustu-egitim-ogretim-programi-acilmasi-ve-yur:mdA-5"
    ],
    "ilk_isabet": 1,
    "hit@1": 1.0,
@@ -224,7 +224,7 @@
    "recall@10": 1.0,
    "mrr": 1.0,
    "ndcg@10": 1.0,
-   "ms": 1844
+   "ms": 1937
   },
   {
    "id": "smoke-08",
@@ -256,7 +256,7 @@
    "recall@10": 1.0,
    "mrr": 1.0,
    "ndcg@10": 1.0,
-   "ms": 1995
+   "ms": 2004
   },
   {
    "id": "smoke-09",
@@ -268,11 +268,11 @@
     "mvz-7-5-13948:md18",
     "mvz-7-5-13948:md20",
     "mvz-7-5-13948:md19",
-    "mvz-7-5-13948:md2",
-    "mvz-7-5-13948:md1",
     "mvz-7-5-13948:md16",
+    "mvz-7-5-13948:md2",
     "mvz-7-5-13948:md21",
     "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md18",
+    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md7",
     "mvz-1-5-2547:mdG83"
    ],
    "ilk_isabet": 1,
@@ -286,7 +286,7 @@
    "recall@10": 1.0,
    "mrr": 1.0,
    "ndcg@10": 1.0,
-   "ms": 1997
+   "ms": 1966
   },
   {
    "id": "smoke-10",
@@ -297,14 +297,14 @@
    "getirilen": [
     "mvz-7-5-13948:mdE1",
     "egitim-ek-madde-1-uyarinca-yapilacak-yatay-gecis-islemler:mdA-2",
-    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md18",
+    "mvz-7-5-13948:md9",
     "egitim-ek-madde-1-uyarinca-yapilacak-yatay-gecis-islemler:mdB-2",
-    "mvz-7-5-13948:md6",
-    "egitim-ek-madde-1-uyarinca-yapilacak-yatay-gecis-islemler:mdA-4",
-    "mvz-1-5-2547:mdG85",
+    "mvz-7-5-13948:md11",
+    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md18",
+    "mvz-7-5-13948:md13",
     "egitim-ek-madde-1-uyarinca-yapilacak-yatay-gecis-islemler:mdB-4",
     "mvz-1-5-2547:mdG83",
-    "mvz-1-5-2547:md44"
+    "mvz-1-5-2547:md54"
    ],
    "ilk_isabet": 1,
    "hit@1": 1.0,
@@ -317,7 +317,7 @@
    "recall@10": 1.0,
    "mrr": 1.0,
    "ndcg@10": 1.0,
-   "ms": 1890
+   "ms": 1986
   },
   {
    "id": "smoke-11",
@@ -328,28 +328,27 @@
     "mvz-7-5-13948:md7"
    ],
    "getirilen": [
-    "mvz-7-5-22912:md22",
     "mvz-7-5-13948:md11",
+    "mvz-7-5-22912:md22",
+    "mvz-7-5-13948:md9",
     "mvz-7-5-13948:md25",
-    "mvz-7-5-21510:md32",
-    "mvz-7-5-13948:md14",
-    "mvz-7-5-22912:md14",
-    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md19",
     "mvz-7-5-13948:md12",
-    "mvz-1-5-2547:mdG83"
+    "egitim-ek-madde-1-uyarinca-yapilacak-yatay-gecis-islemler:mdA-21",
+    "mvz-7-5-13948:mdE1",
+    "mvz-7-5-13948:md14"
    ],
-   "ilk_isabet": 2,
-   "hit@1": 0.0,
+   "ilk_isabet": 1,
+   "hit@1": 1.0,
    "hit@3": 1.0,
    "hit@5": 1.0,
    "hit@10": 1.0,
-   "recall@1": 0.0,
+   "recall@1": 0.3333333333333333,
    "recall@3": 0.3333333333333333,
    "recall@5": 0.3333333333333333,
    "recall@10": 0.3333333333333333,
-   "mrr": 0.5,
-   "ndcg@10": 0.2960819109658652,
-   "ms": 1857
+   "mrr": 1.0,
+   "ndcg@10": 0.46927872602275644,
+   "ms": 1912
   },
   {
    "id": "smoke-12",
@@ -358,28 +357,28 @@
     "mvz-1-5-2547:md54"
    ],
    "getirilen": [
-    "mvz-1-5-2547:md53",
-    "mvz-1-5-2547:md53/G",
     "mvz-1-5-2547:md54",
+    "mvz-1-5-2547:md53",
     "mvz-1-5-2547:md53/Ç",
     "mvz-1-5-2547:md53/C",
     "mvz-1-5-2547:md53/F",
-    "mvz-1-5-2547:mdE47",
-    "mvz-1-5-2547:md53/D",
+    "mvz-1-5-2547:md53/G",
+    "mvz-7-5-12883:md23",
+    "mvz-7-5-9768:md19",
     "mvz-1-5-2547:md61"
    ],
-   "ilk_isabet": 3,
-   "hit@1": 0.0,
+   "ilk_isabet": 1,
+   "hit@1": 1.0,
    "hit@3": 1.0,
    "hit@5": 1.0,
    "hit@10": 1.0,
-   "recall@1": 0.0,
+   "recall@1": 1.0,
    "recall@3": 1.0,
    "recall@5": 1.0,
    "recall@10": 1.0,
-   "mrr": 0.3333333333333333,
-   "ndcg@10": 0.5,
-   "ms": 1853
+   "mrr": 1.0,
+   "ndcg@10": 1.0,
+   "ms": 1903
   },
   {
    "id": "smoke-13",
@@ -391,12 +390,12 @@
    "getirilen": [
     "mvz-1-5-2547:mdG43",
     "mvz-1-5-2547:mdG42",
-    "mvz-7-5-12883:md27",
+    "mvz-1-5-2547:mdG29",
     "www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md2",
-    "vakif-vakif-yuksekogretim-kurumlarinin-hazirlik-ve-veya:md9",
     "www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md1",
-    "mvz-1-5-2547:mdG60",
-    "www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md13",
+    "mvz-1-5-2547:mdG30~2",
+    "vakif-vakif-yuksekogretim-kurumlarinin-hazirlik-ve-veya:md9",
+    "mvz-7-5-12883:md27",
     "mvz-1-5-2547:md44",
     "mvz-1-5-2547:mdG40"
    ],
@@ -411,7 +410,7 @@
    "recall@10": 1.0,
    "mrr": 0.25,
    "ndcg@10": 0.448643819352159,
-   "ms": 1881
+   "ms": 1993
   },
   {
    "id": "smoke-14",
@@ -421,13 +420,13 @@
    ],
    "getirilen": [
     "mvz-7-5-21475:md8",
-    "mvz-7-5-8315:md9",
     "mvz-1-5-2547:md44",
     "mvz-7-5-21475:md4",
+    "mvz-7-5-8315:md9",
     "mvz-1-5-2547:md49",
-    "egitim-ek-madde-1-uyarinca-yapilacak-yatay-gecis-islemler:mdA-17",
-    "egitim-ek-madde-1-uyarinca-yapilacak-yatay-gecis-islemler:mdB-17",
+    "egitim-ek-madde-1-uyarinca-yapilacak-yatay-gecis-islemler:mdB-19",
     "egitim-ek-madde-1-uyarinca-yapilacak-yatay-gecis-islemler:mdA-19",
+    "egitim-ek-madde-1-uyarinca-yapilacak-yatay-gecis-islemler:mdB-17",
     "mvz-7-5-21475:md6",
     "mvz-7-5-21475:md7"
    ],
@@ -442,7 +441,7 @@
    "recall@10": 1.0,
    "mrr": 1.0,
    "ndcg@10": 1.0,
-   "ms": 1808
+   "ms": 1887
   },
   {
    "id": "smoke-15",
@@ -453,29 +452,29 @@
     "doc:egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g"
    ],
    "getirilen": [
-    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md20",
-    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md27",
-    "mvz-1-5-2547:mdG42",
-    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md1",
-    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md9",
-    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md7",
+    "mvz-1-5-2547:mdG68",
     "mvz-1-5-2547:mdG56",
     "mvz-1-5-2547:mdG43",
+    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md20",
+    "mvz-1-5-2547:mdG42",
+    "mvz-1-5-2547:mdG50",
+    "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md9",
     "mvz-1-5-2547:mdG83",
-    "mvz-1-5-2547:md44"
+    "mvz-1-5-2547:mdG58",
+    "mvz-1-5-2547:md35"
    ],
-   "ilk_isabet": 1,
-   "hit@1": 1.0,
-   "hit@3": 1.0,
+   "ilk_isabet": 4,
+   "hit@1": 0.0,
+   "hit@3": 0.0,
    "hit@5": 1.0,
    "hit@10": 1.0,
-   "recall@1": 0.3333333333333333,
-   "recall@3": 0.3333333333333333,
+   "recall@1": 0.0,
+   "recall@3": 0.0,
    "recall@5": 0.3333333333333333,
    "recall@10": 0.6666666666666666,
-   "mrr": 1.0,
-   "ndcg@10": 0.6105456988825855,
-   "ms": 1914
+   "mrr": 0.25,
+   "ndcg@10": 0.3501483019834802,
+   "ms": 2032
   },
   {
    "id": "smoke-16",
@@ -506,7 +505,7 @@
    "recall@10": 1.0,
    "mrr": 1.0,
    "ndcg@10": 1.0,
-   "ms": 1978
+   "ms": 1962
   },
   {
    "id": "smoke-17",
@@ -537,7 +536,7 @@
    "recall@10": 1.0,
    "mrr": 0.5,
    "ndcg@10": 0.6309297535714575,
-   "ms": 1751
+   "ms": 1749
   },
   {
    "id": "smoke-18",
@@ -566,7 +565,7 @@
    "recall@10": 1.0,
    "mrr": 1.0,
    "ndcg@10": 1.0,
-   "ms": 1840
+   "ms": 1795
   },
   {
    "id": "smoke-19",
@@ -578,12 +577,12 @@
    "getirilen": [
     "mvz-1-5-3843:md7",
     "mvz-1-5-2547:md46",
+    "mvz-1-5-3843:md3",
     "www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md13",
     "www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md5",
-    "mvz-1-5-3843:md14",
     "www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md11",
+    "mvz-1-5-3843:md14",
     "www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md3",
-    "mvz-1-5-3843:md3",
     "mvz-1-5-3843:md6",
     "www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md10"
    ],
@@ -597,8 +596,8 @@
    "recall@5": 1.0,
    "recall@10": 1.0,
    "mrr": 1.0,
-   "ndcg@10": 0.8772153153380493,
-   "ms": 2320
+   "ndcg@10": 0.8503449055347546,
+   "ms": 2010
   },
   {
    "id": "smoke-20",
@@ -628,7 +627,7 @@
    "recall@10": 0.5,
    "mrr": 1.0,
    "ndcg@10": 0.6131471927654584,
-   "ms": 1898
+   "ms": 1785
   }
  ]
 }

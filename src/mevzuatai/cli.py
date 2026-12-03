@@ -162,5 +162,177 @@ def smoke_retrieval(
     )
 
 
+@app.command("smoke-answer")
+def smoke_answer(
+    answerable: str = typer.Option("eval/datasets/smoke_20.jsonl"),
+    unanswerable: str = typer.Option("eval/datasets/smoke_unanswerable_5.jsonl"),
+    no_verify: bool = typer.Option(False),
+) -> None:
+    """M5 duman testi: cevaplar kaynaklı mı, cevapsız sorularda 'bulunamadı' deniyor mu?"""
+    import json
+    from datetime import datetime
+    from pathlib import Path
+
+    from mevzuatai.core.config import get_settings
+    from mevzuatai.eval.retrieval_eval import load_jsonl
+    from mevzuatai.generation.answer import AnswerService, GenerationConfig
+    from mevzuatai.generation.llm import build_llm
+    from mevzuatai.retrieval.factory import build_retriever
+
+    _setup_logging(False)
+    s = get_settings()
+    svc = AnswerService(build_retriever(s), build_llm(s), GenerationConfig(verify=not no_verify))
+    rows = []
+    for kind, path in (("cevaplanabilir", answerable), ("cevapsiz", unanswerable)):
+        for it in load_jsonl(Path(path)):
+            a = svc.answer(it["soru"])
+            gold = set(it.get("kaynak_maddeler", []))
+            ok = (not a.not_found and bool(a.cited)) if kind == "cevaplanabilir" else a.not_found
+            rows.append({"id": it["id"], "tur": kind, "basarili": ok, "gold_cited": bool(gold & set(a.cited)),
+                         **a.to_dict()})  # fmt: skip
+            typer.echo(
+                f"{'✔' if ok else '✘'} {it['id']} güven={a.confidence:.2f} | {a.answer[:150]}"
+            )
+    ans = [r for r in rows if r["tur"] == "cevaplanabilir"]
+    na = [r for r in rows if r["tur"] == "cevapsiz"]
+    typer.echo(
+        f"Kaynaklı cevap: {sum(r['basarili'] for r in ans)}/{len(ans)} | "
+        f"altın maddeye atıf: {sum(r['gold_cited'] for r in ans)}/{len(ans)} | "
+        f"'bulunamadı': {sum(r['basarili'] for r in na)}/{len(na)}"
+    )
+    out = (
+        s.eval_dir
+        / "results"
+        / f"{datetime.now():%Y-%m-%d}_smoke_answer{'_noverify' if no_verify else ''}"
+    )
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "results.json").write_text(
+        json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8"
+    )
+
+
+@app.command("hash-password")
+def hash_password_cmd(password: str = typer.Option(..., prompt=True, hide_input=True)) -> None:
+    """Yönetici parolası için bcrypt hash'i üret (.env MEVZUATAI_ADMIN_PASSWORD_HASH)."""
+    from mevzuatai.api.auth import hash_password
+
+    typer.echo(hash_password(password))
+
+
+@app.command("create-admin")
+def create_admin(
+    username: str = typer.Option(...),
+    password: str = typer.Option(..., prompt=True, hide_input=True, confirmation_prompt=True),
+) -> None:
+    """Veritabanında yönetici kullanıcısı oluştur/güncelle."""
+    from mevzuatai.api.auth import hash_password
+    from mevzuatai.core.config import get_settings
+    from mevzuatai.db import AdminUser, session_factory
+
+    with session_factory(get_settings().database_url)() as s, s.begin():
+        u = s.query(AdminUser).filter_by(username=username).first() or AdminUser(username=username)
+        u.password_hash = hash_password(password)
+        s.add(u)
+    typer.echo(f"Yönetici hazır: {username}")
+
+
+DRAFT = "eval/datasets/tr_yokmevzuat_qa_draft.jsonl"
+LABELS = "eval/datasets/labels"
+
+
+@app.command("dataset-generate")
+def dataset_generate(
+    tek: int = typer.Option(250), cok: int = typer.Option(60), tarih: int = typer.Option(60),
+    cevapsiz: int = typer.Option(60), celiskili: int = typer.Option(70), out: str = typer.Option(DRAFT),
+) -> None:  # fmt: skip
+    """M9: maddelerden TASLAK soru-cevap üret (dogrulandi=false). Kaldığı yerden devam eder."""
+    from pathlib import Path
+
+    from mevzuatai.core.config import get_settings
+    from mevzuatai.eval.dataset_gen import DraftGenerator, generate
+    from mevzuatai.generation.llm import build_llm
+    from mevzuatai.graph.pipeline import load_graph
+    from mevzuatai.parse.pipeline import load_parsed
+
+    _setup_logging(False)
+    s = get_settings()
+    llm = build_llm(s)
+    plan = {
+        "tek_madde": tek,
+        "cok_madde": cok,
+        "tarihe_bagli": tarih,
+        "cevapsiz": cevapsiz,
+        "celiskili": celiskili,
+    }
+    counts = generate(DraftGenerator(llm, load_parsed(s), load_graph(s)), Path(out), plan, llm.name)
+    typer.echo(f"Taslak sayıları: {counts} (toplam {sum(counts.values())})")
+
+
+@app.command("label")
+def label(annotator: str, draft: str = typer.Option(DRAFT), limit: int = typer.Option(0)) -> None:
+    """M9: terminalde taslak soruları etiketle (kaldığı yerden devam eder)."""
+    from pathlib import Path
+
+    from mevzuatai.core.config import get_settings
+    from mevzuatai.eval.labeling import label_interactive
+    from mevzuatai.parse.pipeline import load_parsed
+
+    arts = {
+        a.id: f"{d.document.short_name}, md. {a.display_number}\n{a.text}"
+        for d in load_parsed(get_settings())
+        for a in d.articles
+    }
+    n = label_interactive(
+        Path(draft),
+        Path(LABELS) / f"{annotator}.jsonl",
+        lambda aid: arts.get(aid, "(madde yok)"),
+        limit=limit or None,
+    )
+    typer.echo(f"{n} soru etiketlendi.")
+
+
+@app.command("label-agree")
+def label_agree(a: str, b: str) -> None:
+    """M9: iki etiketleyici arasında uyum (Cohen's kappa) ve uyuşmazlık listesi."""
+    import json
+    from pathlib import Path
+
+    from mevzuatai.eval.labeling import agreement
+
+    typer.echo(json.dumps(agreement(Path(LABELS), a, b), ensure_ascii=False, indent=1))
+
+
+@app.command("label-finalize")
+def label_finalize(
+    a: str,
+    b: str,
+    draft: str = typer.Option(DRAFT),
+    out: str = typer.Option("eval/datasets/tr_yokmevzuat_qa.jsonl"),
+) -> None:
+    """M9: uzlaşılan/hakemle çözülen soruları dogrulandi=true olarak final sete yaz."""
+    from pathlib import Path
+
+    from mevzuatai.eval.labeling import finalize
+
+    typer.echo(finalize(Path(draft), Path(LABELS), a, b, Path(out)))
+
+
+@app.command("eval")
+def eval_cmd(
+    exp: str = typer.Argument("ablation", help="ar1 | ar2 | ar3 | ar4 | ar5 | ablation | all"),
+    n_gen: int = typer.Option(
+        40, help="Üretim deneylerinde alt küme başına soru sayısı (0 = üretimsiz)"
+    ),
+    max_items: int = typer.Option(0, help="Hızlı deneme için soru sınırı"),
+) -> None:
+    """M10: Ar-Ge deneylerini çalıştır; sonuçlar eval/results/<tarih>_<ad>/ altına yazılır."""
+    from mevzuatai.core.config import get_settings
+    from mevzuatai.eval.experiments import run_experiment
+
+    _setup_logging(False)
+    for d in run_experiment(get_settings(), exp, n_gen=n_gen, max_items=max_items or None):
+        typer.echo(f"Sonuç: {d}")
+
+
 if __name__ == "__main__":
     app()

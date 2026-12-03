@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     openai_base_url: str = "https://api.openai.com/v1"
     openai_api_key: str | None = None
     anthropic_api_key: str | None = None
+    anthropic_model: str = "claude-opus-5-5"
 
     embedding_model: str = "BAAI/bge-m3"
     reranker_model: str = "BAAI/bge-reranker-v2-m3"
