@@ -9,7 +9,7 @@
 ## Kurallar
 
 - **İlerleme dosyaları:** `docs/PLAN.md` (kilometre taşları ve kabul kriterleri), `docs/PROGRESS.md` (ne bitti, ne kaldı, son durum), `docs/DECISIONS.md` (her önemli teknik karar, gerekçesi ve alternatifleri). Her kilometre taşının sonunda güncelle.
-- **Git:** Her mantıklı adımda küçük, açıklayıcı commit at (Conventional Commits: `feat:`, `fix:`, `docs:`, `test:`...). Her kilometre taşı bitince etiketle (`git tag m3-parser`). **Push yapma**, ekip yapacak.
+- **Git:** Her mantıklı adımda küçük, açıklayıcı commit at (Conventional Commits: `feat:`, `fix:`, `docs:`, `test:`...). Her kilometre taşı bitince etiketle (`git tag m3-parser`). Uzak repo: `git@github.com:dijital-proje/yonetmelik-asistani.git`. `main` korumalı: iş dalda yapılır, PR ile birleşir (bkz. `CONTRIBUTING.md`). Kullanıcı açıkça istemedikçe push yapma.
 - **Kalite:** Python için `ruff` + `mypy` (makul sıkılıkta) + `pytest`. Her modülün birim testi olsun. Bir kilometre taşını "bitti" saymadan önce testler geçsin ve kabul kriterleri gerçekten doğrulansın. Çıktıyı gözünle kontrol et, örnek sorgular çalıştır.
 - **Dürüstlük:** Mevzuat metni, madde numarası, tarih veya cevap **asla uydurma**. Bir belge indirilemezse ya da ayrıştırılamazsa bunu `docs/PROGRESS.md` ve `data/manifest.jsonl` içinde açıkça kaydet. Sahte veriyle "çalışıyor" gösterme. Testlerde fixture kullanılabilir, ama gerçek pipeline gerçek veriyle çalışmalı.
 - **Yapılandırma:** Gizli anahtarlar yalnızca `.env` dosyasında. `.env.example` ver, `.env` `.gitignore`'da.
