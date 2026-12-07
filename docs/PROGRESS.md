@@ -2,7 +2,7 @@
 
 ## Son durum
 - **Aktif kilometre taşı:** M6 — Arayüz (kod hazır, uçtan uca demo doğrulaması bekliyor)
-- **Son güncelleme:** 2026-12-03 (oturum sonu)
+- **Son güncelleme:** 2026-12-07
 
 ## Makine durumu (2026-12-03)
 | Bileşen | Durum |
@@ -29,7 +29,7 @@
 | M5 | ✔ tamam | 20/20 cevap kaynaklı (17/20 altın maddeye atıf), 5/5 cevapsızda "bulunamadı"; qwen2.5:7b + hibrit doğrulama → `eval/results/2026-12-03_smoke_answer/` |
 | M6 | kod hazır | React arayüz (sohbet, madde kartları, PDF sayfa+vurgu, mevzuat tarayıcı, sürüm farkı) derleniyor; **tarayıcıda uçtan uca demo henüz doğrulanmadı** |
 | M7 | kod hazır | Yönetici girişi, panolar (gerçek QueryLog'dan), belge yükleme/yeniden işleme/yayından kaldırma; API testleri geçiyor; arayüzden kontrol bekliyor |
-| M8 | kısmen | Geri bildirim + düzeltme → `feedback_candidates.jsonl` hazır ve testli; `make eval-regression` komutu **henüz yazılmadı** |
+| M8 | ✔ tamam | Geri bildirim + düzeltme → `feedback_candidates.jsonl`; `make eval-regression`: manifest sha256 parmak izi değişince parse→graph→index + duman/veri seti değerlendirmesi, önceki çalıştırmayla kıyas, gerilemede çıkış kodu 1. İlk temel çalıştırma: hit@5 1,00, MRR 0,85, kaynaklı 20/20, altın atıf 17/20, bulunamadı 5/5 → `eval/results/2026-12-07_regression/` |
 | M9 | araç hazır | `dataset-generate` (500 taslak), `label`, `label-agree` (kappa), `label-finalize` testli; **üretim henüz çalıştırılmadı** |
 | M10 | araç hazır | `mevzuatai eval <ar1..ar5|ablation|all>` koşucusu testli; ek indeksler (`mevzuatai index --all`) ve deneyler **henüz çalıştırılmadı** |
 | M11 | bekliyor | README, ARCHITECTURE, rapor taslağı, demo senaryosu |
@@ -37,7 +37,6 @@
 ## Sıradaki adımlar (yeni oturum buradan devam etsin)
 1. M6 demo: `make api` yerine `uv run uvicorn mevzuatai.api.main:app --port 8001` (8000 Docker API'de) + `cd web && VITE_API_URL=http://localhost:8001 npm run dev`; soru → kart → PDF sayfası akışını tarayıcıda doğrula. Docker `api` imajı eski kodla; `make up` ile yeniden derlenmeli.
 2. M7: arayüzden giriş + panoların gerçek loglarla dolduğunu doğrula (yönetici hesabı `admin`, DB'de; parola `mevzuatai create-admin` ile değiştirilebilir).
-3. M8: `eval-regression` komutu (manifest sha256 değişince smoke + veri seti değerlendirmesini yeniden çalıştır) ve Makefile hedefi.
 4. M9: `uv run mevzuatai dataset-generate` (~1,5–2 saat, arka planda).
 5. M10: `uv run mevzuatai index --all` sonra `uv run mevzuatai eval all --n-gen 40` (~3–4 saat); sonuçları `docs/rapor/sonuclar.md`'ye tablola.
 6. M11: dokümantasyon ve rapor taslağı.
