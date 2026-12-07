@@ -163,7 +163,8 @@ def run_regression(
     if state and not changes.any and not force:
         return RegressionResult(False, changes, [], None)
 
-    if rebuild and changes.any:
+    # First run only records a baseline: the current index already reflects the manifest.
+    if rebuild and state and changes.any:
         rebuild()
     summary = evaluate()
     rows = compare(state["summary"] if state else None, summary, tolerance)

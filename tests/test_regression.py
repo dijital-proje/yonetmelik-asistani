@@ -71,6 +71,7 @@ def test_run_regression_lifecycle(tmp_path: Path) -> None:
     # First run: no baseline yet, always evaluates.
     r1 = run_regression(m, state, results, evaluate, rebuild=lambda: rebuilt.append(1))
     assert r1.ran and not r1.regressed and r1.out_dir is not None
+    assert rebuilt == []  # baseline run never rebuilds
     assert (r1.out_dir / "report.md").exists()
 
     # Unchanged manifest: skipped.
