@@ -1,0 +1,23 @@
+name: Görev
+description: Yapılacak bir iş (özellik, deney, dokümantasyon)
+labels: ["görev"]
+body:
+  - type: textarea
+    id: amac
+    attributes:
+      label: Amaç
+      description: Bu görev neyi çözüyor?
+    validations:
+      required: true
+  - type: textarea
+    id: kabul
+    attributes:
+      label: Kabul kriterleri
+      description: Görev ne zaman "bitti" sayılır?
+      placeholder: "- [ ] ..."
+    validations:
+      required: true
+  - type: textarea
+    id: notlar
+    attributes:
+      label: Notlar / bağlantılar

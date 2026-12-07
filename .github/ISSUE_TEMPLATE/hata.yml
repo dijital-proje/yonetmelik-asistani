@@ -1,0 +1,25 @@
+name: Hata bildirimi
+description: Beklenmeyen davranış, yanlış kaynak ya da çökme
+labels: ["hata"]
+body:
+  - type: textarea
+    id: ne-oldu
+    attributes:
+      label: Ne oldu?
+    validations:
+      required: true
+  - type: textarea
+    id: beklenen
+    attributes:
+      label: Ne bekleniyordu?
+    validations:
+      required: true
+  - type: textarea
+    id: adimlar
+    attributes:
+      label: Tekrarlama adımları
+      description: Komut, soru metni, ekran görüntüsü veya log
+  - type: input
+    id: surum
+    attributes:
+      label: Commit / dal
