@@ -106,3 +106,10 @@ Gerekçe: 7B hakem doğru cümleleri de reddedebiliyordu (gözlendi: "yedi yıl"
 negatifleri hem gecikmeyi azaltır. Kuralın madde yerine fıkra düzeyinde çalışması, uzun maddelerde genel
 kelimelerin her zaman örtüşmesini engeller. AR-5'te `none` / `rule` / `llm` / `hybrid` karşılaştırılır.
 Reranker çıktısı sentence-transformers'ta sigmoid uygulanmış olasılıktır; "getirme boş" eşiği 0,02.
+
+## D-015 · GitHub organizasyonu ve repo düzeni
+Kod `dijital-proje/yonetmelik-asistani` adresinde **public** olarak yayımlandı (ürün adı "Yönetmelik
+Asistanı"; Python paket adı `mevzuatai` olarak kaldı, yeniden adlandırma gereksiz kırılma yaratırdı).
+Kaynak kod MIT lisanslı; ham mevzuat dosyaları repoya girmez, yalnızca `data/manifest.jsonl` tutulur.
+`main` korumalı: PR + CI + en az bir onay zorunlu, squash merge. Kalan kilometre taşları issue olarak
+açıldı. Yinelenen `PROJE_BRIEF.md` kaldırıldı (`docs/BRIEF.md` ile birebir aynıydı).
