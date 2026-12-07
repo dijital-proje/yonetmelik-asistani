@@ -2,7 +2,7 @@
 
 - ollama (default, local): Ollama /api/chat
 - openai: any OpenAI-compatible /chat/completions endpoint (vLLM, LM Studio, ...)
-- anthropic: Claude via the official SDK (see generation/anthropic_provider.py)
+- anthropic: Anthropic API via the official SDK (see generation/anthropic_provider.py)
 External providers are only used when explicitly enabled in .env (KVKK, see brief §7).
 """
 
@@ -130,5 +130,8 @@ def build_llm(
     if p == "anthropic":
         from mevzuatai.generation.anthropic_provider import AnthropicProvider
 
-        return AnthropicProvider(settings.anthropic_api_key, model or settings.anthropic_model)
+        anthropic_model = model or settings.anthropic_model
+        if not anthropic_model:
+            raise ValueError("anthropic sağlayıcısı için MEVZUATAI_ANTHROPIC_MODEL ayarlanmalı")
+        return AnthropicProvider(settings.anthropic_api_key, anthropic_model)
     raise ValueError(f"Bilinmeyen LLM sağlayıcısı: {p}")

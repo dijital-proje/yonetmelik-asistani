@@ -1,4 +1,4 @@
-# MevzuatAI — Claude Code Proje Talimatı
+# MevzuatAI — Proje Talimatı
 
 Sen bu projenin baş geliştiricisisin. Aşağıdaki brief'e göre **MevzuatAI** projesini sıfırdan, sistematik ve eksiksiz şekilde geliştireceksin. Kodlama, veri toplama, belge indirme, test, dokümantasyon dahil tüm işleri sen yürüt. Her kilometre taşını bitirip doğruladıktan sonra benden onay beklemeden bir sonrakine geç. Yalnızca gerçekten engellendiğinde dur ve sor (bkz. "Ne zaman durup sormalısın").
 
@@ -22,9 +22,9 @@ Ekip: Dilara Ertuğrul, Abdulkerim Yılmaz, Furkan Coşkun. Ders kapsamında hem
 
 ## 2. Kalıcı çalışma kuralları
 
-İşe başlamadan önce bu bölümü repo kökünde `CLAUDE.md` olarak kaydet. Sonraki oturumlar buradan devam edecek.
+İşe başlamadan önce bu bölümü `docs/CALISMA_KURALLARI.md` olarak kaydet. Sonraki oturumlar buradan devam edecek.
 
-- **İlerleme dosyaları:** `docs/PLAN.md` (kilometre taşları ve kabul kriterleri), `docs/PROGRESS.md` (ne bitti, ne kaldı, son durum), `docs/DECISIONS.md` (her önemli teknik karar, gerekçesi ve alternatifleri). Her kilometre taşının sonunda güncelle. Yeni bir oturumda önce `CLAUDE.md` ve `docs/PROGRESS.md` dosyalarını oku, kaldığın yerden devam et.
+- **İlerleme dosyaları:** `docs/PLAN.md` (kilometre taşları ve kabul kriterleri), `docs/PROGRESS.md` (ne bitti, ne kaldı, son durum), `docs/DECISIONS.md` (her önemli teknik karar, gerekçesi ve alternatifleri). Her kilometre taşının sonunda güncelle. Yeni bir oturumda önce `docs/CALISMA_KURALLARI.md` ve `docs/PROGRESS.md` dosyalarını oku, kaldığın yerden devam et.
 - **Git:** Repo yoksa `git init` yap. Her mantıklı adımda küçük, açıklayıcı commit at (Conventional Commits: `feat:`, `fix:`, `docs:`, `test:`...). Her kilometre taşı bitince etiketle (`git tag m3-parser`). Push yapma, ben yapacağım.
 - **Kalite:** Python için `ruff` + `mypy` (makul sıkılıkta) + `pytest`. Her modülün birim testi olsun. Bir kilometre taşını "bitti" saymadan önce testler geçsin ve kabul kriterleri gerçekten doğrulansın. Çıktıyı gözünle kontrol et, örnek sorgular çalıştır.
 - **Dürüstlük:** Mevzuat metni, madde numarası, tarih veya cevap **asla uydurma**. Bir belge indirilemezse ya da ayrıştırılamazsa bunu `docs/PROGRESS.md` ve `data/manifest` içinde açıkça kaydet. Sahte veriyle "çalışıyor" gösterme. Testlerde fixture kullanabilirsin, ama gerçek pipeline gerçek veriyle çalışmalı.
@@ -69,7 +69,6 @@ Daha iyi bir seçenek bulursan gerekçesiyle değiştirebilirsin; kararı `DECIS
 
 ```
 mevzuatai/
-  CLAUDE.md
   README.md
   Makefile
   docker-compose.yml
@@ -118,7 +117,7 @@ mevzuatai/
 Sırayla ilerle. Her biri için: uygula → test et → kabul kriterlerini doğrula → `PROGRESS.md` güncelle → commit + tag.
 
 ### M0 — Kurulum
-- Repo iskeleti, `CLAUDE.md`, `docs/PLAN.md` (bu brief'ten türetilmiş ayrıntılı plan), `uv` projesi, ruff/mypy/pytest, pre-commit, Docker Compose, Makefile (`make up`, `make ingest`, `make index`, `make eval`, `make test`), CI.
+- Repo iskeleti, `docs/CALISMA_KURALLARI.md`, `docs/PLAN.md` (bu brief'ten türetilmiş ayrıntılı plan), `uv` projesi, ruff/mypy/pytest, pre-commit, Docker Compose, Makefile (`make up`, `make ingest`, `make index`, `make eval`, `make test`), CI.
 - **Kabul:** `make up` ile servisler ayağa kalkıyor, `make test` geçiyor.
 
 ### M1 — Veri toplama (belge indirme)
@@ -206,7 +205,7 @@ Sırayla ilerle. Her biri için: uygula → test et → kabul kriterlerini doğr
 
 ## 8. Başla
 
-1. Bu dosyayı repo köküne `docs/BRIEF.md` olarak kaydet. Bölüm 2'yi `CLAUDE.md` olarak çıkar.
+1. Bu dosyayı repo köküne `docs/BRIEF.md` olarak kaydet. Bölüm 2'yi `docs/CALISMA_KURALLARI.md` olarak çıkar.
 2. Makinenin durumunu kontrol et (Python, Docker, GPU, disk) ve `docs/PROGRESS.md` dosyasına yaz.
 3. `docs/PLAN.md` dosyasını oluştur. Bana tek mesajlık kısa bir özet ver (stack, olası engeller), sonra beklemeden M0'dan başla.
 4. Her kilometre taşı sonunda 3-5 satırlık durum özeti yaz ve sonrakine geç.
