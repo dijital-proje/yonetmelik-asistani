@@ -1,5 +1,5 @@
-"""Optional Claude provider (official `anthropic` SDK). Install with `uv sync --extra anthropic`
-and enable via MEVZUATAI_LLM_PROVIDER=anthropic + MEVZUATAI_ANTHROPIC_API_KEY in .env."""
+"""Optional Anthropic provider (official `anthropic` SDK). Install with `uv sync --extra anthropic`
+and enable via MEVZUATAI_LLM_PROVIDER=anthropic + MEVZUATAI_ANTHROPIC_API_KEY + MEVZUATAI_ANTHROPIC_MODEL in .env."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ _FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 class AnthropicProvider:
     def __init__(
-        self, api_key: str | None, model: str = "claude-opus-5-5", effort: str = "low"
+        self, api_key: str | None, model: str, effort: str = "low"
     ) -> None:
         import anthropic
 
@@ -47,7 +47,7 @@ class AnthropicProvider:
         self,
         messages: Sequence[ChatMessage],
         *,
-        temperature: float = 0.0,  # not supported by current Claude models; ignored
+        temperature: float = 0.0,  # not supported by current Anthropic models; ignored
         max_tokens: int = 1024,
         json_mode: bool = False,  # JSON is requested via the prompt
     ) -> str:
