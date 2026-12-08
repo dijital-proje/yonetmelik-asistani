@@ -47,4 +47,5 @@
 - 9 eski yönetmeliğin PDF'i yok, yalnızca HTML/.doc (D-008). Bu belgelerde PDF sayfa görünümü olmayacak.
 - 13 belgede RG tarihi yok (RG'de yayımlanmayan YÖK usul-esasları). Bunların 9'unda tarih metinden çıkarıldı, 4'ünde yürürlük tarihi bilinmiyor (`docs/parse_report.md`).
 - 1 belge (2025-26 katkı payı CB kararı, Resmî Gazete PDF'i) taranmış görüntü; OCR uygulandı (ortalama güven %93).
+- Docker `api` imajı 3 Aralık'tan kalma (eski kod). 2026-12-08'de `docker compose build api` 30 dakikada bitmedi ve durduruldu: `uv.lock` değiştiği için torch yeniden kuruluyor; Linux/ARM'da torch CUDA paketleriyle birkaç GB çekebiliyor. Çözüm önerisi: Dockerfile'da torch'u CPU indeksinden kurmak. `web` imajı güncel kodla derlendi. Geliştirme ve demo host'ta (API 8000, web 5173, Metal GPU) yapılıyor.
 - Katman 3-4 URL'leri `config/sources.yaml` içinde `TODO`. Ekip dolduracak.
