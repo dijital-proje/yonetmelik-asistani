@@ -14,9 +14,7 @@ _FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 
 class AnthropicProvider:
-    def __init__(
-        self, api_key: str | None, model: str, effort: str = "low"
-    ) -> None:
+    def __init__(self, api_key: str | None, model: str, effort: str = "low") -> None:
         import anthropic
 
         self.name = f"anthropic:{model}"
