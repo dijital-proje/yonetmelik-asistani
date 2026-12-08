@@ -152,6 +152,7 @@ def test_stream_emits_sources_tokens_and_final() -> None:
     assert events[0]["type"] == "sources" and events[-1]["type"] == "final"
     assert any(e["type"] == "token" for e in events)
     assert events[-1]["answer"]["cited"]
+    assert set(events[-1]["answer"]["timings"]) >= {"retrieval_ms", "generation_ms"}
 
 
 def test_sentence_split_keeps_tags() -> None:
