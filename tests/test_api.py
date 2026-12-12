@@ -138,3 +138,16 @@ def test_publish_toggle_hides_document(client: TestClient) -> None:
     )
     assert client.get("/api/documents").json()[0]["published"] is False
     assert client.svc.registry.get("k:md44") is None  # type: ignore[attr-defined]
+
+
+def test_topic_label_is_cut_at_a_word_boundary() -> None:
+    from types import SimpleNamespace
+
+    from mevzuatai.analytics.logging import _topic
+
+    doc = SimpleNamespace(short_name="2547 SK", title="Yükseköğretim Kanunu")
+    art = SimpleNamespace(display_number="44", title="Diploma alma, " * 12)
+    svc = SimpleNamespace(registry=SimpleNamespace(articles={"k:md44": (doc, art)}))
+    label = _topic(["k:md44"], svc)  # type: ignore[arg-type]
+    assert label is not None and len(label) <= 100 and label.endswith("…")
+    assert label.startswith("2547 SK, md. 44 – Diploma alma,") and not label[:-1].endswith(" ")

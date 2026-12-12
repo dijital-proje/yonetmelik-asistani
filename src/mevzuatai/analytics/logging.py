@@ -60,5 +60,6 @@ def _topic(retrieved: list[str], svc: Services) -> str | None:
             label = f"{doc.short_name or doc.title}, md. {art.display_number}"
             if art.title:
                 label += f" – {art.title}"
-            return label[:100]
+            # topic column is VARCHAR(100): cut at a word boundary and mark the cut
+            return label if len(label) <= 100 else label[:99].rsplit(" ", 1)[0] + "…"
     return None
