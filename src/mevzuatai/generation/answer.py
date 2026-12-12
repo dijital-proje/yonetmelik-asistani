@@ -10,6 +10,7 @@ import time
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import date
+from itertools import pairwise
 from typing import Any
 
 from mevzuatai.core.interfaces import ChatMessage, LLMProvider
@@ -51,6 +52,9 @@ TYPE_TR = {
 class GenerationConfig:
     verify: bool = True
     verifier: str = "hybrid"  # hybrid (rule, then LLM judge) | llm | rule | none
+    # When verification rejects a cited sentence, ask the model once to rewrite the answer
+    # (told which sentences were unsupported) and keep the rewrite only if it verifies better.
+    repair: bool = True
     # Reranker scores are probabilities (sentence-transformers applies a sigmoid). If the best
     # search hit is below this, retrieval is considered empty -> "not found" without the LLM.
     min_rerank_score: float = 0.02
@@ -67,6 +71,7 @@ class SentenceCheck:
     sources: list[int]
     supported: bool | None
     reason: str = ""
+    para: str | None = None  # paragraph the rule check found the support in
 
 
 @dataclass
@@ -155,6 +160,44 @@ _NUM_WORDS = {
     "kirk", "elli", "altmis", "yetmis", "seksen", "doksan", "yuz", "bin",
 }  # fmt: skip
 ADVICE_RE = re.compile(r"(ogrenci islerine|ogrenci isleri ile|danis|ilgili birim)", re.I)
+# A sentence opening with a reference back to the previous one ("Bu süre içinde ...") means
+# nothing on its own; if that previous sentence was removed, it goes too (on folded text).
+ANAPHOR_RE = re.compile(
+    r"^(bu|soz konusu|ayni) (sure|durum|nedenle|sekilde|kosul|sart|hak|sinav|tarih|oran|"
+    r"miktar|ucret|program|kural|hukum|madde)"
+)
+
+
+DANGLING = "dayandığı cümle çıkarıldı"
+
+
+def is_advice(text: str) -> bool:
+    return bool(ADVICE_RE.search(fold(TAG_RE.sub(" ", text))))
+
+
+def retag(text: str, k: int, para: str | None) -> str:
+    """Rewrite citation tags pointing at source k to carry `para` (None drops the paragraph)."""
+
+    def repl(m: re.Match[str]) -> str:
+        if int(m.group(1)) != k:
+            return m.group(0)
+        return f"[K{k}, f.{para}]" if para else f"[K{k}]"
+
+    return TAG_RE.sub(repl, text)
+
+
+def _misused_sources(sentences: list[SentenceCheck]) -> set[int]:
+    """Sources cited only by rejected sentences (never by a supported, substantive one)."""
+    bad = {k for s in sentences if s.supported is False and s.reason != DANGLING for k in s.sources}
+    good = {k for s in sentences if s.supported and not is_advice(s.text) for k in s.sources}
+    return bad - good
+
+
+def _quality(sentences: list[SentenceCheck]) -> tuple[int, int]:
+    """(unsupported cited sentences, -supported substantive sentences): lower is better."""
+    bad = sum(1 for s in sentences if s.sources and s.supported is False)
+    good = sum(1 for s in sentences if s.sources and s.supported and not is_advice(s.text))
+    return bad, -good
 
 
 def rule_supported(sentence: str, source_text: str, min_overlap: float = 0.6) -> bool:
@@ -174,6 +217,24 @@ def rule_supported(sentence: str, source_text: str, min_overlap: float = 0.6) ->
     if len(toks) < 3:
         return False
     return len(toks & set(tokenize(src))) / len(toks) >= min_overlap
+
+
+def _rule_match(s: SentenceCheck, sources: list[RetrievedArticle]) -> tuple[int, str | None] | None:
+    """(source no, paragraph label) of the first span that rule-supports the sentence.
+
+    Checks single paragraphs: in a long article, generic words would otherwise always
+    "overlap" somewhere. Articles without paragraphs are checked as a whole.
+    """
+    for k in s.sources:
+        art = sources[k - 1].article
+        if not art.paragraphs:
+            if rule_supported(s.text, art.text):
+                return k, None
+            continue
+        for p in art.paragraphs:
+            if rule_supported(s.text, p.text):
+                return k, p.label or str(p.number)
+    return None
 
 
 def _sigmoid(x: float) -> float:
@@ -250,6 +311,50 @@ class AnswerService:
         return [ChatMessage("system", SYSTEM_PROMPT), ChatMessage("user", user)]
 
     # --------------------------------------------------------------- verification
+    def _check(
+        self, raw_answer: str, sources: list[RetrievedArticle]
+    ) -> tuple[list[SentenceCheck], str | None]:
+        """Split a draft into sentences, verify them and fix citation paragraphs."""
+        sentences = []
+        for s in split_sentences(raw_answer):
+            tags = [int(m.group(1)) for m in TAG_RE.finditer(s)]
+            tags = [k for k in dict.fromkeys(tags) if 1 <= k <= len(sources)]
+            sentences.append(SentenceCheck(text=s, sources=tags, supported=None if tags else False,
+                                           reason="" if tags else "kaynaksız"))  # fmt: skip
+
+        for st in sentences:
+            if not st.sources and is_advice(st.text):
+                st.supported, st.reason = None, "tavsiye"
+
+        conflict = None
+        if self.config.verify and self.config.verifier != "none":
+            try:
+                conflict = self.verify(sentences, sources)
+            except Exception as e:  # verification must never break answering
+                log.warning("Doğrulama başarısız: %s", e)
+            for prev, cur in pairwise(sentences):
+                if (
+                    prev.supported is False
+                    and prev.sources
+                    and cur.supported is not False
+                    and ANAPHOR_RE.match(fold(cur.text))
+                ):
+                    cur.supported, cur.reason = False, DANGLING
+
+        for st in sentences:
+            if not st.sources or st.para:
+                continue
+            for k in st.sources:
+                paras = sources[k - 1].article.paragraphs or []
+                for m in TAG_RE.finditer(st.text):
+                    if int(m.group(1)) != k or not m.group(2):
+                        continue
+                    # Advice cites no paragraph; a paragraph the article lacks is a guess.
+                    known = {str(p.number) for p in paras} | {p.label for p in paras if p.label}
+                    if is_advice(st.text) or m.group(2).lower() not in known:
+                        st.text = retag(st.text, k, None)
+        return sentences, conflict
+
     def verify(self, sentences: list[SentenceCheck], sources: list[RetrievedArticle]) -> str | None:
         """Marks each cited sentence supported/unsupported. Returns a conflict note, if any.
 
@@ -260,13 +365,12 @@ class AnswerService:
         mode = self.config.verifier
         if mode in ("hybrid", "rule"):
             for s in to_check:
-                # Check against single paragraphs: in a long article, generic words would
-                # otherwise always "overlap" somewhere.
-                spans = [
-                    p.text for k in s.sources for p in (sources[k - 1].article.paragraphs or [])
-                ] or [sources[k - 1].article.text for k in s.sources]
-                if any(rule_supported(s.text, span) for span in spans):
+                hit = _rule_match(s, sources)
+                if hit:
+                    k, para = hit
                     s.supported, s.reason = True, "kural"
+                    if para:  # cite the paragraph the support was actually found in
+                        s.para, s.text = para, retag(s.text, k, para)
                 elif mode == "rule":
                     s.supported, s.reason = False, "kural"
             to_check = [s for s in to_check if s.supported is None]
@@ -343,24 +447,30 @@ class AnswerService:
                 question, sources, timings, res, "model kaynakta hüküm bulamadı", raw_answer
             )
 
-        sentences = []
-        for s in split_sentences(raw_answer):
-            tags = [int(m.group(1)) for m in TAG_RE.finditer(s)]
-            tags = [k for k in dict.fromkeys(tags) if 1 <= k <= len(sources)]
-            sentences.append(SentenceCheck(text=s, sources=tags, supported=None if tags else False,
-                                           reason="" if tags else "kaynaksız"))  # fmt: skip
-
-        for st in sentences:
-            if not st.sources and ADVICE_RE.search(fold(st.text)):
-                st.supported, st.reason = None, "tavsiye"
-
-        conflict = None
-        if self.config.verify and self.config.verifier != "none":
-            try:
-                conflict = self.verify(sentences, sources)
-            except Exception as e:  # verification must never break answering
-                log.warning("Doğrulama başarısız: %s", e)
+        sentences, conflict = self._check(raw_answer, sources)
         timings["verification_ms"] = int((time.time() - t_gen) * 1000)
+        repaired = False
+        misused = _misused_sources(sentences)
+        if self.config.repair and misused and len(misused) < len(sources):
+            # The draft drew a rejected claim from these sources (e.g. a rule for another
+            # programme type). Regenerate once without them; keep the result only if it
+            # verifies better. Small models ignore "that sentence was wrong" follow-ups.
+            t_rep = time.time()
+            reduced = [r for k, r in enumerate(sources, 1) if k not in misused]
+            try:
+                retry = self.llm.complete(
+                    self._messages(question, reduced, profile),
+                    temperature=0.0,
+                    max_tokens=self.config.max_tokens,
+                )
+                if "BULUNAMADI" not in retry.upper():
+                    s2, c2 = self._check(retry, reduced)
+                    if _quality(s2) < _quality(sentences) and _quality(s2)[1] < 0:
+                        raw_answer, sentences, conflict = retry, s2, c2
+                        sources, repaired = reduced, True
+            except Exception as e:  # repair is best effort
+                log.warning("Cevap onarımı başarısız: %s", e)
+            timings["repair_ms"] = int((time.time() - t_rep) * 1000)
 
         kept = (
             [s for s in sentences if s.sources and s.supported is not False]
@@ -369,7 +479,7 @@ class AnswerService:
         )
         advice = [s for s in sentences if s.reason == "tavsiye"]
         removed = len(sentences) - len(kept) - len(advice)
-        if not kept:
+        if not kept or all(is_advice(s.text) for s in kept):
             return self._not_found(
                 question, sources, timings, res, "desteklenen cümle kalmadı", raw_answer
             )
@@ -388,6 +498,10 @@ class AnswerService:
         confidence = 0.6 * frac_supported + 0.4 * retr_conf
 
         warnings = []
+        if repaired:
+            warnings.append(
+                "İlk taslaktaki kaynakla desteklenmeyen ifade nedeniyle cevap yeniden üretildi."
+            )
         if removed:
             warnings.append(f"{removed} cümle kaynakla desteklenmediği için çıkarıldı.")
         if confidence < self.config.min_confidence:
