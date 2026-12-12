@@ -463,7 +463,9 @@ class AnswerService:
             filters["ref_date"] = date(int(profile["entry_year"]), 9, 1)
         if profile.get("level") and "student_level" not in filters:
             filters["student_level"] = profile["level"]
+        t0 = time.time()
         res = self._retrieve(question, filters)
+        t_ret = time.time()
         sources = self._select_sources(res)
         yield {"type": "sources", "sources": [self._source_dict(r, False) for r in sources]}
         draft = ""
@@ -473,5 +475,10 @@ class AnswerService:
             ):
                 draft += chunk
                 yield {"type": "token", "text": chunk}
+        t_gen = time.time()
         final = self.answer(question, filters, profile, retrieval=res, raw_answer=draft or None)
+        # answer() only sees precomputed retrieval/draft, so record the real stage times here.
+        final.timings["retrieval_ms"] = int((t_ret - t0) * 1000)
+        if "generation_ms" in final.timings:
+            final.timings["generation_ms"] = int((t_gen - t_ret) * 1000)
         yield {"type": "final", "answer": final.to_dict()}
