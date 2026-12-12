@@ -76,7 +76,11 @@ def test_ask_logs_masked_question_and_feedback(client: TestClient) -> None:
 
     with client.svc.db() as s:  # type: ignore[attr-defined]
         q = s.get(QueryLog, body["query_id"])
-        assert q is not None and "2021123456" not in q.question and q.topic == "Süreler"
+        assert (
+            q is not None
+            and "2021123456" not in q.question
+            and q.topic == "2547 sayılı Kanun, md. 44 – Süreler"
+        )
     fb = client.post(
         "/api/feedback", json={"query_id": body["query_id"], "rating": -1, "wrong_source": True}
     )
@@ -110,7 +114,7 @@ def test_dashboard_from_real_logs_and_correction_flow(client: TestClient) -> Non
     assert d["unanswered"][0]["question"].startswith("Yemekhane")
     assert d["low_rated"][0]["query_id"] == q1
     assert d["confusing_articles"][0]["article_id"] == "k:md44"
-    assert d["top_topics"][0]["topic"] == "Süreler"
+    assert d["top_topics"][0]["topic"] == "2547 sayılı Kanun, md. 44 – Süreler"
 
     fid = client.get("/api/admin/feedback").json()[0]["id"]
     bad = client.post(
