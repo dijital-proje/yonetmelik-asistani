@@ -27,8 +27,8 @@
 | M3 | ✔ tamam | 809 kenar (atıf 323, dayanak 32, değiştirir 406, kaldırır 48); 259/355 atıf korpus içine çözüldü; bağımsız 50'lik örnekte doğruluk %90 → `docs/graph_report.md` |
 | M4 | ✔ tamam | 1033 parça (madde bölütleme, bge-m3); duman testi hit@5 = 20/20, MRR 0,85 → `docs/retrieval_report.md` |
 | M5 | ✔ tamam | 20/20 cevap kaynaklı (17/20 altın maddeye atıf), 5/5 cevapsızda "bulunamadı"; qwen2.5:7b + hibrit doğrulama → `eval/results/2026-12-03_smoke_answer/` |
-| M6 | kod hazır | React arayüz (sohbet, madde kartları, PDF sayfa+vurgu, mevzuat tarayıcı, sürüm farkı) derleniyor; **tarayıcıda uçtan uca demo henüz doğrulanmadı** |
-| M7 | kod hazır | Yönetici girişi, panolar (gerçek QueryLog'dan), belge yükleme/yeniden işleme/yayından kaldırma; API testleri geçiyor; arayüzden kontrol bekliyor |
+| M6 | ✔ tamam | 2026-12-12 tarayıcıda uçtan uca doğrulandı: soru → akışlı taslak → doğrulanmış cevap + atıf → kart vurgusu → PDF sayfa + madde başlığı vurgusu (sayfa gezinme dahil) → mevzuat tarayıcıda madde çapası; belge arama filtresi. PDF görüntüleyicide StrictMode kaynaklı "PDF yüklenemedi" hatası düzeltildi |
+| M7 | ✔ tamam | 2026-12-12 arayüzden doğrulandı: giriş, panolar gerçek QueryLog'dan (soru/👍👎/düşük puanlı/kafa karıştıran madde anında güncelleniyor), geri bildirim düzelt → `feedback_candidates.jsonl` ve yok say, belge yeniden işleme (2923: aynı 5 madde, 809 kenar, 1033 parça). Düzeltilenler: konu etiketi belge + madde no içeriyor, işlem sonrası onay mesajı, belge tablosu. Yayından kaldırma ve yükleme arayüzden denenmedi (API testleri var) |
 | M8 | kısmen | Geri bildirim + düzeltme → `feedback_candidates.jsonl` hazır ve testli; `make eval-regression` komutu **henüz yazılmadı** |
 | M9 | araç hazır | `dataset-generate` (500 taslak), `label`, `label-agree` (kappa), `label-finalize` testli; **üretim henüz çalıştırılmadı** |
 | M10 | araç hazır | `mevzuatai eval <ar1..ar5|ablation|all>` koşucusu testli; ek indeksler (`mevzuatai index --all`) ve deneyler **henüz çalıştırılmadı** |
@@ -43,6 +43,8 @@
 6. M11: dokümantasyon ve rapor taslağı.
 
 ## Bilinen sorunlar / engeller
+- **Cevap akıcılığı:** qwen2.5:7b bazen soruyu birinci tekil şahısla yankılıyor ("en fazla yedi yıl içinde bitirmem gerekiyor") ya da cevaba "Ancak …" ile başlıyor (duman testi smoke-13, smoke-15). Kaynağa sadık, dil akıcı değil.
+- Duman testinde altın maddeye atıf kaçakları: smoke-12, smoke-15, smoke-16; onarım değişikliğinden (D-016) sonra da aynı.
 - Kınama sorusunda model, kaynaklarda öğrenci disiplini (md. 54) varken personel disiplinini (md. 53) anlatıyor: cevap kaynağa sadık ama soruya uygun değil (duman testinde 3 altın atıf kaçağından biri).
 - **Öğrenci Disiplin Yönetmeliği bulunamadı** (D-006). Disiplin hükümleri 2547 md. 54'te mevcut. Ekip teyit etmeli.
 - 9 eski yönetmeliğin PDF'i yok, yalnızca HTML/.doc (D-008). Bu belgelerde PDF sayfa görünümü olmayacak.

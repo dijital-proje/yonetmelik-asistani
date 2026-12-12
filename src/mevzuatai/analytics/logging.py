@@ -48,10 +48,18 @@ def log_query(
 
 
 def _topic(retrieved: list[str], svc: Services) -> str | None:
-    """Coarse topic = title of the top retrieved article (used by the admin dashboard)."""
+    """Coarse topic = the top retrieved article (used by the admin dashboard).
+
+    The label names the document and article number, so same-titled articles of different
+    documents (e.g. "Süre", "Tanımlar") are counted as separate topics.
+    """
     for aid in retrieved:
         hit = svc.registry.articles.get(aid)
         if hit:
             doc, art = hit
-            return (art.title or f"{doc.short_name} md. {art.display_number}")[:100]
+            label = f"{doc.short_name or doc.title}, md. {art.display_number}"
+            if art.title:
+                label += f" – {art.title}"
+            # topic column is VARCHAR(100): cut at a word boundary and mark the cut
+            return label if len(label) <= 100 else label[:99].rsplit(" ", 1)[0] + "…"
     return None

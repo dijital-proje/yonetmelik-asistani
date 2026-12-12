@@ -76,7 +76,11 @@ def test_ask_logs_masked_question_and_feedback(client: TestClient) -> None:
 
     with client.svc.db() as s:  # type: ignore[attr-defined]
         q = s.get(QueryLog, body["query_id"])
-        assert q is not None and "2021123456" not in q.question and q.topic == "Süreler"
+        assert (
+            q is not None
+            and "2021123456" not in q.question
+            and q.topic == "2547 sayılı Kanun, md. 44 – Süreler"
+        )
     fb = client.post(
         "/api/feedback", json={"query_id": body["query_id"], "rating": -1, "wrong_source": True}
     )
@@ -110,7 +114,7 @@ def test_dashboard_from_real_logs_and_correction_flow(client: TestClient) -> Non
     assert d["unanswered"][0]["question"].startswith("Yemekhane")
     assert d["low_rated"][0]["query_id"] == q1
     assert d["confusing_articles"][0]["article_id"] == "k:md44"
-    assert d["top_topics"][0]["topic"] == "Süreler"
+    assert d["top_topics"][0]["topic"] == "2547 sayılı Kanun, md. 44 – Süreler"
 
     fid = client.get("/api/admin/feedback").json()[0]["id"]
     bad = client.post(
@@ -134,3 +138,16 @@ def test_publish_toggle_hides_document(client: TestClient) -> None:
     )
     assert client.get("/api/documents").json()[0]["published"] is False
     assert client.svc.registry.get("k:md44") is None  # type: ignore[attr-defined]
+
+
+def test_topic_label_is_cut_at_a_word_boundary() -> None:
+    from types import SimpleNamespace
+
+    from mevzuatai.analytics.logging import _topic
+
+    doc = SimpleNamespace(short_name="2547 SK", title="Yükseköğretim Kanunu")
+    art = SimpleNamespace(display_number="44", title="Diploma alma, " * 12)
+    svc = SimpleNamespace(registry=SimpleNamespace(articles={"k:md44": (doc, art)}))
+    label = _topic(["k:md44"], svc)  # type: ignore[arg-type]
+    assert label is not None and len(label) <= 100 and label.endswith("…")
+    assert label.startswith("2547 SK, md. 44 – Diploma alma,") and not label[:-1].endswith(" ")
