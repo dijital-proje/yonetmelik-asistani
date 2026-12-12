@@ -113,3 +113,20 @@ Asistanı"; Python paket adı `mevzuatai` olarak kaldı, yeniden adlandırma ger
 Kaynak kod MIT lisanslı; ham mevzuat dosyaları repoya girmez, yalnızca `data/manifest.jsonl` tutulur.
 `main` korumalı: PR + CI + en az bir onay zorunlu, squash merge. Kalan kilometre taşları issue olarak
 açıldı. Yinelenen `PROJE_BRIEF.md` kaldırıldı (`docs/BRIEF.md` ile birebir aynıydı).
+
+## D-016 · Doğrulama sonrası onarım: yanlış kullanılan kaynak olmadan yeniden üretim (M5/M6)
+Doğrulayıcı bir cümleyi reddettiğinde, o cümlenin dayandığı ama desteklenen hiçbir esaslı cümlenin
+kullanmadığı kaynaklar bağlamdan çıkarılır ve cevap **bir kez** sıfırdan üretilir. Yeni taslak ancak
+daha az desteklenmeyen cümle içeriyor ve en az bir esaslı cümlesi destekleniyorsa kullanılır; kullanıcıya
+"cevap yeniden üretildi" uyarısı gösterilir (`GenerationConfig.repair`, varsayılan açık). Ek olarak:
+(a) bir önceki cümlesi reddedilmiş ve ona gönderme yapan ("Bu süre …", "Söz konusu hak …") cümle de
+çıkarılır; (b) geriye yalnızca tavsiye cümlesi kalırsa cevap "bulunamadı"dır; (c) kural denetimi desteği
+hangi fıkrada/bentte bulduysa atıf o fıkrayı gösterir (2547 md. 44 için "f. c"), tavsiye cümlelerinden ve
+maddede olmayan fıkra numaralarından fıkra etiketi silinir.
+Gerekçe (2026-12-12 tarayıcı demosu): "Dört yıllık lisansı en fazla kaç yılda bitirmeliyim?" sorusunda
+bağlamda md. 44/c "azami yedi yıl" varken qwen2.5:7b, vakıf usul-esaslarındaki altı yıllık programlara ait
+"on iki yarıyıl"ı yazdı. Doğrulayıcı bunu çıkardı ama geriye "Bu süre içinde tamamlamanız zorunludur" gibi
+içeriksiz bir cevap kaldı. Denenen alternatifler: aynı bağlamla "şu cümle desteklenmiyor, yeniden yaz"
+takip mesajı → model ya BULUNAMADI dedi ya da başka bir yanlış sayı ("sekiz yıl") üretti; kaynağı çıkarıp
+yeniden üretmek doğru cevabı verdi. Maliyet: yalnızca reddedilen cümle olduğunda bir ek üretim (~5–8 sn).
+AR-5 ablasyonunda `repair` açık/kapalı ayrıca ölçülebilir.

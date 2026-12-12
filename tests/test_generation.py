@@ -83,7 +83,8 @@ def test_answer_is_cited_and_verified() -> None:
     )
     a = _svc(llm).answer("Azami süre?")
     # sources are hierarchy-sorted: the law (layer 1) is K1
-    assert a.answer == "Lisans için azami süre yedi yıldır [2547 sayılı Kanun, md. 44]."
+    # the rule check found the support in paragraph 1, so the citation names it
+    assert a.answer == "Lisans için azami süre yedi yıldır [2547 sayılı Kanun, md. 44/f. 1]."
     assert a.cited == ["d1:md44"]
     assert not a.not_found and a.confidence > 0.5
     assert any("desteklenmediği için çıkarıldı" in w for w in a.warnings)  # the uncited sentence
@@ -168,3 +169,111 @@ def test_pii_masking() -> None:
     for leaked in ("Ayşe", "2021123456", "12345678901", "a.b@uni.edu.tr", "123 45 67"):
         assert leaked not in m
     assert mask_pii("2547 sayılı Kanunun 44 üncü maddesi") == "2547 sayılı Kanunun 44 üncü maddesi"
+
+
+class ScriptedLLM(FakeLLM):
+    """Returns the given drafts in order (first draft, then the repair rewrite)."""
+
+    def __init__(self, drafts: list[str], judge: dict[str, Any] | None = None) -> None:
+        super().__init__(drafts[0], judge)
+        self.drafts = list(drafts)
+
+    def complete(
+        self,
+        messages: Sequence[ChatMessage],
+        *,
+        temperature: float = 0.0,
+        max_tokens: int = 1024,
+        json_mode: bool = False,
+    ) -> str:
+        self.calls.append(list(messages))
+        if json_mode:
+            return json.dumps(self.judge)
+        return self.drafts.pop(0) if len(self.drafts) > 1 else self.drafts[0]
+
+
+def _lettered_law() -> RetrievedArticle:
+    doc = Document(id="k", title="Yükseköğretim Kanunu", short_name="2547 SK",
+                   doc_type=DocType.KANUN, layer=1, institution="TBMM")  # fmt: skip
+    paras = [
+        Paragraph(number=1, label="a", text="a. Diploma ders kredileri tamamlanınca verilir."),
+        Paragraph(number=2, label="c", text="c. Dört yıllık lisans programları azami yedi yılda tamamlanır."),
+    ]  # fmt: skip
+    art = Article(id="k:md44", document_id="k", number="44", title="Diploma",
+                  text="\n".join(p.text for p in paras), paragraphs=paras)  # fmt: skip
+    return RetrievedArticle(art, doc, 3.0)
+
+
+def _foundation_rule() -> RetrievedArticle:
+    doc = Document(id="v", title="Vakıf Usul ve Esasları", short_name="Vakıf UE",
+                   doc_type=DocType.USUL_ESAS, layer=2, institution="YÖK")  # fmt: skip
+    text = "Öğrenim süresi altı yıl olan lisans programları için on iki yarıyıl."
+    art = Article(id="v:md3", document_id="v", number="3", title="Tanımlar", text=text,
+                  paragraphs=[Paragraph(number=1, text=text)])  # fmt: skip
+    return RetrievedArticle(art, doc, 2.0)
+
+
+def test_repair_regenerates_without_the_misused_source() -> None:
+    llm = ScriptedLLM(
+        [
+            "Dört yıllık lisans programı en fazla on iki yarıyılda bitirilir [K2, f.1].",
+            "Dört yıllık lisans programları azami yedi yılda tamamlanır [K1, f.1].",
+        ]
+    )
+    arts = [_lettered_law(), _foundation_rule()]
+    a = _svc(llm, arts, verifier="rule").answer("Kaç yılda bitirmeliyim?")
+    assert a.answer == (
+        "Dört yıllık lisans programları azami yedi yılda tamamlanır [2547 SK, md. 44/f. c]."
+    )
+    assert any("yeniden üretildi" in w for w in a.warnings)
+    assert a.sentences[0].para == "c" and a.cited == ["k:md44"]
+    # the rewrite was asked without the source the rejected claim came from ...
+    retry_prompt = llm.calls[-1][-1].content
+    assert "on iki yarıyıl" not in retry_prompt and "azami yedi" in retry_prompt
+    # ... and the answer's sources are renumbered to that reduced list
+    assert [x["article_id"] for x in a.sources] == ["k:md44"]
+
+
+def test_repair_kept_only_if_better_and_dangling_sentence_dropped() -> None:
+    bad = (
+        "Dört yıllık lisans programı en fazla on iki yılda bitirilir [K1, f.1]. "
+        "Bu süre içinde programı tamamlamanız zorunludur [K1, f.1]. "
+        "Dört yıllık lisans programları azami yedi yılda tamamlanır [K1]."
+    )
+    judge = {"sonuclar": [{"no": 1, "destekleniyor": False}, {"no": 2, "destekleniyor": True}]}
+    llm = ScriptedLLM([bad, bad], judge=judge)  # the rewrite is no better: draft is kept
+    a = _svc(llm, [_lettered_law()]).answer("Kaç yılda bitirmeliyim?")
+    assert a.answer == (
+        "Dört yıllık lisans programları azami yedi yılda tamamlanır [2547 SK, md. 44/f. c]."
+    )
+    assert [s.reason for s in a.sentences][:2] == ["", "dayandığı cümle çıkarıldı"]
+    assert not any("yeniden üretildi" in w for w in a.warnings)
+    assert any("2 cümle" in w for w in a.warnings)
+
+
+def test_only_advice_left_is_not_found() -> None:
+    llm = ScriptedLLM(
+        ["Süre on yıldır [K1]. Ayrıntı için öğrenci işlerine danışabilirsiniz [K1]."],
+        judge={"sonuclar": [{"no": 1, "destekleniyor": False}, {"no": 2, "destekleniyor": True}]},
+    )
+    a = _svc(llm).answer("Süre?")
+    assert a.not_found and a.answer == NOT_FOUND
+
+
+def test_advice_and_unknown_paragraph_tags_are_dropped() -> None:
+    llm = FakeLLM(
+        "Dört yıllık lisans programları azami yedi yılda tamamlanır [K1]. "
+        "Kendi durumunuz için ilgili birime danışabilirsiniz [K1, f.3].",
+        judge={"sonuclar": [{"no": 1, "destekleniyor": True}]},
+    )
+    a = _svc(llm, [_lettered_law()]).answer("Kaç yılda bitirmeliyim?")
+    assert a.answer == (
+        "Dört yıllık lisans programları azami yedi yılda tamamlanır [2547 SK, md. 44/f. c]. "
+        "Kendi durumunuz için ilgili birime danışabilirsiniz [2547 SK, md. 44]."
+    )
+
+
+def test_repair_disabled() -> None:
+    llm = ScriptedLLM(["Süre on yıldır [K1].", "Süre yedi yıldır [K1]."])
+    a = _svc(llm, verifier="rule", repair=False).answer("Süre?")
+    assert a.not_found and len(llm.calls) == 1
