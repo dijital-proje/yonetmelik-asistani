@@ -1,8 +1,8 @@
 # İlerleme
 
 ## Son durum
-- **Aktif kilometre taşı:** M6 — Arayüz (kod hazır, uçtan uca demo doğrulaması bekliyor)
-- **Son güncelleme:** 2026-12-08
+- **Aktif kilometre taşı:** M7 — Yönetici paneli (arayüzden doğrulama)
+- **Son güncelleme:** 2026-12-12
 
 ## Makine durumu (2026-12-03)
 | Bileşen | Durum |
@@ -27,7 +27,7 @@
 | M3 | ✔ tamam | 809 kenar (atıf 323, dayanak 32, değiştirir 406, kaldırır 48); 259/355 atıf korpus içine çözüldü; bağımsız 50'lik örnekte doğruluk %90 → `docs/graph_report.md` |
 | M4 | ✔ tamam | 1033 parça (madde bölütleme, bge-m3); duman testi hit@5 = 20/20, MRR 0,85 → `docs/retrieval_report.md` |
 | M5 | ✔ tamam | 20/20 cevap kaynaklı (17/20 altın maddeye atıf), 5/5 cevapsızda "bulunamadı"; qwen2.5:7b + hibrit doğrulama → `eval/results/2026-12-03_smoke_answer/` |
-| M6 | kod hazır | React arayüz (sohbet, madde kartları, PDF sayfa+vurgu, mevzuat tarayıcı, sürüm farkı) derleniyor; **tarayıcıda uçtan uca demo henüz doğrulanmadı** |
+| M6 | ✔ tamam | 2026-12-12 tarayıcıda uçtan uca doğrulandı: soru → akışlı taslak → doğrulanmış cevap + atıf → kart vurgusu → PDF sayfa+madde başlığı vurgusu (sayfa gezinme dahil) → mevzuat tarayıcıda madde çapası; belge arama filtresi. PDF görüntüleyicide StrictMode kaynaklı "PDF yüklenemedi" hatası düzeltildi |
 | M7 | kod hazır | Yönetici girişi, panolar (gerçek QueryLog'dan), belge yükleme/yeniden işleme/yayından kaldırma; API testleri geçiyor; arayüzden kontrol bekliyor |
 | M8 | ✔ tamam | Geri bildirim + düzeltme → `feedback_candidates.jsonl`; `make eval-regression`: manifest sha256 parmak izi değişince parse→graph→index + duman/veri seti değerlendirmesi, önceki çalıştırmayla kıyas, gerilemede çıkış kodu 1. İlk temel çalıştırma: hit@5 1,00, MRR 0,85, kaynaklı 20/20, altın atıf 17/20, bulunamadı 5/5 → `eval/results/2026-12-07_regression/` |
 | M9 | üretim sürüyor | `dataset-generate` 2026-12-08'de başlatıldı, yarıda kaldı (kaldığı yerden devam eder); `label`, `label-agree` (kappa), `label-finalize` testli |
@@ -45,6 +45,7 @@
 5. **M11:** dokümantasyon, rapor taslağı; Docker `api` imajında torch'u CPU indeksinden kurup imajı yeniden derle (aşağıdaki bilinen sorun).
 
 ## Bilinen sorunlar / engeller
+- **Doğru kaynak, yanlış sayı (2026-12-12):** "Dört yıllık lisansı en fazla kaç yılda bitirmeliyim?" sorusunda md. 44/c bağlamda "azami yedi yıl" diye geçtiği halde qwen2.5:7b "on iki yıl" yazdı (büyük olasılıkla K5'teki "on iki yarıyıl"dan). Doğrulayıcı cümleyi doğru şekilde çıkardı ama kalan cevap içeriksiz ("Bu süre içinde programı tamamlamanız zorunludur"). Öneri: ana cümle çıkarılınca bir kez yeniden üretim ya da kalan cevap içeriksizse "bulunamadı"ya düşmek; fıkra etiketi de "f. 1" gösteriyor, doğrusu bent c.
 - Kınama sorusunda model, kaynaklarda öğrenci disiplini (md. 54) varken personel disiplinini (md. 53) anlatıyor: cevap kaynağa sadık ama soruya uygun değil (duman testinde 3 altın atıf kaçağından biri).
 - **Öğrenci Disiplin Yönetmeliği bulunamadı** (D-006). Disiplin hükümleri 2547 md. 54'te mevcut. Ekip teyit etmeli.
 - 9 eski yönetmeliğin PDF'i yok, yalnızca HTML/.doc (D-008). Bu belgelerde PDF sayfa görünümü olmayacak.
