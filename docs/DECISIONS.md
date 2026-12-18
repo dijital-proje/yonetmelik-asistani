@@ -130,3 +130,13 @@ içeriksiz bir cevap kaldı. Denenen alternatifler: aynı bağlamla "şu cümle 
 takip mesajı → model ya BULUNAMADI dedi ya da başka bir yanlış sayı ("sekiz yıl") üretti; kaynağı çıkarıp
 yeniden üretmek doğru cevabı verdi. Maliyet: yalnızca reddedilen cümle olduğunda bir ek üretim (~5–8 sn).
 AR-5 ablasyonunda `repair` açık/kapalı ayrıca ölçülebilir.
+
+## D-017 · Çelişkili soru taslakları korpusun izin verdiği kadar: 34 (hedef 70) (M9)
+`dataset-generate` çelişkili aday çiftleri, farklı katmanlardaki iki madde arasındaki çözülmüş atıf
+kenarlarından (`ATIF_YAPAR`) kurar. 2026-12-18 itibarıyla korpusta bu türden yalnızca **36** çift var;
+36'sı da denendi, 2'sinde model geçerli JSON üretmedi, **34** taslak kaldı. Toplam taslak 500 değil **464**
+(tek madde 250, çok madde 60, tarihe bağlı 60, cevapsız 60, çelişkili 34).
+Hedefe ulaşmak için atıf bağlantısı olmayan rastgele çiftler eklenmedi: çelişki adayı olmaları için bir
+gerekçe yok ve AR-4 ölçümünü şişirir. Alternatifler: `DAYANAGIDIR` kenarlarını da aday saymak (çoğu belge
+düzeyinde, madde hedefi yok), Katman 3-4 belgeleri geldikten sonra üretimi yeniden çalıştırmak (komut
+kaldığı yerden devam eder, eksik 36'yı yeni çiftlerden tamamlar). İkincisi tercih edildi.
