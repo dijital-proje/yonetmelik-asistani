@@ -109,6 +109,19 @@ def test_manifest_versioning(tmp_path: Path) -> None:
     assert (tmp_path / "raw" / "x" / "v1.pdf").exists()
 
 
+def test_manifest_fresh_clone_keeps_version(tmp_path: Path) -> None:
+    """A committed manifest whose raw file lives on another machine must not bump the version."""
+    m = Manifest(tmp_path / "manifest.jsonl")
+    e, _ = m.record_download(_entry(), b"%PDF-1 aaa", tmp_path / "other_machine", ".pdf")
+    m.save()
+    (tmp_path / "other_machine" / "x" / "v1.pdf").unlink()  # raw files are not in git
+    clone = Manifest(tmp_path / "manifest.jsonl")
+    e, changed = clone.record_download(_entry(), b"%PDF-1 aaa", tmp_path / "raw", ".pdf")
+    assert not changed and e.version == 1 and e.history == []
+    assert e.raw_path == str(tmp_path / "raw" / "x" / "v1.pdf")
+    assert (tmp_path / "raw" / "x" / "v1.pdf").read_bytes() == b"%PDF-1 aaa"
+
+
 def test_inbox_with_sidecar(tmp_path: Path) -> None:
     inbox = tmp_path / "inbox"
     inbox.mkdir()
