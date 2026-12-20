@@ -30,9 +30,16 @@ export default function PdfViewer({ documentId, title, page, bbox, onClose }: Pr
   }, [onClose]);
 
   useEffect(() => {
+    // Ignore results of a task destroyed by cleanup (e.g. StrictMode double-mount):
+    // its rejection is not a real load failure.
+    let active = true;
+    setError(null);
     const task = pdfjs.getDocument(`/api/documents/${encodeURIComponent(documentId)}/pdf`);
-    task.promise.then(setDoc).catch(() => setError("PDF yüklenemedi."));
+    task.promise
+      .then((d) => active && setDoc(d))
+      .catch(() => active && setError("PDF yüklenemedi."));
     return () => {
+      active = false;
       task.destroy();
     };
   }, [documentId]);
@@ -40,6 +47,7 @@ export default function PdfViewer({ documentId, title, page, bbox, onClose }: Pr
   useEffect(() => {
     if (!doc || !canvasRef.current) return;
     let cancelled = false;
+    let renderTask: ReturnType<pdfjs.PDFPageProxy["render"]> | null = null;
     doc.getPage(current).then((p) => {
       if (cancelled || !canvasRef.current) return;
       const width = Math.min(window.innerWidth - 48, 900);
@@ -54,7 +62,10 @@ export default function PdfViewer({ documentId, title, page, bbox, onClose }: Pr
       canvas.style.height = `${vp.height}px`;
       const ctx = canvas.getContext("2d")!;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      p.render({ canvasContext: ctx, viewport: vp });
+      renderTask = p.render({ canvasContext: ctx, viewport: vp });
+      renderTask.promise.catch(() => {
+        /* cancelled by a newer render */
+      });
       if (bbox && current === page) {
         // Highlight a band from the article heading to the right margin.
         setHl({ left: bbox[0] * scale - 4, top: bbox[1] * scale - 4, width: vp.width - bbox[0] * scale - 24, height: (bbox[3] - bbox[1]) * scale + 8 });
@@ -64,6 +75,7 @@ export default function PdfViewer({ documentId, title, page, bbox, onClose }: Pr
     });
     return () => {
       cancelled = true;
+      renderTask?.cancel();
     };
   }, [doc, current, page, bbox]);
 
