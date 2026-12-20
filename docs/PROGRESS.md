@@ -1,8 +1,8 @@
 # İlerleme
 
 ## Son durum
-- **Aktif kilometre taşı:** M9 — Soru-cevap veri seti (taslak üretimi sürüyor)
-- **Son güncelleme:** 2026-12-12
+- **Aktif kilometre taşı:** M9 — Soru-cevap veri seti (taslaklar tamam, iki etiketleyicili doğrulama bekliyor)
+- **Son güncelleme:** 2026-12-20
 
 ## Makine durumu (2026-12-03)
 | Bileşen | Durum |
@@ -18,6 +18,10 @@
 | PostgreSQL | Postgres.app 18 host'ta (5432, kapalı); proje Docker'daki Postgres'i 5433'te kullanır |
 | Tesseract | Homebrew ile kuruldu, `tur` dil paketi mevcut |
 
+İkinci geliştirme makinesi (2026-12-20, Abdulkerim): macOS, Homebrew 7.0, uv, Node, Tesseract (`tur`),
+Docker 29.10, Ollama + `qwen2.5:7b`. Temiz klondan `uv sync --extra ml` → ingest → parse → graph → index
+(article/bge-m3: 1033 parça, 1059 sn) → `make test` geçti; sonuçlar ilk makineyle aynı (35 belge, 963 madde, 809 kenar).
+
 ## Kilometre taşları
 | # | Durum | Not |
 |---|---|---|
@@ -30,7 +34,7 @@
 | M6 | ✔ tamam | 2026-12-12 tarayıcıda uçtan uca doğrulandı: soru → akışlı taslak → doğrulanmış cevap + atıf → kart vurgusu → PDF sayfa+madde başlığı vurgusu (sayfa gezinme dahil) → mevzuat tarayıcıda madde çapası; belge arama filtresi. PDF görüntüleyicide StrictMode kaynaklı "PDF yüklenemedi" hatası düzeltildi |
 | M7 | ✔ tamam | 2026-12-12 arayüzden doğrulandı: giriş, panolar gerçek QueryLog'dan (soru/👍👎/düşük puanlı/kafa karıştıran madde anında güncelleniyor), geri bildirim düzelt → `feedback_candidates.jsonl` ve yok say, belge yeniden işleme (2923: aynı 5 madde, 809 kenar, 1033 parça). Düzeltilenler: konu etiketi belge+madde no içeriyor, işlem sonrası onay mesajı, belge tablosu. Yayından kaldırma ve yükleme arayüzden denenmedi (API testleri var; gerçek Katman 3 belgesi gelince) |
 | M8 | ✔ tamam | Geri bildirim + düzeltme → `feedback_candidates.jsonl`; `make eval-regression`: manifest sha256 parmak izi değişince parse→graph→index + duman/veri seti değerlendirmesi, önceki çalıştırmayla kıyas, gerilemede çıkış kodu 1. İlk temel çalıştırma: hit@5 1,00, MRR 0,85, kaynaklı 20/20, altın atıf 17/20, bulunamadı 5/5 → `eval/results/2026-12-07_regression/` |
-| M9 | üretim sürüyor | `dataset-generate` 2026-12-08'de başlatıldı, yarıda kaldı (kaldığı yerden devam eder); `label`, `label-agree` (kappa), `label-finalize` testli |
+| M9 | taslak tamam, etiketleme bekliyor | 466 taslak, hepsi `dogrulandi: false`: tek madde 250, çok madde 60, tarihe bağlı 60, cevapsız 60, çelişkili 36 (korpustaki aday çiftin tamamı, D-017). Her tipte kaynak tekrarı yok, istem sızıntısı yok (D-018). `label`, `label-agree` (kappa), `label-finalize` testli |
 | M10 | araç hazır | `mevzuatai eval <ar1..ar5|ablation|all>` koşucusu testli; ek indeksler (`mevzuatai index --all`) ve deneyler **henüz çalıştırılmadı** |
 | M11 | bekliyor | README, ARCHITECTURE, rapor taslağı, demo senaryosu |
 
@@ -41,9 +45,9 @@
    - Sürüm farkı düğmesi görünmez: tüm belgeler tek sürüm (beklenen).
    - Cevap dili zaman zaman bozuk ("46. maddeden yani …"); kaynağa sadık ama akıcı değil.
 2. **Yönetici parolası:** proje klasöründe terminalden `uv run mevzuatai create-admin --username admin` (parola gizli sorulur; `--password` ile komut satırına yazmayın).
-3. **M9:** `uv run mevzuatai dataset-generate` yeniden çalıştır; kaldığı yerden devam eder (2026-12-08 kapanışta 105/500 taslak, hızı ~10 soru/dk). Sonra iki etiketleyici ile `label` → `label-agree` → `label-finalize`.
+3. **M9 etiketleme (ekip):** iki etiketleyici ayrı ayrı `uv run mevzuatai label <ad>` → `uv run mevzuatai label-agree <ad1> <ad2>` (Cohen's kappa + uyuşmazlık listesi) → uyuşmazlıkları birlikte çöz → `uv run mevzuatai label-finalize <ad1> <ad2>`. Raporda doğrulanmış ve taslak alt kümeler ayrı gösterilir. Bozuk metinli taslaklar (ör. "haz)||(rlenir") etiketlemede elenir.
 4. **M10:** `uv run mevzuatai index --all` sonra `uv run mevzuatai eval all --n-gen 40` (~3–4 saat); sonuçları `docs/rapor/sonuclar.md`'ye tablola.
-5. **M11:** dokümantasyon, rapor taslağı; Docker `api` imajında torch'u CPU indeksinden kurup imajı yeniden derle (aşağıdaki bilinen sorun).
+5. **M11:** dokümantasyon, rapor taslağı; README ve CONTRIBUTING'de kurulum komutu `uv sync --extra ml` olmalı (düz `uv sync` torch/sentence-transformers kurmaz, `index` hata verir). Docker `api` imajı CPU torch ile yeniden derlenip doğrulanmalı (a5b8cda).
 
 ## Bilinen sorunlar / engeller
 - **Cevap akıcılığı:** qwen2.5:7b bazen soruyu birinci tekil şahısla yankılıyor ("en fazla yedi yıl içinde bitirmem gerekiyor") ya da cevaba "Ancak …" ile başlıyor (duman testi smoke-13, smoke-15). Kaynağa sadık, dil akıcı değil.
@@ -53,5 +57,6 @@
 - 9 eski yönetmeliğin PDF'i yok, yalnızca HTML/.doc (D-008). Bu belgelerde PDF sayfa görünümü olmayacak.
 - 13 belgede RG tarihi yok (RG'de yayımlanmayan YÖK usul-esasları). Bunların 9'unda tarih metinden çıkarıldı, 4'ünde yürürlük tarihi bilinmiyor (`docs/parse_report.md`).
 - 1 belge (2025-26 katkı payı CB kararı, Resmî Gazete PDF'i) taranmış görüntü; OCR uygulandı (ortalama güven %93).
-- Docker `api` imajı 3 Aralık'tan kalma (eski kod). 2026-12-08'de `docker compose build api` 30 dakikada bitmedi ve durduruldu: `uv.lock` değiştiği için torch yeniden kuruluyor; Linux/ARM'da torch CUDA paketleriyle birkaç GB çekebiliyor. Çözüm önerisi: Dockerfile'da torch'u CPU indeksinden kurmak. `web` imajı güncel kodla derlendi. Geliştirme ve demo host'ta (API 8000, web 5173, Metal GPU) yapılıyor.
+- Docker `api` imajı: 2026-12-18'de torch Linux'ta CPU indeksinden kuruluyor (a5b8cda, derleme ~4 dk). Geliştirme ve demo host'ta (API 8000, web 5173, Metal GPU) yapılıyor.
+- `data/manifest.jsonl` ham dosya yollarını mutlak tutuyor (`/Users/<kişi>/…`). Temiz klonda artık sahte yeni sürüm oluşmuyor (D-019), ama her makinede `ingest` yolları kendi diskine göre yeniden yazar; bu satırlar commit'lenmemeli. Kalıcı çözüm: yolları `data/` göreli tutmak.
 - Katman 3-4 URL'leri `config/sources.yaml` içinde `TODO`. Ekip dolduracak.
