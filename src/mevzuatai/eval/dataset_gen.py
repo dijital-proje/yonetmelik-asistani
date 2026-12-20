@@ -49,6 +49,14 @@ UNANSWERABLE_TOPICS = [
     "öğrenci indirimi olan kafeler", "dönem sonu tatil tarihleri", "bölüm başkanının e-postası", "sınav salonu listesi", "kampüs kartına para yükleme",
 ]  # fmt: skip
 
+UNANSWERABLE_ANGLES = [
+    "ne zaman", "nereden veya nasıl başvurulur", "ücreti ne kadar", "kime sorulmalı",
+    "hangi belge gerekir", "nerede yapılır",
+]  # fmt: skip
+
+# Prompt scaffolding that must never appear in a generated question.
+LEAK_RE = re.compile(r"varyasyon|sorunun odağı|\bkonu:", re.I)
+
 UNANSWERABLE_SYSTEM = """Bir üniversite öğrencisinin aşağıdaki konu hakkında sorabileceği doğal, tek cümlelik bir soru yaz.
 Soru genel mevzuatla (kanun, YÖK yönetmeliği) değil, üniversiteye veya günlük kampüs hayatına özgü bir bilgi istesin.
 Sadece JSON döndür: {"soru": "..."}"""
@@ -94,6 +102,12 @@ class DraftGenerator:
         self.llm, self.docs, self.graph = llm, docs, graph
         self.rng = random.Random(seed)
         self.by_id = {a.id: (d, a) for d in docs for a in d.articles}
+        # Source sets already in the output file. Resumed runs must not ask about the same
+        # article (or pair) again: the seeded shuffle restarts from the same order.
+        self.used: set[tuple[str, ...]] = set()  # (kind, *sorted source ids)
+
+    def _fresh(self, kind: str, *ids: str) -> bool:
+        return (kind, *sorted(ids)) not in self.used
 
     def _ask(self, system: str, user: str) -> dict[str, Any]:
         raw = self.llm.complete([ChatMessage("system", system), ChatMessage("user", user)], temperature=0.3,
@@ -103,6 +117,7 @@ class DraftGenerator:
     def single(self, n: int) -> Iterator[dict[str, Any]]:
         arts = eligible_articles(self.docs)
         self.rng.shuffle(arts)
+        arts = [(d, a) for d, a in arts if self._fresh("tek_madde", a.id)]
         for d, a in arts[:n]:
             j = self._ask(GEN_SYSTEM, f"MADDE:\n{_article_block(d, a)}")
             if j.get("soru") and j.get("beklenen_cevap"):
@@ -117,6 +132,7 @@ class DraftGenerator:
                 pairs.append((e.source, e.target))
         pairs = list(dict.fromkeys(pairs))
         self.rng.shuffle(pairs)
+        pairs = [(s, t) for s, t in pairs if self._fresh("cok_madde", s, t)]
         for s, t in pairs[:n]:
             (d1, a1), (d2, a2) = self.by_id[s], self.by_id[t]
             j = self._ask(
@@ -134,6 +150,7 @@ class DraftGenerator:
             if a.valid_from and d.document.effective_date and a.valid_from > d.document.effective_date
         ]  # fmt: skip
         self.rng.shuffle(changed)
+        changed = [(d, a) for d, a in changed if self._fresh("tarihe_bagli", a.id)]
         for d, a in changed[:n]:
             j = self._ask(GEN_SYSTEM, f"MADDE:\n{_article_block(d, a)}")
             if not (j.get("soru") and j.get("beklenen_cevap")):
@@ -151,10 +168,15 @@ class DraftGenerator:
             yield item
 
     def unanswerable(self, n: int) -> Iterator[dict[str, Any]]:
-        topics = (UNANSWERABLE_TOPICS * (n // len(UNANSWERABLE_TOPICS) + 1))[:n]
+        topics = list(UNANSWERABLE_TOPICS)
+        self.rng.shuffle(topics)
+        topics = (topics * (n // len(topics) + 1))[:n]
         for i, t in enumerate(topics):
-            j = self._ask(UNANSWERABLE_SYSTEM, f"Konu: {t} (varyasyon {i})")
-            if j.get("soru"):
+            # Vary the question with a natural angle; a bare counter ("varyasyon 3") leaked
+            # into generated questions, so no numbers are sent to the model.
+            angle = UNANSWERABLE_ANGLES[i % len(UNANSWERABLE_ANGLES)]
+            j = self._ask(UNANSWERABLE_SYSTEM, f"Konu: {t}\nSorunun odağı: {angle}")
+            if j.get("soru") and not LEAK_RE.search(str(j["soru"])):
                 yield {
                     "soru": j["soru"], "beklenen_cevap": "Mevzuatta bu konuda hüküm bulunamadı.",
                     "kaynak_maddeler": [], "zorluk": "kolay", "tip": "cevapsiz", "referans_tarihi": None,
@@ -178,6 +200,7 @@ class DraftGenerator:
                 pairs.append((e.source, e.target))
         pairs = list(dict.fromkeys(pairs))
         self.rng.shuffle(pairs)
+        pairs = [(s, t) for s, t in pairs if self._fresh("celiskili", s, t)]
         for s, t in pairs[:n]:
             (d1, a1), (d2, a2) = self.by_id[s], self.by_id[t]
             j = self._ask(
@@ -209,6 +232,15 @@ def generate(gen: DraftGenerator, out: Path, plan: dict[str, int], llm_name: str
     existing = [json.loads(x) for x in out.read_text("utf-8").splitlines()] if out.exists() else []
     counts = {k: sum(1 for e in existing if e["tip"] == k) for k in plan}
     seen = {e["soru"] for e in existing}
+    gen.used = {(e["tip"], *sorted(e["kaynak_maddeler"])) for e in existing if e["kaynak_maddeler"]}
+    # Ids continue after the highest existing one, so removing items never causes collisions.
+    next_id = (
+        max(
+            (int(m.group(1)) for e in existing if (m := re.fullmatch(r"q-(\d+)", e.get("id", "")))),
+            default=0,
+        )
+        + 1
+    )
     fns = {"tek_madde": gen.single, "cok_madde": gen.multi, "tarihe_bagli": gen.date_dependent,
            "cevapsiz": gen.unanswerable, "celiskili": gen.conflicting}  # fmt: skip
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -219,11 +251,15 @@ def generate(gen: DraftGenerator, out: Path, plan: dict[str, int], llm_name: str
                 continue
             # Ask for extra candidates: some generations fail to parse or duplicate.
             for item in fns[kind](int(need * 1.3) + 2):
-                if counts[kind] >= target or item["soru"] in seen:
+                key = (kind, *sorted(item["kaynak_maddeler"]))
+                if counts[kind] >= target or item["soru"] in seen or key in gen.used:
                     continue
+                if item["kaynak_maddeler"]:
+                    gen.used.add(key)
                 counts[kind] += 1
                 seen.add(item["soru"])
-                item["id"] = f"q-{len(seen):04d}"
+                item["id"] = f"q-{next_id:04d}"
+                next_id += 1
                 item["uretici"] = llm_name
                 f.write(json.dumps(item, ensure_ascii=False) + "\n")
                 f.flush()
