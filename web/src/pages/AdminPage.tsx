@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import type { DocSummary } from "./BrowserPage";
 
+const JOB_STATUS_TR: Record<string, string> = { queued: "sırada", running: "çalışıyor", done: "tamamlandı", failed: "başarısız" };
+
 interface Dashboard {
   window_days: number;
   totals: {
@@ -93,12 +95,35 @@ function Login({ onLogin }: { onLogin: () => void }) {
 function FeedbackReview() {
   const [items, setItems] = useState<FeedbackItem[]>([]);
   const [draft, setDraft] = useState<Record<number, { answer: string; sources: string }>>({});
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const load = useCallback(() => api<FeedbackItem[]>("/api/admin/feedback?status=open").then(setItems), []);
   useEffect(() => {
     load();
   }, [load]);
-  if (!items.length) return <Empty />;
+  const act = async (id: number, body: object, okText: string) => {
+    try {
+      await api(`/api/admin/feedback/${id}`, { method: "POST", body: JSON.stringify(body) });
+      setNotice({ ok: true, text: okText });
+    } catch (e) {
+      setNotice({ ok: false, text: `İşlem başarısız: ${e instanceof Error ? e.message : String(e)}` });
+    }
+    load();
+  };
+  const banner = notice && (
+    <p role="status" className={`mb-3 rounded px-3 py-2 text-sm ${notice.ok ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800"}`}>
+      {notice.text}
+    </p>
+  );
+  if (!items.length)
+    return (
+      <>
+        {banner}
+        <Empty />
+      </>
+    );
   return (
+    <>
+    {banner}
     <ul className="space-y-3">
       {items.map((f) => {
         const d = draft[f.id] ?? { answer: f.answer, sources: f.cited.join(", ") };
@@ -120,22 +145,19 @@ function FeedbackReview() {
             <div className="mt-2 flex gap-2">
               <button
                 className="btn-primary"
-                onClick={async () => {
-                  await api(`/api/admin/feedback/${f.id}`, {
-                    method: "POST",
-                    body: JSON.stringify({ corrected_answer: d.answer, corrected_sources: d.sources.split(",").map((s) => s.trim()).filter(Boolean) }),
-                  }).catch((e) => alertLike(e));
-                  load();
-                }}
+                onClick={() =>
+                  act(
+                    f.id,
+                    { corrected_answer: d.answer, corrected_sources: d.sources.split(",").map((s) => s.trim()).filter(Boolean) },
+                    `“${f.question}” aday veri setine eklendi (doğrulanmamış olarak).`,
+                  )
+                }
               >
                 Düzelt ve aday veri setine ekle
               </button>
               <button
                 className="btn"
-                onClick={async () => {
-                  await api(`/api/admin/feedback/${f.id}`, { method: "POST", body: JSON.stringify({ corrected_answer: "", dismiss: true }) });
-                  load();
-                }}
+                onClick={() => act(f.id, { corrected_answer: "", dismiss: true }, `“${f.question}” yok sayıldı.`)}
               >
                 Yok say
               </button>
@@ -144,6 +166,7 @@ function FeedbackReview() {
         );
       })}
     </ul>
+    </>
   );
 }
 
@@ -200,16 +223,16 @@ function Documents() {
       </form>
       {job && (
         <p role="status" className="text-sm">
-          İş {job.id}: {job.status} – {job.step} {job.error && <span className="text-red-700">({job.error})</span>}
+          İş {job.id}: {JOB_STATUS_TR[job.status] ?? job.status}{job.status === "running" ? ` – ${job.step}` : ""} {job.error && <span className="text-red-700">({job.error})</span>}
         </p>
       )}
       <table className="w-full text-left text-sm">
         <thead>
           <tr className="border-b text-xs text-slate-500">
             <th className="py-1">Belge</th>
-            <th>Katman</th>
-            <th>Madde</th>
-            <th>Durum</th>
+            <th className="px-2 text-center">Katman</th>
+            <th className="px-2 text-right">Madde</th>
+            <th className="px-2">Durum</th>
             <th><span className="sr-only">İşlemler</span></th>
           </tr>
         </thead>
@@ -217,9 +240,13 @@ function Documents() {
           {docs.map((d) => (
             <tr key={d.id} className="border-b">
               <td className="py-1 pr-2">{d.title}</td>
-              <td>{d.layer}</td>
-              <td>{d.articles}</td>
-              <td>{d.published ? "yayında" : "kaldırıldı"}</td>
+              <td className="px-2 text-center">{d.layer}</td>
+              <td className="px-2 text-right tabular-nums">{d.articles}</td>
+              <td className="whitespace-nowrap px-2">
+                <span className={`rounded px-1.5 py-0.5 text-xs ${d.published ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}`}>
+                  {d.published ? "yayında" : "kaldırıldı"}
+                </span>
+              </td>
               <td className="space-x-1 whitespace-nowrap py-1">
                 <button
                   className="btn"
