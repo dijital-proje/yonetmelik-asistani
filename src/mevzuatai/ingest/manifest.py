@@ -36,9 +36,17 @@ class Manifest:
         """Store content as a new version if its sha256 changed. Returns (entry, changed)."""
         digest = sha256_bytes(content)
         prev = self.entries.get(entry.id)
-        if prev and prev.sha256 == digest and prev.raw_path and Path(prev.raw_path).exists():
+        if prev and prev.sha256 == digest:
             # Content unchanged: keep version/history but refresh descriptive metadata.
-            entry.sha256, entry.version, entry.raw_path = prev.sha256, prev.version, prev.raw_path
+            raw_path = prev.raw_path
+            if not raw_path or not Path(raw_path).exists():
+                # Fresh clone or another machine: raw files are not in git. Restore the file
+                # under this version instead of recording an identical "new version".
+                target = raw_root / entry.id / f"v{prev.version}{suffix}"
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(content)
+                raw_path = str(target)
+            entry.sha256, entry.version, entry.raw_path = prev.sha256, prev.version, raw_path
             entry.downloaded_at, entry.history = prev.downloaded_at, prev.history
             entry.meta = {**prev.meta, **entry.meta}
             entry.status, entry.reason = "ok", None
