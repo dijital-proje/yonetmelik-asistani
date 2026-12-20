@@ -130,3 +130,38 @@ içeriksiz bir cevap kaldı. Denenen alternatifler: aynı bağlamla "şu cümle 
 takip mesajı → model ya BULUNAMADI dedi ya da başka bir yanlış sayı ("sekiz yıl") üretti; kaynağı çıkarıp
 yeniden üretmek doğru cevabı verdi. Maliyet: yalnızca reddedilen cümle olduğunda bir ek üretim (~5–8 sn).
 AR-5 ablasyonunda `repair` açık/kapalı ayrıca ölçülebilir.
+
+## D-017 · Çelişkili soru taslakları korpusun izin verdiği kadar: 36 (hedef 70) (M9)
+`dataset-generate` çelişkili aday çiftleri, farklı katmanlardaki iki madde arasındaki çözülmüş atıf
+kenarlarından (`ATIF_YAPAR`) kurar. 2026-12-18 itibarıyla korpusta bu türden yalnızca **36** çift var;
+36'sı da denendi, 2'sinde model geçerli JSON üretmedi, **34** taslak kaldı. Toplam taslak 500 değil **464**
+(tek madde 250, çok madde 60, tarihe bağlı 60, cevapsız 60, çelişkili 34).
+_Güncelleme 2026-12-20 (D-018):_ yeniden üretimde 36 çiftin 36'sı da taslak verdi; güncel toplam **466**.
+Hedefe ulaşmak için atıf bağlantısı olmayan rastgele çiftler eklenmedi: çelişki adayı olmaları için bir
+gerekçe yok ve AR-4 ölçümünü şişirir. Alternatifler: `DAYANAGIDIR` kenarlarını da aday saymak (çoğu belge
+düzeyinde, madde hedefi yok), Katman 3-4 belgeleri geldikten sonra üretimi yeniden çalıştırmak (komut
+kaldığı yerden devam eder, eksik 36'yı yeni çiftlerden tamamlar). İkincisi tercih edildi.
+
+## D-018 · Taslak üretimi: kaynak bazlı tekilleştirme ve istem sızıntısı filtresi (M9)
+2026-12-18 taslak setinde (464) iki hata bulundu: (1) **82 tek madde sorusu aynı maddeyi ikinci kez
+kullanıyordu** (250 soruda 168 farklı madde). Üretim yarıda kalıp yeniden başlatılınca sabit tohumlu karıştırma
+aynı sıradan başlıyor, yinelenme yalnızca soru *metnine* göre engellendiği için aynı madde farklı cümleyle
+tekrar soruluyordu (2026-12-08'deki ilk 105 taslak böyle çoğaldı). (2) **13 cevapsız soruda istem iskeleti
+sızmıştı** ("Kampüste varyasyon 51 ile ilgili …"): çeşitlilik için gönderilen "(varyasyon i)" sayacı soruya
+kopyalanıyordu.
+Düzeltme: üretici, çıktı dosyasındaki `(tip, sıralı kaynak maddeler)` anahtarlarını okuyup bu kaynakları
+LLM'e göndermeden önce eler; aynı madde farklı tiplerde (ör. tek madde ve tarihe bağlı) kullanılabilir.
+Cevapsız sorular sayaç yerine doğal bir odak ("ne zaman", "ücreti ne kadar" …) ile çeşitlendirilir; iskelet
+sözcükleri içeren soru reddedilir. Soru kimlikleri en büyük mevcut kimlikten devam eder (öğe silinince
+çakışma olmaz). Veri: tekrarlı 127 taslak ve sızıntılı 9 taslak çıkarıldı (ilk üretilen korundu), eksikler
+kullanılmamış maddelerden üretildi (uygun madde: 646). Sonuç **466** taslak, her tipte kaynak tekrarı 0.
+Alternatif: aynı maddeye ikinci soru kabul etmek; değerlendirmeyi az sayıda maddeye yığar ve Recall@k'yı
+şişirir, reddedildi.
+
+## D-019 · Manifest: temiz klonda içerik aynıysa sürüm artmaz (M1/M8)
+Manifest ham dosya yolunu mutlak tutar ve ham dosyalar git'e girmez. Başka bir makinede `ingest`
+çalışınca kayıtlı yol yoktu, içerik (sha256) aynı olduğu hâlde 35 belgenin hepsi "YENİ SÜRÜM" (v2) sayıldı;
+geçmişe başka bir kullanıcının diskindeki v1 yolu yazıldı. Bu, sürüm farkı görünümünü ve M8 regresyon
+tetikleyicisini yanıltır. Düzeltme: sha256 aynı ve dosya yoksa içerik aynı sürüm numarasıyla yeniden yazılır,
+sürüm/geçmiş değişmez. Kalıcı çözüm (yolları `data/` göreli saklamak) parse, API ve sürüm modülünü
+etkilediği için ayrı iş olarak bırakıldı.

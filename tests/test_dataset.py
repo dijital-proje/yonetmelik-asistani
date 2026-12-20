@@ -149,3 +149,58 @@ def test_draft_generation_plan_and_resume(tmp_path: Path) -> None:
     # resumable: running again adds nothing
     assert generate(DraftGenerator(FakeGenLLM(), docs, g), out, plan, "fake") == plan
     assert len(out.read_text().splitlines()) == len(rows)
+
+
+class LeakyLLM(FakeGenLLM):
+    """Echoes prompt scaffolding into the question every other call."""
+
+    def complete(
+        self,
+        messages: Sequence[ChatMessage],
+        *,
+        temperature: float = 0.0,
+        max_tokens: int = 1024,
+        json_mode: bool = False,
+    ) -> str:
+        self.n += 1
+        q = f"Kampüste varyasyon {self.n} ne zaman?" if self.n % 2 else f"Soru {self.n}?"
+        return json.dumps({"soru": q})
+
+
+def test_unanswerable_prompt_has_no_counter_and_leaks_are_dropped() -> None:
+    gen = DraftGenerator(LeakyLLM(), _docs(), InMemoryGraphStore())
+    items = list(gen.unanswerable(6))
+    assert len(items) == 3
+    assert all("varyasyon" not in i["soru"] for i in items)
+
+
+def test_ids_continue_after_removed_items(tmp_path: Path) -> None:
+    out = tmp_path / "draft.jsonl"
+    plan = {"tek_madde": 0, "cok_madde": 0, "tarihe_bagli": 0, "cevapsiz": 3, "celiskili": 0}
+    generate(DraftGenerator(FakeGenLLM(), _docs(), InMemoryGraphStore()), out, plan, "fake")
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    assert [r["id"] for r in rows] == ["q-0001", "q-0002", "q-0003"]
+    # Drop the first item (e.g. rejected during review) and fill the gap again.
+    out.write_text("\n".join(json.dumps(r) for r in rows[1:]) + "\n")
+    gen = DraftGenerator(FakeGenLLM(), _docs(), InMemoryGraphStore())
+    gen.llm.n = 100  # type: ignore[attr-defined]  # new, distinct questions
+    generate(gen, out, plan, "fake")
+    ids = [json.loads(x)["id"] for x in out.read_text().splitlines()]
+    assert len(ids) == len(set(ids)) == 3
+    assert ids[-1] == "q-0004"
+
+
+def test_resume_does_not_reuse_sources(tmp_path: Path) -> None:
+    """Questions are deduplicated by source, not only by wording (fresh LLM text each run)."""
+    docs = _docs()
+    g = InMemoryGraphStore()
+    out = tmp_path / "draft.jsonl"
+    plan = {"tek_madde": 1, "cok_madde": 0, "tarihe_bagli": 0, "cevapsiz": 0, "celiskili": 0}
+    generate(DraftGenerator(FakeGenLLM(), docs, g), out, plan, "fake")
+    gen = DraftGenerator(FakeGenLLM(), docs, g)
+    gen.llm.n = 100  # type: ignore[attr-defined]  # different wording on the second run
+    plan["tek_madde"] = 5  # more than the two eligible articles
+    counts = generate(gen, out, plan, "fake")
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    sources = [tuple(r["kaynak_maddeler"]) for r in rows]
+    assert counts["tek_madde"] == 2 and len(sources) == len(set(sources)) == 2
