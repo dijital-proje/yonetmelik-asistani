@@ -172,8 +172,10 @@ def smoke_answer(
     import json
     from datetime import datetime
     from pathlib import Path
+    from typing import Any
 
     from mevzuatai.core.config import get_settings
+    from mevzuatai.eval.answer_eval import evaluate_answers
     from mevzuatai.eval.retrieval_eval import load_jsonl
     from mevzuatai.generation.answer import AnswerService, GenerationConfig
     from mevzuatai.generation.llm import build_llm
@@ -182,23 +184,19 @@ def smoke_answer(
     _setup_logging(False)
     s = get_settings()
     svc = AnswerService(build_retriever(s), build_llm(s), GenerationConfig(verify=not no_verify))
-    rows = []
-    for kind, path in (("cevaplanabilir", answerable), ("cevapsiz", unanswerable)):
-        for it in load_jsonl(Path(path)):
-            a = svc.answer(it["soru"])
-            gold = set(it.get("kaynak_maddeler", []))
-            ok = (not a.not_found and bool(a.cited)) if kind == "cevaplanabilir" else a.not_found
-            rows.append({"id": it["id"], "tur": kind, "basarili": ok, "gold_cited": bool(gold & set(a.cited)),
-                         **a.to_dict()})  # fmt: skip
-            typer.echo(
-                f"{'✔' if ok else '✘'} {it['id']} güven={a.confidence:.2f} | {a.answer[:150]}"
-            )
-    ans = [r for r in rows if r["tur"] == "cevaplanabilir"]
-    na = [r for r in rows if r["tur"] == "cevapsiz"]
+
+    def show(r: dict[str, Any]) -> None:
+        typer.echo(
+            f"{'✔' if r['basarili'] else '✘'} {r['id']} güven={r['confidence']:.2f} | {r['answer'][:150]}"
+        )
+
+    res = evaluate_answers(
+        svc, load_jsonl(Path(answerable)), load_jsonl(Path(unanswerable)), on_row=show
+    )
+    rows, sm = res["rows"], res["summary"]
     typer.echo(
-        f"Kaynaklı cevap: {sum(r['basarili'] for r in ans)}/{len(ans)} | "
-        f"altın maddeye atıf: {sum(r['gold_cited'] for r in ans)}/{len(ans)} | "
-        f"'bulunamadı': {sum(r['basarili'] for r in na)}/{len(na)}"
+        f"Kaynaklı cevap: {sm['kaynakli_oran']:.0%} | altın maddeye atıf: {sm['altin_atif_oran']:.0%}"
+        f" | 'bulunamadı': {sm['bulunamadi_oran']:.0%} (n={int(sm['n_cevaplanabilir'])}+{int(sm['n_cevapsiz'])})"
     )
     out = (
         s.eval_dir
@@ -332,6 +330,75 @@ def eval_cmd(
     _setup_logging(False)
     for d in run_experiment(get_settings(), exp, n_gen=n_gen, max_items=max_items or None):
         typer.echo(f"Sonuç: {d}")
+
+
+@app.command("eval-regression")
+def eval_regression(
+    force: bool = typer.Option(False, "--force", help="Manifest değişmese de çalıştır"),
+    rebuild: bool = typer.Option(True, help="Değişiklik varsa önce parse + graph + index çalıştır"),
+    no_answer: bool = typer.Option(False, "--no-answer", help="Cevap duman testini atla (LLM yok)"),
+    max_items: int = typer.Option(0, help="Veri seti getirme değerlendirmesinde soru sınırı"),
+    tolerance: float = typer.Option(0.02, help="Gerileme sayılacak en küçük düşüş"),
+) -> None:
+    """M8: belge/sürüm değişince değerlendirmeyi yeniden çalıştır ve önceki sonuçla kıyasla."""
+    from pathlib import Path
+    from typing import Any
+
+    from mevzuatai.core.config import get_settings
+    from mevzuatai.eval.answer_eval import evaluate_answers
+    from mevzuatai.eval.experiments import load_eval_items
+    from mevzuatai.eval.regression import run_regression
+    from mevzuatai.eval.retrieval_eval import evaluate_retrieval, load_jsonl
+    from mevzuatai.retrieval.factory import build_retriever
+
+    _setup_logging(False)
+    s = get_settings()
+    ds = s.eval_dir / "datasets"
+
+    def do_rebuild() -> None:
+        typer.echo("Belgeler değişti: parse → graph → index")
+        parse(only="", verbose=False)
+        graph(no_db=False, verbose=False)
+        index(strategy="article", embedder="", all_variants=False, verbose=False)
+
+    def evaluate() -> dict[str, Any]:
+        retriever = build_retriever(s)
+        out: dict[str, Any] = {}
+        smoke = load_jsonl(ds / "smoke_20.jsonl")
+        out["duman_getirme"] = evaluate_retrieval(retriever, smoke)["summary"]
+        qa = [i for i in load_eval_items(s) if i["alt_kume"] != "duman"]
+        if max_items:
+            qa = qa[:max_items]
+        if qa:
+            out["veri_seti_getirme"] = evaluate_retrieval(retriever, qa)["summary"]
+        if not no_answer:
+            from mevzuatai.generation.answer import AnswerService, GenerationConfig
+            from mevzuatai.generation.llm import build_llm
+
+            svc = AnswerService(retriever, build_llm(s), GenerationConfig(verify=True))
+            na = load_jsonl(ds / "smoke_unanswerable_5.jsonl")
+            out["duman_cevap"] = evaluate_answers(svc, smoke, na)["summary"]
+        return out
+
+    res = run_regression(
+        s.manifest_path,
+        s.eval_dir / "results" / "regression_state.json",
+        s.eval_dir / "results",
+        evaluate,
+        rebuild=do_rebuild if rebuild else None,
+        force=force,
+        tolerance=tolerance,
+    )
+    if not res.ran:
+        typer.echo("Manifest değişmedi; regresyon değerlendirmesi gerekmiyor (--force ile zorla).")
+        return
+    for r in res.rows:
+        mark = "⚠️" if r["gerileme"] else "✔"
+        prev = "—" if r["onceki"] is None else f"{r['onceki']:.3f}"
+        typer.echo(f"{mark} {r['metrik']}: {prev} → {r['simdi']:.3f}")
+    typer.echo(f"Rapor: {Path(res.out_dir or '') / 'report.md'}")
+    if res.regressed:
+        raise typer.Exit(code=1)
 
 
 if __name__ == "__main__":

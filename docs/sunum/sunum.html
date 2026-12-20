@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yönetmelik Asistanı — Ara Sunum</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --navy: #0f2340; --navy2: #1b3a63; --accent: #0e9f8e; --accent-soft: #e3f5f2;
+    --ink: #1c2533; --muted: #5d6b7e; --line: #dde3ea; --bg: #ffffff; --warn: #c2410c; --warn-soft: #fff1e8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; }
+  body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--ink);
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 1280px; height: 720px; position: relative; overflow: hidden; page-break-after: always;
+           background: var(--bg); padding: 64px 80px 56px; display: flex; flex-direction: column; }
+  .slide:last-child { page-break-after: auto; }
+  .kicker { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  h1 { font-size: 40px; line-height: 1.15; color: var(--navy); margin-top: 10px; font-weight: 750; }
+  h2 { font-size: 20px; color: var(--navy); margin-bottom: 10px; }
+  p, li { font-size: 19px; line-height: 1.5; }
+  .muted { color: var(--muted); }
+  .content { flex: 1; margin-top: 34px; display: flex; flex-direction: column; justify-content: center; }
+  .footer { position: absolute; left: 80px; right: 80px; bottom: 26px; display: flex; justify-content: space-between;
+            font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; background: #fff; }
+  .card h2 { font-size: 19px; }
+  .card p { font-size: 16.5px; color: var(--muted); line-height: 1.45; }
+  .num { font-size: 50px; font-weight: 800; color: var(--navy); line-height: 1; }
+  .num small { font-size: 22px; color: var(--muted); font-weight: 600; }
+  .lbl { font-size: 15.5px; color: var(--muted); margin-top: 8px; line-height: 1.35; }
+  ul.clean { list-style: none; }
+  ul.clean li { padding-left: 26px; position: relative; margin-bottom: 12px; }
+  ul.clean li::before { content: ""; position: absolute; left: 0; top: 11px; width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
+  .tag { display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+  .ok { background: var(--accent-soft); color: #0b7366; }
+  .wip { background: #eef2f7; color: var(--navy2); }
+  .todo { background: var(--warn-soft); color: var(--warn); }
+  /* title slide */
+  .title { background: var(--navy); color: #fff; padding: 0 96px; justify-content: center; }
+  .title .kicker { color: #6fe0d1; }
+  .title h1 { color: #fff; font-size: 64px; margin-top: 18px; }
+  .title .sub { font-size: 24px; color: #c9d6e6; margin-top: 18px; max-width: 900px; line-height: 1.4; }
+  .title .meta { margin-top: 56px; font-size: 18px; color: #9fb3cc; line-height: 1.7; }
+  .title .bar { position: absolute; right: 0; top: 0; width: 18px; height: 100%; background: var(--accent); }
+  /* pipeline */
+  .pipe { display: flex; align-items: stretch; gap: 0; }
+  .step { flex: 1; background: var(--accent-soft); border-radius: 12px; padding: 16px 14px; text-align: center; }
+  .step b { display: block; color: var(--navy); font-size: 17px; margin-bottom: 6px; }
+  .step span { font-size: 14px; color: var(--muted); line-height: 1.35; display: block; }
+  .arrow { width: 30px; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 24px; font-weight: 700; }
+  .step.dark { background: var(--navy); } .step.dark b { color: #fff; } .step.dark span { color: #c9d6e6; }
+  /* bars */
+  .bar-row { display: grid; grid-template-columns: 170px 1fr 60px; align-items: center; gap: 14px; margin-bottom: 14px; font-size: 17px; }
+  .bar-track { height: 22px; background: #eef2f7; border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 6px; }
+  .bar-row .v { font-weight: 700; color: var(--navy); text-align: right; }
+  /* answer example */
+  .quote { background: #f6f8fb; border-left: 5px solid var(--accent); border-radius: 8px; padding: 16px 20px; font-size: 17px; line-height: 1.5; }
+  .quote .cite { color: #0b7366; font-weight: 700; }
+  .struck { text-decoration: line-through; color: var(--warn); }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: .06em; }
+  td.m { font-weight: 700; color: var(--navy); width: 60px; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide title">
+  <div class="bar"></div>
+  <div class="kicker">Dijital Dönüşüm ve Ar-Ge Projesi · Ara Sunum</div>
+  <h1>Yönetmelik Asistanı</h1>
+  <div class="sub">Türk yükseköğretim mevzuatı için madde ve fıkra düzeyinde kaynak gösteren yapay zekâ asistanı</div>
+  <div class="meta">Dilara Ertuğrul · Abdulkerim Yılmaz · Furkan Coşkun<br>Aralık 2026</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="kicker">Problem</div>
+  <h1>Öğrenci doğru kurala ulaşmakta zorlanıyor</h1>
+  <div class="content">
+    <div class="grid3">
+      <div class="card"><h2>Dağınık mevzuat</h2><p>Kanun, Cumhurbaşkanı kararı, YÖK yönetmeliği, üniversite yönergesi ve fakülte SSS'si farklı sitelerde ve farklı biçimlerde.</p></div>
+      <div class="card"><h2>Dil uyuşmazlığı</h2><p>Öğrenci "kaydım silinir mi?" diye sorar; mevzuat "ilişik kesme" der. Anahtar kelime aramaları bu yüzden yetersiz kalıyor.</p></div>
+      <div class="card"><h2>Güvenilmez cevaplar</h2><p>Genel sohbet botları kaynak göstermez ve madde numarası uydurabilir. Hukuki bilgide bu kabul edilemez.</p></div>
+    </div>
+    <p class="muted" style="margin-top:34px">Hedef: soruyu yalnızca resmî metne dayanarak cevaplayan, her iddianın kaynağını gösteren ve bilmediğinde "bilmiyorum" diyen bir asistan.</p>
+  </div>
+  <div class="footer"><span>Yönetmelik Asistanı</span><span>2</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="kicker">Yaklaşım</div>
+  <h1>Sıradan bir "PDF sohbet botu"ndan farkı</h1>
+  <div class="content">
+    <div class="grid2">
+      <div class="card"><h2>1 · Madde düzeyinde kaynak</h2><p>Her cümlenin yanında <b>[2547 SK, md. 44/f. 1]</b> biçiminde atıf. Kaynak kartından PDF'teki ilgili sayfaya gidilir.</p></div>
+      <div class="card"><h2>2 · Uydurmama</h2><p>Kaynakta karşılığı yoksa "Mevzuatta bu konuda hüküm bulunamadı." Her cümle atıf yaptığı fıkraya karşı doğrulanır.</p></div>
+      <div class="card"><h2>3 · Normlar hiyerarşisi</h2><p>Kanun &gt; CB kararı &gt; YÖK yönetmeliği &gt; üniversite &gt; fakülte. Çelişkide üst norm öne alınır ve uyarı gösterilir.</p></div>
+      <div class="card"><h2>4 · Yerel ve KVKK uyumlu</h2><p>Dil modeli bilgisayar üzerinde çalışır; soru logları anonimdir, kişisel veri tutulmaz.</p></div>
+    </div>
+  </div>
+  <div class="footer"><span>Yönetmelik Asistanı</span><span>3</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="kicker">Mimari</div>
+  <h1>Uçtan uca işleme hattı</h1>
+  <div class="content">
+    <div class="pipe">
+      <div class="step"><b>Toplama</b><span>mevzuat.gov.tr, yok.gov.tr<br>kibar tarayıcı, manifest</span></div>
+      <div class="arrow">›</div>
+      <div class="step"><b>Ayrıştırma</b><span>PDF / HTML / DOCX → madde, fıkra, bent · OCR</span></div>
+      <div class="arrow">›</div>
+      <div class="step"><b>Atıf grafı</b><span>atıf, değişiklik, kaldırma ilişkileri</span></div>
+      <div class="arrow">›</div>
+      <div class="step"><b>İndeksleme</b><span>madde bölütleme<br>bge-m3 + BM25</span></div>
+      <div class="arrow">›</div>
+      <div class="step"><b>Getirme</b><span>hibrit arama, yeniden sıralama, atıf genişletme</span></div>
+      <div class="arrow">›</div>
+      <div class="step dark"><b>Cevap</b><span>yerel LLM, atıf biçimi, cümle doğrulama</span></div>
+    </div>
+    <div class="grid4" style="margin-top:40px">
+      <div><h2>Backend</h2><p class="muted" style="font-size:16px">Python 3.11, FastAPI</p></div>
+      <div><h2>Veri</h2><p class="muted" style="font-size:16px">PostgreSQL, Qdrant</p></div>
+      <div><h2>Model</h2><p class="muted" style="font-size:16px">Ollama · qwen2.5:7b, bge-m3, bge-reranker</p></div>
+      <div><h2>Arayüz</h2><p class="muted" style="font-size:16px">React, TypeScript, Tailwind</p></div>
+    </div>
+  </div>
+  <div class="footer"><span>Yönetmelik Asistanı</span><span>4</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="kicker">M1 – M2 · Veri</div>
+  <h1>Mevzuat toplandı ve yapılandırıldı</h1>
+  <div class="content">
+    <div class="grid4">
+      <div class="card"><div class="num">35</div><div class="lbl">belge indirildi<br>(katman 1: 5 · katman 2: 30), 0 başarısız</div></div>
+      <div class="card"><div class="num">963</div><div class="lbl">madde ayrıştırıldı<br>35/35 belge başarılı</div></div>
+      <div class="card"><div class="num">8</div><div class="lbl">belgede madde sayısı orijinalle elle karşılaştırıldı</div></div>
+      <div class="card"><div class="num">%93</div><div class="lbl">taranmış belgede ortalama OCR güveni</div></div>
+    </div>
+    <ul class="clean" style="margin-top:34px">
+      <li>Belge listesi YÖK sitesinden <b>keşfedilerek</b> oluşturuldu; 77 aday gerekçesiyle elendi.</li>
+      <li>Her dosya için kaynak URL, indirme tarihi ve sha256 kaydı tutuluyor; dosya değişirse yeni sürüm oluşuyor.</li>
+      <li>Türk mevzuat yapısına özel kural tabanlı ayrıştırıcı: "MADDE 5 –", geçici/ek maddeler, fıkra, bent, değişiklik notları.</li>
+    </ul>
+  </div>
+  <div class="footer"><span>Yönetmelik Asistanı</span><span>5</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="kicker">M3 · Atıf grafı</div>
+  <h1>Maddeler arası ilişkiler çıkarıldı</h1>
+  <div class="content">
+    <div class="grid2" style="align-items:center">
+      <div>
+        <div class="bar-row"><span>Değiştirir</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="v">406</span></div>
+        <div class="bar-row"><span>Atıf yapar</span><div class="bar-track"><div class="bar-fill" style="width:79.6%"></div></div><span class="v">323</span></div>
+        <div class="bar-row"><span>Yürürlükten kaldırır</span><div class="bar-track"><div class="bar-fill" style="width:11.8%"></div></div><span class="v">48</span></div>
+        <div class="bar-row"><span>Dayanağıdır</span><div class="bar-track"><div class="bar-fill" style="width:7.9%"></div></div><span class="v">32</span></div>
+        <p class="muted" style="font-size:16px;margin-top:8px">Toplam 809 ilişki</p>
+      </div>
+      <div class="grid2">
+        <div class="card"><div class="num">%90</div><div class="lbl">doğruluk — 50 ilişkilik rastgele örnekte elle kontrol</div></div>
+        <div class="card"><div class="num">259<small>/355</small></div><div class="lbl">atıf derlem içindeki hedef maddeye çözüldü</div></div>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:30px">Getirilen maddenin atıf yaptığı maddeler cevaba bağlam olarak eklenir ("2547 sayılı Kanunun 44 üncü maddesi…").</p>
+  </div>
+  <div class="footer"><span>Yönetmelik Asistanı</span><span>6</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="kicker">M4 · Getirme</div>
+  <h1>Doğru madde her soruda ilk 5 sonuç içinde</h1>
+  <div class="content">
+    <div class="grid3">
+      <div class="card"><div class="num">20<small>/20</small></div><div class="lbl">duman testinde doğru madde ilk 5 sonuçta (hit@5)</div></div>
+      <div class="card"><div class="num">0,85</div><div class="lbl">MRR — doğru madde çoğunlukla ilk sırada</div></div>
+      <div class="card"><div class="num">1033</div><div class="lbl">indekslenen parça (madde bazlı bölütleme)</div></div>
+    </div>
+    <ul class="clean" style="margin-top:34px">
+      <li><b>Hibrit arama:</b> anlam tabanlı (bge-m3) + anahtar kelime tabanlı (BM25), ardından çapraz kodlayıcı ile yeniden sıralama.</li>
+      <li><b>Sorgu genişletme:</b> öğrenci dilini mevzuat terimine eşleyen eşanlamlılar sözlüğü ("kınama" → "öğrenci disiplin cezası").</li>
+      <li>Filtreler: katman, kurum, öğrenci tipi ve referans tarihi.</li>
+    </ul>
+  </div>
+  <div class="footer"><span>Yönetmelik Asistanı · 20 soruluk duman testi, geliştirici kontrollü</span><span>7</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="kicker">M5 · Cevap üretimi ve doğrulama</div>
+  <h1>Her cümle kaynağına karşı kontrol ediliyor</h1>
+  <div class="content">
+    <div class="grid3">
+      <div class="card"><div class="num">20<small>/20</small></div><div class="lbl">cevap kaynaklı</div></div>
+      <div class="card"><div class="num">17<small>/20</small></div><div class="lbl">cevap beklenen maddeye atıf yaptı</div></div>
+      <div class="card"><div class="num">5<small>/5</small></div><div class="lbl">cevapsız soruda "hüküm bulunamadı"</div></div>
+    </div>
+    <div class="grid2" style="margin-top:28px">
+      <div>
+        <h2>Nasıl çalışıyor?</h2>
+        <ul class="clean">
+          <li style="font-size:17px">Model kısa etiketlerle ([K1, f.2]) atıf yapar; belge/madde adını kod yazar → madde numarası uydurulamaz.</li>
+          <li style="font-size:17px">Kural kontrolü + LLM hakemi: desteklenmeyen cümle çıkarılır, güven skoru hesaplanır.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Örnek: uydurma yakalandı</h2>
+        <div class="quote"><span class="struck">"Dört yıllık lisansı en fazla on iki yarıyılda bitirebilirsiniz."</span><br>
+          <span class="muted" style="font-size:15px">Kaynakta desteklenmediği için çıkarıldı. Doğru hüküm 2547 md. 44: yedi yıl.</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Yönetmelik Asistanı</span><span>8</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="kicker">M6 – M8 · Ürün</div>
+  <h1>Arayüz, yönetici paneli ve geri bildirim</h1>
+  <div class="content">
+    <div class="grid3">
+      <div class="card"><h2>Öğrenci ekranı</h2><p>Sohbet, tıklanabilir madde kartları, PDF'te ilgili sayfayı vurgulama, 👍/👎 ve "yanlış kaynak" bildirimi.</p></div>
+      <div class="card"><h2>Mevzuat tarayıcı</h2><p>Katman ve kuruma göre belgeler, atıf bağlantılarıyla maddeler arası gezinme, iki sürüm arası fark.</p></div>
+      <div class="card"><h2>Yönetici paneli</h2><p>Gerçek soru loglarından panolar: çok sorulan konular, cevaplanamayanlar, düşük puanlılar; belge yükleme.</p></div>
+    </div>
+    <div class="card" style="margin-top:24px;background:var(--accent-soft);border-color:transparent">
+      <p style="color:var(--ink)"><b>Otomatik regresyon:</b> belge değişince (sha256) indeks yeniden kurulur, testler tekrar koşar ve sonuçlar önceki çalıştırmayla kıyaslanır; gerileme varsa uyarı verir.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Yönetmelik Asistanı</span><span>9</span></div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="kicker">Durum</div>
+  <h1>Kilometre taşları</h1>
+  <div class="content" style="justify-content:flex-start;margin-top:22px">
+    <table>
+      <tr><th></th><th>Kapsam</th><th>Durum</th></tr>
+      <tr><td class="m">M0–M2</td><td>Kurulum, veri toplama, ayrıştırma</td><td><span class="tag ok">Tamam</span></td></tr>
+      <tr><td class="m">M3–M5</td><td>Atıf grafı, getirme, cevap üretimi ve doğrulama</td><td><span class="tag ok">Tamam</span></td></tr>
+      <tr><td class="m">M6–M7</td><td>Öğrenci arayüzü, yönetici paneli</td><td><span class="tag wip">Kod hazır · uçtan uca doğrulama sürüyor</span></td></tr>
+      <tr><td class="m">M8</td><td>Geri bildirim ve otomatik regresyon değerlendirmesi</td><td><span class="tag ok">Tamam</span></td></tr>
+      <tr><td class="m">M9</td><td>500 soruluk değerlendirme veri seti, iki etiketleyici + Cohen's kappa</td><td><span class="tag wip">Araçlar hazır · üretim başlayacak</span></td></tr>
+      <tr><td class="m">M10</td><td>Ar-Ge deneyleri (bölütleme, embedding, tarih filtresi, çelişki, doğrulama)</td><td><span class="tag wip">Koşucu hazır · deneyler bekliyor</span></td></tr>
+      <tr><td class="m">M11</td><td>Dokümantasyon, rapor, demo</td><td><span class="tag todo">Sırada</span></td></tr>
+    </table>
+    <p class="muted" style="font-size:15px;margin-top:16px">Kod GitHub'da organizasyon altında herkese açık · her değişiklikte otomatik lint, tip kontrolü ve 73 birim testi (CI)</p>
+  </div>
+  <div class="footer"><span>Yönetmelik Asistanı</span><span>10</span></div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="kicker">Dürüst değerlendirme</div>
+  <h1>Sınırlılıklar ve sonraki adımlar</h1>
+  <div class="content">
+    <div class="grid2">
+      <div>
+        <h2>Bilinen sınırlılıklar</h2>
+        <ul class="clean">
+          <li style="font-size:17px">Uydurma cümle silinince bazı cevaplar eksik kalabiliyor; cevabı desteklenen maddelerle yeniden yazma eklenecek.</li>
+          <li style="font-size:17px">Öğrenci Disiplin Yönetmeliği kaynaklarda bulunamadı; hükümler 2547 md. 54'ten geliyor.</li>
+          <li style="font-size:17px">Üniversite ve fakülte belgeleri (katman 3–4) henüz eklenmedi.</li>
+          <li style="font-size:17px">Mevcut sonuçlar 20+5 soruluk duman testine dayanıyor.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Sıradaki adımlar</h2>
+        <ul class="clean">
+          <li style="font-size:17px">Uçtan uca demo: soru → kaynak kartı → PDF sayfası.</li>
+          <li style="font-size:17px">500 soruluk veri seti üretimi ve ekipçe çift etiketleme.</li>
+          <li style="font-size:17px">AR-1…AR-5 deneyleri ve ablation; sonuçların rapora işlenmesi.</li>
+          <li style="font-size:17px">Proje raporu ve demo senaryosu.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Yönetmelik Asistanı</span><span>11</span></div>
+</section>
+
+<!-- 12 -->
+<section class="slide title">
+  <div class="bar"></div>
+  <div class="kicker">Teşekkürler</div>
+  <h1>Sorular?</h1>
+  <div class="sub">Yönetmelik Asistanı — kaynak gösteren, uydurmayan mevzuat asistanı</div>
+  <div class="meta">github.com/dijital-proje/yonetmelik-asistani<br>Dilara Ertuğrul · Abdulkerim Yılmaz · Furkan Coşkun</div>
+</section>
+
+</body>
+</html>
