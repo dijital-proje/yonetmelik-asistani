@@ -1,0 +1,5 @@
+{
+ "deney": "AR-4",
+ "n": 36,
+ "llm": "ollama:qwen2.5:7b"
+}
