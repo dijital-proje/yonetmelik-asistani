@@ -20,3 +20,7 @@ web/dist/
 *.log
 data/graph/
 data/index/
+
+# M10: raw experiment output is committed gzipped (raw.jsonl.gz); checkpoints are local resume state
+eval/results/*/raw.jsonl
+eval/results/*/checkpoint.jsonl

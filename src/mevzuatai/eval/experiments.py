@@ -3,6 +3,11 @@
 Each run writes eval/results/<date>_<name>/ with config.json, raw.jsonl, metrics.csv,
 metrics.md and plots. Results on draft (unverified) questions are always reported separately
 from verified ones and labelled as such.
+
+Runs are resumable: progress is appended to checkpoint.jsonl (finished metric rows, per-question
+generation metrics, per-pair AR-4 predictions). An interrupted run (no metrics.md yet) with the
+same config is continued in its own folder, so stopping with Ctrl+C loses at most the current
+retrieval variant or the current answer.
 """
 
 from __future__ import annotations
@@ -55,23 +60,77 @@ def subsets(items: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
 # ----------------------------------------------------------------------------- output
 class Run:
     def __init__(self, settings: Settings, name: str, config: dict[str, Any]) -> None:
-        self.dir = settings.eval_dir / "results" / f"{datetime.now():%Y-%m-%d}_{name}"
+        results = settings.eval_dir / "results"
+        cfg_json = json.dumps(config, ensure_ascii=False, indent=1, default=str)
+        resume = self._resumable(results, name, cfg_json)
+        # Not resuming: start clean, even if a finished run of today already uses this folder.
+        self.dir = resume or results / f"{datetime.now():%Y-%m-%d}_{name}"
         self.dir.mkdir(parents=True, exist_ok=True)
         self.rows: list[dict[str, Any]] = []
-        (self.dir / "config.json").write_text(
-            json.dumps(config, ensure_ascii=False, indent=1, default=str), "utf-8"
-        )
-        self._raw = (self.dir / "raw.jsonl").open("w", encoding="utf-8")
+        self._items: dict[str, dict[str, Any]] = {}
+        ckpt = self.dir / "checkpoint.jsonl"
+        self.resumed = resume is not None
+        for line in ckpt.read_text("utf-8").splitlines() if self.resumed else []:
+            rec = json.loads(line)
+            if rec["tur"] == "satir":
+                self.rows.append(rec["satir"])
+            else:
+                self._items[rec["anahtar"]] = rec["deger"]
+        if self.resumed:
+            log.info(
+                "Kaldığı yerden devam: %s (%d satır, %d kayıt)",
+                self.dir.name,
+                len(self.rows),
+                len(self._items),
+            )
+        (self.dir / "config.json").write_text(cfg_json, "utf-8")
+        self._ckpt = ckpt.open("a" if self.resumed else "w", encoding="utf-8")
+        self._raw = (self.dir / "raw.jsonl").open("a" if self.resumed else "w", encoding="utf-8")
+
+    @staticmethod
+    def _resumable(results: Path, name: str, cfg_json: str) -> Path | None:
+        """Latest unfinished folder of this experiment with an identical config."""
+        for d in sorted(results.glob(f"*_{name}"), reverse=True):
+            cfg = d / "config.json"
+            if (d / "metrics.md").exists():
+                return None  # the latest run finished: start a new one
+            if (
+                (d / "checkpoint.jsonl").exists()
+                and cfg.exists()
+                and cfg.read_text("utf-8") == cfg_json
+            ):
+                return d
+        return None
+
+    def _write_ckpt(self, rec: dict[str, Any]) -> None:
+        self._ckpt.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")
+        self._ckpt.flush()
 
     def raw(self, rec: dict[str, Any]) -> None:
         self._raw.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")
+        self._raw.flush()
 
     def add(self, row: dict[str, Any]) -> None:
         self.rows.append(row)
+        self._write_ckpt({"tur": "satir", "satir": row})
         log.info("%s", {k: (round(v, 3) if isinstance(v, float) else v) for k, v in row.items()})
+
+    def has_row(self, variant: str, subset: str | None = None) -> bool:
+        return any(
+            r.get("varyant") == variant and (subset is None or r.get("alt_kume") == subset)
+            for r in self.rows
+        )
+
+    def cached(self, key: str) -> dict[str, Any] | None:
+        return self._items.get(key)
+
+    def cache(self, key: str, value: dict[str, Any]) -> None:
+        self._items[key] = value
+        self._write_ckpt({"tur": "kayit", "anahtar": key, "deger": value})
 
     def finish(self, title: str, notes: str = "", plot_metric: str | None = None) -> Path:
         self._raw.close()
+        self._ckpt.close()
         if not self.rows:
             return self.dir
         cols = list(dict.fromkeys(k for r in self.rows for k in r))
@@ -123,10 +182,14 @@ def retrieval_rows(
     run: Run, settings: Settings, registry: ArticleRegistry, variant: str, cfg: RetrievalConfig,
     items: list[dict[str, Any]], use_ref_date: bool = True,
 ) -> None:  # fmt: skip
+    answerable = [i for i in items if i.get("kaynak_maddeler")]
+    todo = {n: sub for n, sub in subsets(answerable).items() if not run.has_row(variant, n)}
+    if not todo:
+        log.info("Atlandı (bitmiş): %s", variant)
+        return
     _ensure_index(settings, cfg)
     retr = build_retriever(settings, cfg, registry)
-    answerable = [i for i in items if i.get("kaynak_maddeler")]
-    for name, sub in subsets(answerable).items():
+    for name, sub in todo.items():
         res = evaluate_retrieval(retr, sub, use_ref_date=use_ref_date)
         for r in res["rows"]:
             run.raw({"varyant": variant, "alt_kume": name, **r})
@@ -205,6 +268,9 @@ def ar3(
     dated = [i for i in items if i.get("referans_tarihi") and i.get("kaynak_maddeler")]
     run = Run(settings, "ar3_temporal", {"deney": "AR-3", "n": len(dated)})
     for on in (False, True):
+        variant = f"tarih filtresi {'açık' if on else 'kapalı'}"
+        if run.has_row(variant):
+            continue
         cfg = replace(base, date_filter=on)
         retr = build_retriever(settings, cfg, registry)
         for name, sub in subsets(dated).items():
@@ -223,7 +289,7 @@ def ar3(
                     )
                 )
             sm = res["summary"]
-            run.add({"varyant": f"tarih filtresi {'açık' if on else 'kapalı'}", "alt_kume": name, "n": sm["n"],
+            run.add({"varyant": variant, "alt_kume": name, "n": sm["n"],
                      "recall@5": sm["recall@5"], "mrr": sm["mrr"],
                      "degisiklik_uyarisi_orani": warned / len(sub) if sub else None})  # fmt: skip
     notes = _notes(dated) + (
@@ -245,8 +311,8 @@ def ar4(
 
     llm = build_llm(settings)
     pairs_path = settings.eval_dir / "datasets" / "ar4_conflict_pairs.jsonl"
-    pairs = load_jsonl(pairs_path)
-    if not pairs:
+    pairs = load_jsonl(pairs_path) if pairs_path.exists() else []
+    if not pairs:  # first run: write the candidate pairs for the team to label ("etiket")
         pairs = [
             {"id": it["id"], "ust": it["kaynak_maddeler"][0], "alt": it["kaynak_maddeler"][1], "etiket": None}
             for it in items if it.get("tip") == "celiskili" and len(it.get("kaynak_maddeler", [])) == 2
@@ -264,6 +330,10 @@ def ar4(
         u, a = registry.articles.get(p["ust"]), registry.articles.get(p["alt"])
         if not u or not a:
             continue
+        key = f"ar4|{p['ust']}|{p['alt']}"
+        if (hit := run.cached(key)) is not None:
+            preds.append((hit["tahmin"], p.get("etiket")))  # label read fresh: may be added later
+            continue
         txt = f"ÜST NORM ({u[0].short_name}, md. {u[1].display_number}):\n{u[1].text[:1500]}\n\nALT NORM ({a[0].short_name}, md. {a[1].display_number}):\n{a[1].text[:1500]}"
         raw = llm.complete(
             [ChatMessage("system", system), ChatMessage("user", txt)],
@@ -273,6 +343,7 @@ def ar4(
         m = re.search(r'"celiski"\s*:\s*(true|false)', raw)
         pred = (m.group(1) == "true") if m else None
         preds.append((pred, p.get("etiket")))
+        run.cache(key, {"tahmin": pred})
         run.raw({**p, "tahmin": pred, "ham": raw})
     labelled = [(pr, lb) for pr, lb in preds if lb is not None and pr is not None]
     row: dict[str, Any] = {
@@ -300,6 +371,41 @@ def ar4(
     return run.finish("AR-4 · Çelişki tespiti", notes)
 
 
+def _answer_metrics(
+    svc: Any, registry: ArticleRegistry, it: dict[str, Any], verify: bool, run: Run,
+    variant: str, subset: str,
+) -> dict[str, float]:  # fmt: skip
+    """Answer one question and return its contributions to the generation metrics."""
+    t0 = time.time()
+    a = svc.answer(it["soru"])
+    m: dict[str, float] = {"sure": time.time() - t0}
+    run.raw({"varyant": variant, "alt_kume": subset, "id": it["id"], "soru": it["soru"],
+             "gold": it.get("kaynak_maddeler"), **a.to_dict()})  # fmt: skip
+    if not it.get("kaynak_maddeler"):
+        m["dogru_ret"] = 1.0 if a.not_found else 0.0
+        return m
+    gold = {g.split("~")[0] for g in it["kaynak_maddeler"]}
+    m["cevap"] = 0.0 if a.not_found else 1.0
+    if not a.not_found and a.cited:
+        m["altin_atif"] = 1.0 if gold & set(a.cited) else 0.0
+        m["atif_kesinligi"] = sum(c in gold for c in a.cited) / len(a.cited)
+        # Proxy for hallucination: final sentences with numbers absent from the cited article.
+        sents = (
+            [s for s in a.sentences if s.sources and s.supported is not False]
+            if verify
+            else [s for s in a.sentences if s.sources]
+        )
+        src = " ".join(
+            registry.articles[aid][1].text for aid in a.cited if aid in registry.articles
+        )
+        bad = sum(
+            int(any(n_ not in src for n_ in re.findall(r"\d+", re.sub(r"\[[^\]]*\]", "", s.text))))
+            for s in sents
+        )
+        m["sayi_uydurma"] = bad / len(sents) if sents else 0.0
+    return m
+
+
 def generation_rows(
     run: Run, settings: Settings, registry: ArticleRegistry, variant: str, cfg: RetrievalConfig,
     items: list[dict[str, Any]], n: int, verifier: str = "hybrid", verify: bool = True,
@@ -307,13 +413,22 @@ def generation_rows(
     from mevzuatai.generation.answer import AnswerService, GenerationConfig
     from mevzuatai.generation.llm import build_llm
 
-    _ensure_index(settings, cfg)
-    svc = AnswerService(
-        build_retriever(settings, cfg, registry),
-        build_llm(settings),
-        GenerationConfig(verify=verify, verifier=verifier),
-    )
+    svc: AnswerService | None = None
+
+    def service() -> AnswerService:  # built lazily: a fully cached variant loads no models
+        nonlocal svc
+        if svc is None:
+            _ensure_index(settings, cfg)
+            svc = AnswerService(
+                build_retriever(settings, cfg, registry),
+                build_llm(settings),
+                GenerationConfig(verify=verify, verifier=verifier),
+            )
+        return svc
+
     for name, sub in subsets(items).items():
+        if run.has_row(variant, name):
+            continue
         ans = [i for i in sub if i.get("kaynak_maddeler")][:n]
         una = [i for i in sub if not i.get("kaynak_maddeler")][: max(5, n // 4)]
         stats: dict[str, list[float]] = {
@@ -321,43 +436,13 @@ def generation_rows(
             for k in ("cevap", "altin_atif", "atif_kesinligi", "sayi_uydurma", "dogru_ret", "sure")
         }
         for it in ans + una:
-            t0 = time.time()
-            a = svc.answer(it["soru"])
-            stats["sure"].append(time.time() - t0)
-            run.raw(
-                {
-                    "varyant": variant,
-                    "alt_kume": name,
-                    "id": it["id"],
-                    "soru": it["soru"],
-                    "gold": it.get("kaynak_maddeler"),
-                    **a.to_dict(),
-                }
-            )
-            if it.get("kaynak_maddeler"):
-                gold = {g.split("~")[0] for g in it["kaynak_maddeler"]}
-                stats["cevap"].append(0.0 if a.not_found else 1.0)
-                if not a.not_found and a.cited:
-                    stats["altin_atif"].append(1.0 if gold & set(a.cited) else 0.0)
-                    stats["atif_kesinligi"].append(sum(c in gold for c in a.cited) / len(a.cited))
-                    # Proxy for hallucination: final sentences with numbers absent from the cited article.
-                    bad = 0
-                    sents = (
-                        [s for s in a.sentences if s.sources and s.supported is not False]
-                        if verify
-                        else [s for s in a.sentences if s.sources]
-                    )
-                    for s in sents:
-                        nums = re.findall(r"\d+", re.sub(r"\[[^\]]*\]", "", s.text))
-                        src = " ".join(
-                            registry.articles[aid][1].text
-                            for aid in a.cited
-                            if aid in registry.articles
-                        )
-                        bad += int(any(n_ not in src for n_ in nums))
-                    stats["sayi_uydurma"].append(bad / len(sents) if sents else 0.0)
-            else:
-                stats["dogru_ret"].append(1.0 if a.not_found else 0.0)
+            key = f"uretim|{variant}|{name}|{it['id']}"
+            m = run.cached(key)
+            if m is None:
+                m = _answer_metrics(service(), registry, it, verify, run, variant, name)
+                run.cache(key, m)
+            for k, v in m.items():
+                stats[k].append(v)
         run.add({"varyant": variant, "alt_kume": name, "n_cevaplanabilir": len(ans), "n_cevapsiz": len(una),
                  **{k: (mean(v) if v else None) for k, v in stats.items()}})  # fmt: skip
 
