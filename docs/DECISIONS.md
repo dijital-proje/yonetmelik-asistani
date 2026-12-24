@@ -165,3 +165,18 @@ geçmişe başka bir kullanıcının diskindeki v1 yolu yazıldı. Bu, sürüm f
 tetikleyicisini yanıltır. Düzeltme: sha256 aynı ve dosya yoksa içerik aynı sürüm numarasıyla yeniden yazılır,
 sürüm/geçmiş değişmez. Kalıcı çözüm (yolları `data/` göreli saklamak) parse, API ve sürüm modülünü
 etkilediği için ayrı iş olarak bırakıldı.
+
+## D-020 · Devam ettirilebilir deney koşucusu (M10)
+AR-1..AR-5 ve ablation tek makinede ~6–7 saat sürüyor (yerel 7B LLM ile cevap başına 8–25 sn,
+reranker'lı her getirme varyantı ~14 dk). Ekip bunu tek oturumda bitiremiyor. Koşucu artık her
+deney klasörüne `checkpoint.jsonl` yazar: biten metrik satırları, her üretim sorusunun metrik
+katkıları ve her AR-4 çiftinin tahmini. Aynı yapılandırmayla yeniden başlatılınca `metrics.md`'si
+olmayan son klasör (tarih farklı olsa da) devam ettirilir. Yapılandırma değiştiyse ya da son
+çalıştırma bitmişse temiz başlanır; böylece aynı gün yeniden çalıştırılan bir deney eski satırları
+ikilemez. Kayıp en fazla o anki getirme varyantı ya da tek cevaptır. Üretim modelleri yalnızca
+önbellekte olmayan bir soru varsa yüklenir. `raw.jsonl` gzip'lenerek (`raw.jsonl.gz`) commit'lenir;
+`raw.jsonl` ve `checkpoint.jsonl` git dışıdır.
+Alternatifler: Colab GPU (2–3 kat hızlı ama oturum süresi sınırlı, korpus ve servisler her seferinde
+yeniden kurulmalı, süreler hedef ortamla kıyaslanamaz); deneyi küçük `--max-items` parçalarına
+bölmek (alt küme ortalamalarını bozar). Reddedildi.
+
