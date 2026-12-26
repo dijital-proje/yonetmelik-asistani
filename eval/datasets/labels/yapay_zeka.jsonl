@@ -1,0 +1,466 @@
+{"id": "q-0001", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0002", "karar": "duzelt", "soru": "Yükseköğretim Kurulu Engelli Öğrenciler Komisyonu ne iş yapar?", "beklenen_cevap": "Engelli öğrencilerin ihtiyaçlarını belirler, gerekli idari düzenlemeleri planlar, alt yapı standartlarını oluşturur ve yükseköğretim kurumları arasında koordinasyonu sağlar.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0003", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0004", "karar": "duzelt", "beklenen_cevap": "En az beş. Uygulamalı eğitim yapacak toplam öğrenci beşten azsa bir grup oluşturulabilir.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0005", "karar": "duzelt", "soru": "Lisansüstü programlar arasında yatay geçiş yapabilmek için ne gereklidir?", "beklenen_cevap": "Kayıtlı olunan lisansüstü programda en az bir yarıyılı tamamlamış ve başarılı olmak gerekir. Diğer koşulları ilgili senatonun yönetmeliği belirler.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0006", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0007", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0008", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0009", "karar": "duzelt", "soru": "Dünya sıralamalarında ilk dört yüzde yer alan bir yurt dışı üniversiteden uzaktan öğretimle alınan diplomanın denkliği nasıl yapılır?", "beklenen_cevap": "Belirlenen sıralamaların en az üçünde ilk dört yüzdeyse SYBS uygulanmadan denklik işlemi yapılır. Tıp, diş hekimliği, eczacılık, hukuk, öğretmenlik, mühendislik ve mimarlık gibi başarı sırası şartı olan programlarda uzaktan öğretim diplomasına denklik verilmez.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0010", "karar": "duzelt", "soru": "Sanatta yeterlik çalışmamı tamamladığımda danışmanıma ne teslim etmem gerekir?", "beklenen_cevap": "Tezin istenen sayıda nüshasını danışmana teslim etmek gerekir.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0018", "karar": "duzelt", "soru": "Yükseköğretimde yabancı dil öğretiminin amacı nedir?", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0019", "karar": "duzelt", "soru": "7417 sayılı Kanun kapsamında dönen ama yurt dışındaki üniversiteden ilişiği kesildiği için ortak programa devam edemeyen öğrenci ne yapabilir?", "beklenen_cevap": "Üniversitesinde aynı ya da eşdeğer programa devam eder. Böyle bir program yoksa beş tercih alınarak Yükseköğretim Kurulunca yerleştirilir. Puanı yetmezse Anadolu, Ankara, Atatürk veya İstanbul Üniversitesinin açıköğretim programlarından birine kayıt hakkı verilir.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0020", "karar": "duzelt", "soru": "Vakıf üniversiteleri, öğrencilerin eğitimini güvenceye almak için teminat hesabına her yıl ne kadar aktarır?", "beklenen_cevap": "Öğrenci gelirleri toplamının %2’sini. Toplam, kayıtlı tüm öğrencilerin mezun olabilmesi için gerekli eğitim ücretine ulaşınca aktarım durdurulur.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0021", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0022", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0023", "karar": "duzelt", "soru": "Hangi üniversiteler Mevlana Değişim Programı kapsamından çıkarılabilir?", "beklenen_cevap": "Değişim protokolünün gereğini yerine getirmeyen yükseköğretim kurumları, YÖK Yürütme Kurulu kararıyla çıkarılabilir.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0024", "karar": "duzelt", "soru": "Sanatta yeterlik programına başvurmak için en az kaç ALES puanı gerekir?", "beklenen_cevap": "ALES sözel puan türünde lisans derecesiyle başvuranlar için en az 80, yüksek lisans derecesiyle başvuranlar için en az 55. Güzel sanatlar fakültesi ve konservatuvar mezunları ile eşdeğer program mezunları bu şartın dışındadır.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0025", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0026", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0027", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0028", "karar": "duzelt", "soru": "Teknik öğretmenler için hangi mühendislik dallarında tamamlama programı açılacağına kim karar verir?", "beklenen_cevap": "Üniversitelerarası Kurulun görüşü alınarak Yükseköğretim Genel Kurulu karar verir.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0029", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0030", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0031", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0032", "karar": "duzelt", "soru": "Yurtdışı Türkler ve Akraba Topluluklar Başkanlığının belirlediği esaslara göre yurt dışından gelen öğrencilerin 2025-2026 öğrenim ücreti tutarı ne kadardır?", "beklenen_cevap": "1.500 TL. Bu tutarı öğrenci değil, Başkanlık ilgili yükseköğretim kurumuna aktarır.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0033", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0034", "karar": "duzelt", "soru": "Öğretim elemanları hakkındaki disiplin soruşturmasında soruşturmacının yetkileri nelerdir?", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0035", "karar": "duzelt", "beklenen_cevap": "Evet, puanınız taban puana eşit olduğu için başvurabilirsiniz. Başvuru kontenjandan fazlaysa en yüksek puandan başlanarak sıralama yapılır.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0036", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0037", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0038", "karar": "duzelt", "soru": "Farabi Değişim Programına katılan öğretim üyesi belgelerini kaç gün içinde teslim etmelidir?", "beklenen_cevap": "Faaliyetin tamamlanmasından sonra en geç 15 gün içinde.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0039", "karar": "duzelt", "soru": "Yatay veya dikey geçişle geldiğim üniversitede önceki staj ve işletmede mesleki eğitimim geçerli sayılır mı?", "beklenen_cevap": "Geçerliliğini ilgili intibak komisyonu değerlendirip karara bağlar.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0040", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0041", "karar": "duzelt", "soru": "Öğretim elemanlarında doktora yapanlara veya tıpta uzmanlık belgesi alanlara nasıl bir ilerleme uygulanır?", "beklenen_cevap": "Bir derece yükselmesi uygulanır.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0042", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0043", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0044", "karar": "duzelt", "beklenen_cevap": "Ön lisansta 200, lisansta 150, yüksek lisansta 50 öğrenci. Sınır aşılırsa birden fazla şube açılabilir.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0045", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0046", "karar": "duzelt", "soru": "Hemşirelik eğitimi en az ne kadar sürer?", "beklenen_cevap": "En az dört yıl veya 4600 saatlik teorik ve klinik eğitim.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0047", "karar": "duzelt", "soru": "Vakıf yükseköğretim kurumlarına verilecek isimlerin kriterlerini kim belirler?", "beklenen_cevap": "Yükseköğretim Kurulu. Genel Kurul uygun bulmadığı ismin değiştirilmesini isteyebilir.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0048", "karar": "duzelt", "soru": "Vakıf yükseköğretim kurumları çalışmalarını nereye sunar ve kim tarafından denetlenir?", "beklenen_cevap": "Her ders yılı sonunda Yükseköğretim Kuruluna sunarlar. Mali, idari ve ekonomik konularda da Yükseköğretim Kurulunun gözetim ve denetimine tabidirler.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0049", "karar": "duzelt", "soru": "İşletmede mesleki eğitimde görevlendirilen sorumlu öğretim elemanına haftada kaç saat teorik ders yükü yüklenir?", "beklenen_cevap": "Haftalık en fazla beş saat.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0050", "karar": "duzelt", "soru": "Bilimsel araştırma ve yayın etiği kurullarının kararları gizli midir?", "beklenen_cevap": "Evet, genel düzenlemeler dışında gizlidir. Yönergede belirtilen kişi ve kuruluşlar ile başvuru sahibinden başkasına bilgi verilmez.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0051", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0052", "karar": "duzelt", "soru": "Tezli yüksek lisansta tez danışmanı en geç ne zaman belirlenir?", "beklenen_cevap": "En geç birinci yarıyılın sonuna kadar.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0053", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0054", "karar": "duzelt", "soru": "Çift anadal programına en geç ne zaman başvurulabilir?", "beklenen_cevap": "Dört yıllık programlarda beşinci, beş yıllıklarda yedinci, altı yıllıklarda dokuzuncu yarıyılın başında; önlisansta ise üçüncü yarıyılın başında.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0055", "karar": "duzelt", "soru": "7417 sayılı Kanunla (Geçici 83) üniversiteye dönen öğrenci başka bir programa hangi koşulla yatay geçiş yapabilir?", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0056", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0057", "karar": "duzelt", "soru": "Yurt dışından öğrenci kabulünde üniversiteler Yükseköğretim Kuruluna hangi bilgileri bildirir?", "beklenen_cevap": "Kayıt olan öğrencilere ilişkin bilgileri bildirirler. Uygulama takvimini de belirleyip akademik takvimde gösterirler.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0058", "karar": "duzelt", "soru": "Üniversite dışındaki kişi ve kuruluşlar üniversiteden hangi hizmetleri isteyebilir?", "beklenen_cevap": "Bilimsel görüş, proje, araştırma ve benzeri hizmetler ile hasta muayene ve tedavisi ve bunlarla ilgili tahlil ve araştırmalar.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0059", "karar": "duzelt", "soru": "Uzaktan öğretim derslerinde görevlendirmede hangi öğretim elemanlarına öncelik verilir?", "beklenen_cevap": "Uzaktan öğretim ders materyali hazırlamış veya hazırlayacak olanlara.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0060", "karar": "duzelt", "soru": "Afla dönen öğrenciler nedeniyle öğretim üyelerinin danışmanlık sayısı en fazla ne kadar artırılabilir?", "beklenen_cevap": "Üniversitenin yetkili kurullarının kararıyla en fazla %50’ye kadar.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0061", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0062", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0063", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0064", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "yalnız geçmişte kalmış geçiş hükmüyle ilgili; bugünkü bir soruya karşılık gelmiyor"}
+{"id": "q-0065", "karar": "duzelt", "soru": "Öğretim görevlileri öğretim üyesi kadrolarına en çok ne kadar süreyle atanabilir?", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0066", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0067", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0068", "karar": "duzelt", "soru": "7417 affından yararlanıp eski lisansüstü programıma dönmek istiyorum ama şu anda tezli bir lisansüstü programa kayıtlıyım. Ne yapmalıyım?", "beklenen_cevap": "Şu anki kaydınızı sildirmeniz gerekir; ardından önceki programa kayıt yaptırabilirsiniz. Kayıtlı olduğunuz program tezsiz yüksek lisans ise kayıt sildirme şartı aranmaz.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0069", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0070", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0071", "karar": "duzelt", "soru": "ÖSYM’nin bütçe gelir gider farkından Yükseköğretim Kuruluna aktarılan %25’lik tutar ne için kullanılır?", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0072", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "yalnız geçmişte kalmış geçiş hükmüyle ilgili; bugünkü bir soruya karşılık gelmiyor"}
+{"id": "q-0073", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0074", "karar": "ret", "tip": "tek_madde", "zorluk": "kolay", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0075", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0076", "karar": "duzelt", "soru": "Anadolu Üniversitesi açıköğretim öğrencileri için nerelerde büro açabilir?", "beklenen_cevap": "Yurt düzeyinde gereken bölgelerde özel büro ve rehberlik merkezleri açabilir.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0077", "karar": "duzelt", "soru": "Dikey geçişte ön lisansta aldığım dersler nasıl değerlendirilir?", "beklenen_cevap": "Eş değer kabul edilen derslerden muafiyet verilir. Bu derslerin kredileri dikkate alınarak lisans programından alınması gereken dersler belirlenir.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0078", "karar": "duzelt", "soru": "Üniversiteler yurt dışından gelecek öğrencilerden maddi güvence isteyebilir mi?", "beklenen_cevap": "Evet. Öğrencinin maddi imkânlarının Türkiye’de öğrenimini sürdürmeye yeteceğinden emin olmak için şartlarına bir maddi güvence miktarı ekleyebilirler.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0079", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0080", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "yalnız geçmişte kalmış geçiş hükmüyle ilgili; bugünkü bir soruya karşılık gelmiyor"}
+{"id": "q-0081", "karar": "duzelt", "soru": "Teknik öğretmenler için tamamlama programını uygulayacak fakülteler belirlenirken neler değerlendirilir?", "beklenen_cevap": "Öğretim üyeleri, laboratuvar, teçhizat, atölye, stüdyo ve diğer imkânlar.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0082", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0083", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0084", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0085", "karar": "duzelt", "soru": "Yatay geçiş yapan öğrencinin hangi yarıyıl veya sınıfa intibak ettirileceği nasıl belirlenir?", "beklenen_cevap": "İlgili komisyonlar, öğrencinin önceki dersleri ile geçtiği programın derslerini dikkate alarak senatonun esaslarına göre belirler.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0086", "karar": "duzelt", "soru": "Tezsiz yüksek lisansta danışman hangi konularda danışmanlık yapar ve en geç ne zaman belirlenir?", "beklenen_cevap": "Ders seçiminde ve dönem projesinin yürütülmesinde danışmanlık yapar; en geç birinci yarıyılın sonuna kadar belirlenir.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0087", "karar": "duzelt", "soru": "Yurt dışı üniversitelerle ortak programlarda yabancı uyruklu öğrenci Türkiye’de en az ne kadar süre öğrenim görmelidir?", "beklenen_cevap": "En az bir yıl.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0088", "karar": "ret", "tip": "tek_madde", "zorluk": "kolay", "not": "yalnız geçmişte kalmış geçiş hükmüyle ilgili; bugünkü bir soruya karşılık gelmiyor"}
+{"id": "q-0089", "karar": "duzelt", "soru": "İşletme programındayım ve MF4 puanım var. Bahar döneminde merkezi yerleştirme puanıyla İnşaat Mühendisliğine geçebilir miyim?", "beklenen_cevap": "MF4 puanınız İnşaat Mühendisliğinin kayıt olduğunuz yıldaki taban puanına eşit veya ondan yüksekse uygulama esasları çerçevesinde geçebilirsiniz.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0090", "karar": "duzelt", "soru": "Farabi Değişim Programı belgeleri nerede saklanır?", "beklenen_cevap": "Yükseköğretim kurumlarının Farabi Değişim Programı Kurum Koordinasyon Ofislerinde.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0091", "karar": "duzelt", "soru": "Sonradan kontenjan sınırı getirilen Anadolu Üniversitesi açıköğretim lisans programlarına 2015’teki dikey geçiş yerleştirmesinde hangi hükümler uygulanır?", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0092", "karar": "duzelt", "soru": "Sağlık şartını sağlayamadığı için kaydı silinen öğrenciyi ÖSYM başka programa yerleştirdiyse af kapsamında nasıl işlem yapılır?", "beklenen_cevap": "ÖSYM’nin yaptığı yerleştirme işlemi dikkate alınır.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0093", "karar": "duzelt", "soru": "50/d kadrosunda doktorasını tamamlayan araştırma görevlisinin kadro ilişiği uzatılır mı?", "beklenen_cevap": "Evet, kadro ile ilişiği bir yıl uzatılır.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0094", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0095", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0096", "karar": "duzelt", "soru": "Mevlana Değişim Programında öğretim elemanının Faaliyet Katılım Belgesini kim hazırlar ve ne zaman teslim edilir?", "beklenen_cevap": "Gidilen yükseköğretim kurumu hazırlar. Öğretim elemanı, faaliyetin bitiminden sonra en geç 15 gün içinde kurum koordinasyon ofisine teslim eder.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0097", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0098", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0099", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0100", "karar": "ret", "tip": "tek_madde", "zorluk": "kolay", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0101", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0102", "karar": "duzelt", "soru": "Ders kredileri neye göre belirlenir?", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0103", "karar": "duzelt", "soru": "İkinci öğretim kapsamında tezsiz yüksek lisans programı açılmasına kim karar verir?", "beklenen_cevap": "İlgili üniversite yönetim kurulunun teklifi üzerine Yükseköğretim Kurulu.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0104", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0105", "karar": "duzelt", "beklenen_cevap": "Öğrenci yerleştirmeye ilişkin genel esaslara göre yapılır.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0197", "karar": "duzelt", "soru": "7417 affıyla 2022-2023’te eğitime devam hakkı kazananlardan katkı payı veya öğrenim ücreti nasıl alınır?", "beklenen_cevap": "2022-2023 yılı başında yeni kayıt yaptıran öğrencilerle birlikte alınır. Kayıt tarihinden önceki yıllar için ücret alınmaz.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0198", "karar": "duzelt", "soru": "Teknik öğretmenlerin mühendislik tamamlama programına girebilmesi için hangi ALES puanı gerekir?", "beklenen_cevap": "ALES sayısal puan türünden en az 75 puan.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0199", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0200", "karar": "duzelt", "soru": "Doktorada tez önerisi kabul edildikten sonra tez izleme komitesi ne sıklıkla toplanır?", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0201", "karar": "duzelt", "soru": "Öğrenci konseyi genel kurulunda yönetim ve denetleme kurulu üyeleri nasıl seçilir?", "beklenen_cevap": "Toplantıya katılanların salt çoğunluğuyla, gizli oylama ve açık sayımla seçilir.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0202", "karar": "duzelt", "beklenen_cevap": "Senatonun kararı, mütevelli heyetin oluru ve rektörün başvurusu üzerine Yükseköğretim Genel Kurulunun kararı gerekir.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0203", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0204", "karar": "duzelt", "beklenen_cevap": "Devlet üniversitelerinde ödeme tarihindeki net asgari ücret tutarında, vakıf üniversitelerinde 4.702 gösterge rakamının memur aylık katsayısıyla çarpımı kadar; en fazla on iki ay ödenir.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0205", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0206", "karar": "duzelt", "soru": "Mevlana değişimi başlamadan önce öğrenci dosyasında hangi belgeler bulunmalıdır?", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0207", "karar": "duzelt", "soru": "Ailesi Gazze’de ikamet eden ve Devlet üniversitesinde örgün okuyan öğrencinin 2025-2026 öğrenim ücretini kim öder?", "beklenen_cevap": "Öğrenim ücreti Devlet tarafından karşılanır.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0208", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0209", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0210", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0211", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0212", "karar": "duzelt", "soru": "Vakıf üniversiteleri ön lisans programlarında öğrencilerin en az yüzde kaçını ücretsiz okutmak zorundadır?", "beklenen_cevap": "En yüksek merkezi yerleştirme puanına sahip en az %15’ini, programın öğrenim süresi boyunca.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0213", "karar": "duzelt", "soru": "Önlisans programlarında yatay geçiş kontenjanları ne zaman ilan edilir?", "beklenen_cevap": "İkinci yarıyıl için Ocak, üçüncü yarıyıl için Temmuz ayı içinde.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0214", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0215", "karar": "duzelt", "soru": "Haftalık ders yükünü dolduramayan öğretim üyesi nerede görevlendirilebilir?", "beklenen_cevap": "Rektör tarafından kendi üniversitesinin diğer birimlerinde veya aynı şehirdeki yükseköğretim kurumlarında.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0216", "karar": "duzelt", "beklenen_cevap": "Bölüm, program veya anabilim dalı öğrenci temsilcileri kendi aralarından, katılanların çoğunluğuyla ve iki yıl için seçer.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0217", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "yalnız geçmişte kalmış geçiş hükmüyle ilgili; bugünkü bir soruya karşılık gelmiyor"}
+{"id": "q-0218", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0219", "karar": "duzelt", "soru": "Dikey geçiş için akademik not ortalamaları ÖSYM’ye en geç ne zaman gönderilir?", "beklenen_cevap": "Meslek yüksekokulu müdürlükleri ve ilgili açıköğretim birimleri tarafından 31 Temmuz tarihine kadar.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0220", "karar": "duzelt", "soru": "Yurt içi ortak lisansüstü programda öğrenci izin alabilir mi?", "beklenen_cevap": "Evet. Zorunlu nedenlerle ve belgelemek koşuluyla, iki tarafın mutabakatıyla bir yarıyıl veya bir akademik yıl izin verilebilir.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0221", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0222", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0223", "karar": "duzelt", "soru": "7417 affıyla 2022-2023 yılında öğrenime başlamak için en geç ne zaman başvurmam gerekiyordu?", "beklenen_cevap": "07/11/2022 tarihine kadar.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0224", "karar": "duzelt", "soru": "Denklik başvurusu sonuçlandığında belge nasıl teslim edilir?", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0225", "karar": "ret", "tip": "tek_madde", "zorluk": "kolay", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0226", "karar": "duzelt", "soru": "Öğretim elemanları ders kitabını kendi hesaplarına bastırabilir mi?", "beklenen_cevap": "Kural olarak hayır. Yalnızca başvurdukları eğitim-öğretim yılı içinde bastırılamayacağı yönetim kurulunca yazılı bildirilen kitapları kendileri bastırabilir.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0227", "karar": "duzelt", "soru": "İkinci öğretimde lisansüstü okuyan araştırma görevlileri ne kadar öğrenim ücreti öder?", "beklenen_cevap": "Katkı payı tutarında.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0228", "karar": "duzelt", "soru": "Vakıf yükseköğretim kurumunda akademik kurul hangi organın yetkilerini kullanır?", "beklenen_cevap": "Senatonun yetkilerini.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0229", "karar": "duzelt", "soru": "Hazırlık sınıfında başarısız oldum. Ek Madde 1 ile öğretim dili yabancı dil olan başka bir programa başvurabilir miyim?", "beklenen_cevap": "Evet, ama yeniden hazırlık okuyamazsınız. Üniversitenin muafiyet için aradığı TOEFL gibi bir belgeniz olmalı ya da üniversitenin yabancı dil sınavını geçmelisiniz. Şartı sağlayamazsanız yalnızca öğretim dili Türkçe programlara başvurabilirsiniz.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0230", "karar": "duzelt", "soru": "İkinci öğretimde ders verecek öğretim elemanları belirlenirken kimlere öncelik verilir?", "beklenen_cevap": "Normal örgün öğretimde zorunlu ders yükünün en az yarısını doldurmuş olanlara.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0231", "karar": "duzelt", "soru": "Öğrenci temsilciliğine aday olmak için en geç ne zaman başvurmalıyım?", "beklenen_cevap": "Seçim tarihinden en az bir hafta önce, dekanlığa veya müdürlüğe yazılı olarak.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0232", "karar": "ret", "tip": "tek_madde", "zorluk": "kolay", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0233", "karar": "duzelt", "soru": "Yükseköğretim Kurulu Başkanının emekli keseneğinin hesabında esas alınan ek gösterge kaçtır?", "beklenen_cevap": "8000 (gösterge rakamı).", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0234", "karar": "duzelt", "soru": "TOEFL iBT’den 100 alırsam YDS karşılığı kaç puan olur?", "beklenen_cevap": "83", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0235", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0236", "karar": "duzelt", "soru": "Mevlana Değişim Programı öğrencisi gittiği üniversiteye öğrenim ücreti öder mi?", "beklenen_cevap": "Hayır. Katkı payını veya öğrenim ücretini kendi üniversitesine ödemeye devam eder; gittiği üniversiteye ayrıca öğretim ücreti ödemez.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0237", "karar": "ret", "tip": "tek_madde", "zorluk": "kolay", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0238", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0239", "karar": "duzelt", "soru": "Yurt dışı üniversiteyle ortak programda başarısız olunan ders nerede telafi edilir?", "beklenen_cevap": "Nasıl ve taraflardan hangisinde telafi edileceği protokolde belirtilir.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0240", "karar": "duzelt", "soru": "Mevzuata aykırı davranan vakıf yükseköğretim kurumlarına hangi önlemler uygulanabilir?", "beklenen_cevap": "Uyarma ve düzeltme isteme, yeni birim kurma ve program açma taleplerinin askıya alınması, öğrenci kontenjanının kısıtlanması veya öğrenci alımının durdurulması, faaliyet izninin geçici olarak durdurulması ve kaldırılması.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0241", "karar": "duzelt", "soru": "Vakıflar hangi amaçla meslek yüksekokulu kurabilir?", "beklenen_cevap": "Kazanç amacı gütmemek şartıyla, ekonominin ihtiyaç duyduğu alanlarda yüksek nitelikli işgücü yetiştirmek amacıyla.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0242", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0243", "karar": "duzelt", "soru": "Yurt dışı üniversiteyle ortak ön lisans programının en az ne kadarı Türkiye’de tamamlanmalıdır?", "beklenen_cevap": "En az yarısı.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0244", "karar": "duzelt", "soru": "Yandal programını tamamlayan öğrenciye ne verilir?", "beklenen_cevap": "Başarı belgesi (yandal sertifikası). Bu belge diploma yerine geçmez.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0245", "karar": "duzelt", "beklenen_cevap": "İkinci öğretimde, hazırlık sınıfı hariç, bulunduğu sınıfın bütün derslerini vermek ve ilk yüzde ona girerek bir üst sınıfa geçmek gerekir.", "kaynak_maddeler": ["mvz-1-5-3843:md6", "mvz-1-5-3843:md7"], "tip": "cok_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0246", "karar": "duzelt", "soru": "Öğretim dili kısmen veya tamamen yabancı dil olan programa kayıt yaptıran öğrenci hangi sınava girer?", "beklenen_cevap": "Öğretimde kullanılacak yabancı dilde yeterlilik sınavına. Yetersiz bulunanlar hazırlık öğrenimi görür.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0247", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0248", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0249", "karar": "duzelt", "soru": "Yüksek lisans tez savunmasından sonra jüri nasıl karar verir?", "beklenen_cevap": "Salt çoğunlukla kabul, ret veya düzeltme kararı verir.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0250", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0251", "karar": "duzelt", "soru": "İkinci öğretimden birinci öğretime veya tersine yatay geçişte hangi ücret ödenir?", "beklenen_cevap": "İkinci öğretimden birinci öğretime geçen, geçtiği programın katkı payı esaslarına tabi olur. Birinci öğretimden ikinci öğretime geçen öğrenim ücreti öder.", "tip": "cok_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0252", "karar": "duzelt", "soru": "Hangi konular Yükseköğretim Kurulunun çıkaracağı yönetmeliklerle düzenlenir?", "kaynak_maddeler": ["mvz-1-5-2547:md65"], "tip": "tek_madde", "zorluk": "zor", "not": ""}
+{"id": "q-0253", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0254", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0255", "karar": "duzelt", "soru": "İkinci öğretimde hangi başarılı öğrenciler katkı payı kadar öğrenim ücreti öder?", "beklenen_cevap": "Hazırlık sınıfı hariç, gerekli derslerin tümünden başarılı olup sıralamada ilk yüzde ona girenler, bir sonraki dönemde (yıllık programlarda bir sonraki yılda) katkı payı kadar öder.", "tip": "cok_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0256", "karar": "duzelt", "soru": "Kendi hastanesi olmayan vakıf üniversitesi istenen hastane belgelerini sunmazsa tıp fakültesine ne olur?", "beklenen_cevap": "Önce uyarılır, sonra tıp fakültesine öğrenci verilmez; sürelerin sonunda şartları hâlâ sağlamayan tıp fakültesi kapatılır. Belirli zorunlu hallerde otuz ay ek süre verilir.", "kaynak_maddeler": ["mvz-1-5-2547:mdG82"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0257", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0258", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0259", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0260", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "yalnız geçmişte kalmış geçiş hükmüyle ilgili; bugünkü bir soruya karşılık gelmiyor"}
+{"id": "q-0261", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0262", "karar": "duzelt", "kaynak_maddeler": ["mvz-1-5-2914:mdE4"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0263", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "yalnız geçmişte kalmış geçiş hükmüyle ilgili; bugünkü bir soruya karşılık gelmiyor"}
+{"id": "q-0264", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0265", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0266", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0267", "karar": "duzelt", "soru": "Öğretim elemanlarına haftada en çok kaç saat ek ders ücreti ödenir?", "beklenen_cevap": "Mecburi ders yükü dışında en çok yirmi saat, ikinci öğretimde en çok on saat.", "kaynak_maddeler": ["mvz-1-5-2914:md11"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0268", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0269", "karar": "duzelt", "soru": "Yurt dışındaki üniversiteden Türkiye’ye yatay geçiş kontenjanları ve başvuru şartları nasıl belirlenir ve nerede ilan edilir?", "beklenen_cevap": "Üniversite senatoları kontenjan ve başvuru şartlarını belirleyip Yükseköğretim Kuruluna bildirir. Kontenjanlar, şartlar ve takvim Yükseköğretim Kurulunun internet sayfasında ilan edilir.", "kaynak_maddeler": ["mvz-7-5-13948:md14"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0270", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0271", "karar": "duzelt", "soru": "Uzaktan öğretimde ders veren öğretim elemanlarına en fazla ne kadar ek ders ücreti ödenebilir?", "beklenen_cevap": "Haftada en fazla on saat için, 2914 sayılı Kanunun 11. maddesindeki ek ders ücretinin beş katını geçmeyecek şekilde; tutarı üniversite yönetim kurulu belirler.", "kaynak_maddeler": ["egitim-yuksekogretim-kurumlarinda-uzaktan-ogretime-iliski:md16"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0272", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0273", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0274", "karar": "duzelt", "beklenen_cevap": "Yükseköğretim Kurulunun belirlediği merkezî sınavdan en az 55 puan veya kabul edilen uluslararası bir sınavdan dengi.", "kaynak_maddeler": ["mvz-1-5-2547:md24"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0275", "karar": "duzelt", "soru": "Yatay geçiş yapan öğrencinin geçişten önce o dönem için ödediği öğrenim ücreti ne olur?", "beklenen_cevap": "Talep edilip edilmediğine bakılmaksızın iade edilir. O döneme ait ücret geçilen üniversiteye ödenir.", "kaynak_maddeler": ["www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur:md13"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0276", "karar": "duzelt", "soru": "Hazırlık sınıfı hangi programlarda zorunludur?", "beklenen_cevap": "Kısmen veya tamamen yabancı dilde eğitim veren programlarda zorunludur. Öğretim dili tamamen Türkçe olan programlarda ancak isteğe bağlı açılabilir.", "kaynak_maddeler": ["mvz-7-5-21475:md8"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0277", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0278", "karar": "duzelt", "soru": "2547 sayılı Kanunun geçici 78. maddesindeki aftan yararlanmak için ne kadar sürede başvurmak gerekiyordu ve öğrenim ne zaman başlıyordu?", "beklenen_cevap": "Maddenin yürürlüğe girmesinden itibaren dört ay içinde ilişiğin kesildiği üniversiteye başvurulur; öğrenime 2018-2019 eğitim-öğretim yılında başlanır.", "kaynak_maddeler": ["mvz-1-5-2547:mdG78"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0279", "karar": "duzelt", "soru": "2547 sayılı Kanunun geçici 58. maddesine göre 2010-2011 bahar döneminde öğrenime başlamak için başvuru süresi ne kadardı?", "beklenen_cevap": "Maddenin yürürlük tarihinden itibaren on gün.", "kaynak_maddeler": ["mvz-1-5-2547:mdG58"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0280", "karar": "duzelt", "soru": "Geçici 83 ile öğrenci olanların açıköğretime yatay geçişinde süre kısıtlaması var mıdır?", "beklenen_cevap": "Süre kısıtlaması uygulanmaz. Ancak ilgili üniversitelerin duyurduğu başvuru tarihlerinde başvurmak gerekir.", "tip": "cok_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0281", "karar": "duzelt", "beklenen_cevap": "Cumhurbaşkanınca belirlenecek esaslar dahilinde Yükseköğretim Kurulunca belirlenir.", "tip": "cok_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0282", "karar": "kabul", "tip": "cok_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0283", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0284", "karar": "duzelt", "soru": "Üniversiteye giriş ve yerleştirme puanı nasıl belirlenir?", "beklenen_cevap": "Merkezî sınavla girilir. Ortaöğretim başarı puanının yüzde on ikisi merkezî sınav puanına eklenerek yerleştirme puanı bulunur.", "kaynak_maddeler": ["mvz-1-5-2547:md45"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0285", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0286", "karar": "duzelt", "soru": "67 yaşını dolduran tıp ve diş hekimliği uzmanı öğretim üyeleri geçici 86. maddeden yararlanmak için ne kadar sürede başvurmalıdır?", "beklenen_cevap": "Maddenin yürürlüğe girdiği tarihten itibaren üç yıl içinde.", "kaynak_maddeler": ["mvz-1-5-2547:mdG86"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0287", "karar": "duzelt", "soru": "Mevlana Değişim Programı Yönetmeliği hangi kanunun hangi maddelerine dayanır?", "beklenen_cevap": "2547 sayılı Yükseköğretim Kanununun 7., 10. ve 65. maddelerine.", "kaynak_maddeler": ["mvz-7-5-15219:md3"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0288", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0289", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0290", "karar": "duzelt", "soru": "2547 geçici 74 kapsamında işletmede mesleki eğitim yapan öğrenciye 1/1/2023’e kadar asgari ücretin yüzde kaçı ödeniyordu?", "beklenen_cevap": "Net asgari ücretin %35’i.", "kaynak_maddeler": ["www-yuksekogretimde-uygulamali-egitimler-cerceve-yonet:mdG1", "mvz-1-5-2547:mdG74"], "tip": "cok_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0291", "karar": "duzelt", "soru": "Yurt dışı üniversitelerle ortak programlardan alınan yurt içi öğrenim ücretleri nasıl kullanılır?", "beklenen_cevap": "Devlet üniversitelerinde özel bütçeye gelir kaydedilir; en az %30’u programın ihtiyaçları ile üniversitenin mal ve hizmet alımlarında kullanılır. Vakıf üniversitelerinde üniversite bütçesine gelir kaydedilir.", "kaynak_maddeler": ["mvz-7-5-22912:md9"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0292", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0293", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0294", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0295", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0296", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0297", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0298", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0299", "karar": "duzelt", "soru": "Üniversite senatosunun görevleri nelerdir?", "kaynak_maddeler": ["mvz-1-5-2547:md14"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0300", "karar": "duzelt", "soru": "Öğretim elemanları bilimsel denetim için rektörlüğe neleri sunmak zorundadır?", "beklenen_cevap": "Bilimsel araştırma ve yayınlarının, verdiği derslerin, yönettiği seminer ve uygulamaların listesini, kongre tebliğlerinin birer örneğini ve yayımlanmayan eserlerinin birer kopyasını.", "kaynak_maddeler": ["mvz-1-5-2547:md42"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0301", "karar": "duzelt", "soru": "Öğretim üyesi 67 yaşını doldurduktan sonra çalışmaya devam edebilir mi?", "beklenen_cevap": "Yaş haddi 67’dir. Yaş haddinden önce başvuran ve uygun görülen öğretim üyeleri, 75 yaşını geçmemek üzere ikişer yıllık sürelerle sözleşmeli çalıştırılabilir.", "kaynak_maddeler": ["mvz-1-5-2547:md30"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0302", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0303", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0304", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "yalnız geçmişte kalmış geçiş hükmüyle ilgili; bugünkü bir soruya karşılık gelmiyor"}
+{"id": "q-0305", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "yalnız geçmişte kalmış geçiş hükmüyle ilgili; bugünkü bir soruya karşılık gelmiyor"}
+{"id": "q-0306", "karar": "duzelt", "soru": "38. maddeye göre başka kurumda görevlendirilen hangi öğretim elemanları döner sermayeden yararlanmaya devam eder?", "beklenen_cevap": "Yükseköğretim Kurulu ve bağlı birimleri, Üniversitelerarası Kurul ile Adli Tıp Kurumunda görevlendirilenler. Diğerleri yararlanamaz.", "kaynak_maddeler": ["mvz-1-5-2547:md38"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0307", "karar": "ret", "tip": "cok_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0308", "karar": "duzelt", "soru": "Teknoloji transfer ofisi, adına tescilli haklardan elde ettiği gelirin ne kadarını üniversiteye öder?", "beklenen_cevap": "Üçte birini, hakkı devreden yükseköğretim kurumunun döner sermayesine.", "kaynak_maddeler": ["mvz-1-5-2547:mdE32"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0309", "karar": "duzelt", "soru": "Araştırma görevlisi kadrosuna başvurmak için yaş sınırı nedir?", "beklenen_cevap": "Sınavın yapıldığı yılın ocak ayının birinci günü itibarıyla otuz beş yaşını doldurmamış olmak.", "kaynak_maddeler": ["mvz-1-5-2547:md33"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0310", "karar": "duzelt", "soru": "Zorunlu yabancı dil derslerinden nasıl muaf olunur?", "beklenen_cevap": "Üniversitenin seviye tespit veya yeterlik sınavıyla ya da ayrı bir muafiyet sınavıyla muafiyet şartını sağlayarak.", "kaynak_maddeler": ["mvz-7-5-21475:md7"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0311", "karar": "duzelt", "soru": "2019’da lisansüstü programa özel öğrenci olarak kabul edildim. Özel öğrencilikle ilgili hangi hüküm uygulanır?", "beklenen_cevap": "31. maddenin birinci fıkrasının değişiklikten önceki hükmü uygulanır; bu, 2020-2021 yılından önce kabul edilen özel öğrenciler için geçerlidir.", "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0312", "karar": "duzelt", "soru": "Lisansüstü programlar arasında yatay geçiş için en az kaç yarıyıl tamamlamış olmak gerekir?", "beklenen_cevap": "En az bir yarıyıl.", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0313", "karar": "kabul", "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0314", "karar": "duzelt", "soru": "Öğretim elemanının maiyetindeki elemanların yetiştirilmesine özen göstermemesi disiplin cezası gerektirir mi?", "beklenen_cevap": "Evet, uyarma cezasını gerektirir.", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0315", "karar": "kabul", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0316", "karar": "kabul", "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0317", "karar": "duzelt", "soru": "Öğretim elemanlarına mecburi ders yükü dışında haftada en çok kaç saat ek ders ücreti ödenir?", "beklenen_cevap": "En çok yirmi saat, ikinci öğretimde en çok on saat.", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0318", "karar": "duzelt", "soru": "Ortak programlarda yabancı uyruklu öğrenciler en az bir yılı nerede geçirmelidir?", "beklenen_cevap": "Türkiye’deki yükseköğretim kurumunda.", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0319", "karar": "duzelt", "soru": "Yabancı dille öğretim yapan bir programa kaydolan öğrencinin girmesi gereken sınav hangisidir?", "beklenen_cevap": "Öğretimde kullanılacak yabancı dilde yeterlilik sınavı.", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0320", "karar": "duzelt", "soru": "Uluslararası ortak programda yurt dışındaki üniversiteden başarısızlık nedeniyle ilişiğim kesilirse yurt içinde bir programa geçebilir miyim?", "beklenen_cevap": "Evet. Yurt içindeki başarı notunuz esas alınarak, geçiş şartlarını sağlarsanız kendi üniversitenizde veya başka bir üniversitede eşdeğer programa yatay geçiş yapabilirsiniz.", "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0321", "karar": "ret", "tip": "tarihe_bagli", "zorluk": "orta", "not": "yalnız geçmişte kalmış geçiş hükmüyle ilgili; bugünkü bir soruya karşılık gelmiyor"}
+{"id": "q-0322", "karar": "duzelt", "soru": "30 yaşındaki bir kişi araştırma görevlisi kadrosuna başvurabilir mi?", "beklenen_cevap": "Yaş bakımından evet. Sınavın yapıldığı yılın ocak ayının birinci günü itibarıyla otuz beş yaşını doldurmamış olmak gerekir.", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0323", "karar": "duzelt", "soru": "Terör örgütüne üye olduğu belirlenen yurt dışındaki bir üniversiteden alınan diplomaya denklik verilir mi?", "beklenen_cevap": "Hayır, denklik işlemi yapılmaz; başlamış işlemler de tamamlanmaz.", "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0324", "karar": "duzelt", "soru": "Başka bir kamu kurumunda geçici görevlendirilen öğretim elemanının aylığı devam eder mi?", "beklenen_cevap": "Evet, kadrosunun bulunduğu üniversitedeki aylığı, diğer ödemeleri ve öteki hakları devam eder.", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0325", "karar": "kabul", "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0326", "karar": "duzelt", "soru": "Lisansüstü tezlere nereden erişebilirim?", "beklenen_cevap": "Gizlilik kararı alınmamış tezler Yükseköğretim Kurulu Ulusal Tez Merkezi tarafından elektronik ortamda erişime açılır.", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0327", "karar": "ret", "tip": "tarihe_bagli", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0328", "karar": "duzelt", "soru": "Başkası adına tez veya makale yazan kişiye ne kadar adli para cezası verilir?", "beklenen_cevap": "Beş bin günden on bin güne kadar; bunu meslek edinenlere on bin günden yirmi bin güne kadar.", "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0329", "karar": "duzelt", "soru": "Üniversitelerde ita amiri kimdir?", "beklenen_cevap": "Rektördür. Vakıf üniversitelerinde mütevelli heyet başkanıdır.", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0330", "karar": "kabul", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0331", "karar": "kabul", "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0332", "karar": "duzelt", "soru": "Üniversitenin kendi adına tapulu taşınmazlarından elde ettiği gelir nasıl kullanılır?", "beklenen_cevap": "Kira ve işletme gelirleri mal ve hizmet alımları ile sermaye harcamalarında kullanılır. Satış gelirlerinin tamamı yalnızca sermaye harcamalarında kullanılır.", "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0333", "karar": "ret", "tip": "tarihe_bagli", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0334", "karar": "duzelt", "soru": "Yurt dışında Türk Dili ve Edebiyatı okudum. Denklik için sınava girmem gerekir mi?", "beklenen_cevap": "Evet. KKTC dışındaki yurt dışı üniversitelerin Türkçeyle ilgili programlarında, belirlenen eşdeğer alanlarda yapılan sınavda başarılı olmak gerekir.", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0335", "karar": "ret", "tip": "tarihe_bagli", "zorluk": "kolay", "not": "yalnız geçmişte kalmış geçiş hükmüyle ilgili; bugünkü bir soruya karşılık gelmiyor"}
+{"id": "q-0336", "karar": "kabul", "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0337", "karar": "ret", "tip": "tarihe_bagli", "zorluk": "orta", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0338", "karar": "duzelt", "soru": "Denklik belgesi başvurusu sonuçlanınca belge kime teslim edilir?", "beklenen_cevap": "Evrak asıllarıyla birlikte başvuru sahibine veya resmî vekâletnameli kişiye imza karşılığında elden teslim edilir.", "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0339", "karar": "duzelt", "beklenen_cevap": "En erken üçüncü, en geç altıncı yarıyılın başında. O yarıyıla kadarki tüm kredili dersleri başarmış ve genel not ortalaması en az 100 üzerinden 65 olmalıdır.", "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0340", "karar": "duzelt", "soru": "Üniversitede teknoloji transfer ofisi kurulmasına kim karar verir?", "beklenen_cevap": "Yükseköğretim Kurulundan önceden izin almak kaydıyla üniversite yönetim kurulu.", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0341", "karar": "ret", "tip": "tarihe_bagli", "zorluk": "orta", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0342", "karar": "duzelt", "soru": "2547 geçici 85. madde yürürlüğe girdiğinde askerde olan öğrenci bu haktan yararlanmak için ne zaman başvurmalıdır?", "beklenen_cevap": "Terhisini takip eden iki ay içinde ilgili üniversiteye.", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0343", "karar": "kabul", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0344", "karar": "duzelt", "soru": "İkinci öğretim birimlerinde fazla çalışma saat ücretinin üst sınırı nedir?", "beklenen_cevap": "Bütçe kanunuyla belirlenen saat başı fazla çalışma ücretinin üç katı. Miktarı Cumhurbaşkanı belirler.", "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0345", "karar": "ret", "tip": "tarihe_bagli", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0346", "karar": "ret", "tip": "tarihe_bagli", "zorluk": "kolay", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0347", "karar": "duzelt", "soru": "Yayın etiğine aykırılıkta disiplin soruşturmasından önce etik kurul incelemesi gerekir mi?", "beklenen_cevap": "Evet, soruşturma başlatılmadan önce bilimsel araştırma ve yayın etiği kurullarınca inceleme yapılması zorunludur.", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0348", "karar": "ret", "tip": "tarihe_bagli", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0349", "karar": "kabul", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0350", "karar": "duzelt", "soru": "Üniversiteye yapılan bağışlar vergiden muaf mıdır?", "beklenen_cevap": "Evet, her türlü bağış ve vasiyet vergi, resim, damga resmi ve harçlardan muaftır.", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0351", "karar": "duzelt", "soru": "Yabancı uyruklu öğretim elemanları nasıl atanır?", "beklenen_cevap": "İlgili birim yönetim kurulunun önerisi ve üniversite yönetim kurulunun uygun görüşü üzerine rektör tarafından atanır. Yükseköğretim Kurulunun ön izni ve çalışma izni de gerekir.", "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0352", "karar": "ret", "tip": "tarihe_bagli", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0353", "karar": "kabul", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0354", "karar": "kabul", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0355", "karar": "duzelt", "soru": "Hukuk Mesleklerine Giriş Sınavında kaç hukuk alanından bilgi ölçülür?", "beklenen_cevap": "Yirmi alandan. İhtiyaç halinde yönetmelikle yeni alanlar eklenebilir.", "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0356", "karar": "kabul", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0357", "karar": "ret", "tip": "tarihe_bagli", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0358", "karar": "duzelt", "soru": "2547 geçici 30’a göre 1988-1989 yılı sonunda ilişiği kesilen öğrenci sınav hakkı için ne kadar sürede başvurmalıydı?", "beklenen_cevap": "İlişiğinin kesildiği tarihten itibaren üç ay içinde.", "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0359", "karar": "ret", "tip": "tarihe_bagli", "zorluk": "orta", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0360", "karar": "duzelt", "beklenen_cevap": "Tez sınavını geçip senatonun diğer mezuniyet koşullarını sağlayan öğrenciye, tezin ciltlenmiş en az üç kopyasını tez sınavına giriş tarihinden itibaren bir ay içinde teslim etmesi ve tezin şekil yönünden uygun bulunması üzerine verilir.", "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0361", "karar": "duzelt", "soru": "Öğretim elemanlarının uygulama, seminer ve tez danışmanlığının kaç ders saatine karşılık geldiğini kim belirler?", "beklenen_cevap": "Yükseköğretim Kurulu.", "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0362", "karar": "duzelt", "beklenen_cevap": "En yüksek Devlet memuru brüt aylığının (ek gösterge dahil) %245’i.", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0363", "karar": "ret", "tip": "tarihe_bagli", "zorluk": "kolay", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0364", "karar": "ret", "tip": "tarihe_bagli", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0365", "karar": "duzelt", "soru": "İkinci öğretimden normal örgün öğretime geçmek için hangi şartı karşılamam gerekiyor?", "beklenen_cevap": "İkinci öğretimde, hazırlık sınıfı hariç, bulunduğu sınıfın bütün derslerini vermek ve ilk yüzde ona girerek bir üst sınıfa geçmek gerekir.", "kaynak_maddeler": ["mvz-1-5-3843:md6", "mvz-1-5-3843:md7"], "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0366", "karar": "ret", "tip": "tarihe_bagli", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0367", "karar": "duzelt", "soru": "Öğretim elemanıyım. Rektörün verdiği kınama cezasına nereye itiraz edebilirim?", "beklenen_cevap": "Üniversite disiplin kuruluna.", "tip": "tarihe_bagli", "zorluk": "kolay", "not": ""}
+{"id": "q-0368", "karar": "duzelt", "soru": "Profesörlüğe yükselmek için doçentlikten sonra en az kaç yıl çalışmak gerekir?", "beklenen_cevap": "Doçentlik unvanını aldıktan sonra en az beş yıl, kadroyla ilgili bilim alanında.", "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0369", "karar": "ret", "tip": "tarihe_bagli", "zorluk": "orta", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0370", "karar": "duzelt", "soru": "Öğretim elemanı, disiplin cezasının özlük dosyasından silinmesini ne kadar süre sonra isteyebilir?", "beklenen_cevap": "Uyarma ve kınamada beş yıl, aylıktan veya ücretten kesme, kademe ilerlemesinin durdurulması veya birden fazla ücretten kesmede on yıl sonra.", "tip": "tarihe_bagli", "zorluk": "orta", "not": ""}
+{"id": "q-0371", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0372", "karar": "duzelt", "soru": "Üniversite yurduna başvuru tarihleri ne zaman?", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0373", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0374", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0375", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0376", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0377", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0378", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0380", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0381", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0382", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0384", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0385", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0386", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0387", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0388", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0389", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0390", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0391", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0392", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0393", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0394", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0395", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0396", "karar": "ret", "tip": "cevapsiz", "zorluk": "kolay", "not": "mevzuatta karşılığı var, cevapsız sayılamaz (2547 ek 26 / Öğrenci Konseyleri Yön. md. 5)"}
+{"id": "q-0398", "karar": "duzelt", "soru": "Final sınavı programı ne zaman açıklanır?", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0399", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0400", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0401", "karar": "ret", "tip": "cevapsiz", "zorluk": "kolay", "not": "mevzuatta karşılığı var, cevapsız sayılamaz (2547 ek 26 / Öğrenci Konseyleri Yön. md. 5)"}
+{"id": "q-0402", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0403", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0404", "karar": "duzelt", "soru": "Mezuniyet fotoğrafı çekiminde ne giymem gerekir?", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0405", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0406", "karar": "duzelt", "soru": "Üniversitemizdeki öğrenci işlerinin telefon numarası nedir?", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0407", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0408", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0409", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0410", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0411", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0412", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0413", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0414", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0415", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0417", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0419", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0421", "karar": "duzelt", "soru": "Kampüs kartına para yükleme noktaları nerede?", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0424", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0425", "karar": "ret", "tip": "cevapsiz", "zorluk": "kolay", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0426", "karar": "ret", "tip": "cevapsiz", "zorluk": "kolay", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0427", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0428", "karar": "ret", "tip": "cevapsiz", "zorluk": "kolay", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0430", "karar": "ret", "tip": "cevapsiz", "zorluk": "kolay", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0431", "karar": "duzelt", "soru": "Denklik başvurusunda belgeler hangi yönlerden incelenir?", "beklenen_cevap": "Asıllığı, gerçeğe uygunluğu, tahrifat bulunup bulunmadığı, başvurana ait olup olmadığı, kişinin o ülkede kalıp kalmadığı, pasaport ve giriş-çıkış dökümlerinin uygunluğu ve programın eğitim dili yönünden.", "kaynak_maddeler": ["mvz-7-5-24138:md6"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0432", "karar": "ret", "tip": "celiskili", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0433", "karar": "duzelt", "soru": "Yurt dışı üniversiteyle ortak programda okuyan lisans öğrencisi en çok kaç yılda mezun olmalıdır?", "beklenen_cevap": "2547 sayılı Kanunun 44. maddesindeki azami süreler geçerlidir; dört yıllık lisansta azami yedi yıl.", "kaynak_maddeler": ["mvz-7-5-22912:md19", "mvz-1-5-2547:md44"], "tip": "cok_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0434", "karar": "duzelt", "soru": "Yurt dışından öğrenci kabul kontenjanları nasıl belirlenir?", "beklenen_cevap": "Üniversitelerin önerileri belirlenen tarihe kadar alınır, Yükseköğretim Kurulu değerlendirip karara bağlar.", "kaynak_maddeler": ["egitim-yurt-disindan-ogrenci-kabulune-iliskin-esaslar:mdA-2"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0435", "karar": "duzelt", "soru": "İşletmede mesleki eğitim notu akademik ortalamaya katılır mı?", "beklenen_cevap": "Evet. Sisteme ders notu olarak işlenir ve akademik başarı notu değerlendirmesine dâhil edilir.", "kaynak_maddeler": ["www-yuksekogretimde-uygulamali-egitimler-cerceve-yonet:md12"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0436", "karar": "ret", "tip": "celiskili", "zorluk": "orta", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0437", "karar": "ret", "tip": "celiskili", "zorluk": "orta", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0438", "karar": "duzelt", "soru": "Yurt dışındaki bir üniversitenin Türkiye’de tanınması için hangi koşullar aranır?", "beklenen_cevap": "Şunlardan biri yeterlidir: bulunduğu ülkede akademik derece vermeye yetkili sayılması; başka ülkede faaliyet gösteriyorsa hem menşe hem faaliyet ülkesince tanınması; Türkiye’nin üyesi olduğu uluslararası bir örgütün çatısı altında olması. Yönetmelikteki tanımama halleri saklıdır.", "kaynak_maddeler": ["mvz-7-5-24138:md5"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0439", "karar": "ret", "tip": "celiskili", "zorluk": "orta", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0440", "karar": "duzelt", "soru": "Mevcut programlar arası ortak diploma programına kabul için öğrenci kendi üniversitesinde ne kadar öğrenim görmüş olmalıdır?", "beklenen_cevap": "Ön lisans ve lisansta normal sürenin en az yarısını, lisansüstünde en az bir dönemi tamamlamış olmalı ve iki üniversitenin aradığı şartları sağlamalıdır.", "kaynak_maddeler": ["mvz-7-5-22912:md16"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0441", "karar": "ret", "tip": "celiskili", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0442", "karar": "ret", "tip": "celiskili", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0443", "karar": "ret", "tip": "celiskili", "zorluk": "orta", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0444", "karar": "ret", "tip": "celiskili", "zorluk": "orta", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0445", "karar": "duzelt", "soru": "Çift anadala başvurmak için not ortalaması ve başarı sırası şartı nedir?", "beklenen_cevap": "Genel not ortalaması en az 100 üzerinden 70 olmalı ve sınıfında başarı sırasında en üst %20’de bulunulmalıdır. İlk %20’de olmayanlar, çift anadal programının o yılki taban puanını sağlıyorsa başvurabilir.", "kaynak_maddeler": ["mvz-7-5-13948:md17"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0446", "karar": "duzelt", "soru": "2547 geçici 83 (7417 affı) için başvuru süresi ne kadardı ve son tarih neydi?", "beklenen_cevap": "Maddenin yürürlüğe girmesinden itibaren dört ay; son tarih 07/11/2022.", "kaynak_maddeler": ["mvz-1-5-2547:mdG83", "egitim-7417-sayili-kanun-ile-2547-sayili-kanuna-eklenen-g:md1"], "tip": "cok_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0447", "karar": "duzelt", "soru": "Geçici 85 ile vakıf üniversitesine dönen öğrenci hangi sınıfın ücretini öder?", "beklenen_cevap": "İntibak yapıldığı sınıfın öğrenim ücretini. Daha az ders alıyorsa veya alt sınıf derslerini tekrar alıyorsa ücret, Usul ve Esasların 6/6 ve 6/7 maddelerine göre belirlenir.", "kaynak_maddeler": ["vakif-vakif-yuksekogretim-kurumlarinin-hazirlik-ve-veya:mdG1"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0448", "karar": "duzelt", "soru": "Hukuken geçerli olmayan yolla kayıt yaptırdığı için ilişiği kesilen kişi geçici 83’ten yararlanabilir mi?", "beklenen_cevap": "Uygulama İlkelerine göre yararlanamaz. Kanun ise yalnız sahte belgeyle kaydı ve sayılan suçları açıkça dışlar, diğer nedenlerle ilişiği kesilenlere hak tanır; iki metin bu noktada farklıdır.", "tip": "celiskili", "zorluk": "orta", "not": ""}
+{"id": "q-0449", "karar": "duzelt", "soru": "Millî Savunma Bakanlığına bağlı bir yükseköğretim kurumundan başka bir üniversiteye yatay geçiş yapılabilir mi?", "beklenen_cevap": "Evet, kendi özel kanunlarındaki hükümler çerçevesinde ve Yönetmeliğin ilgili hükümlerine uygun olarak.", "kaynak_maddeler": ["mvz-7-5-13948:md13"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0450", "karar": "duzelt", "soru": "Mütevelli heyet ile Yükseköğretim Kurulu arasındaki fark nedir?", "beklenen_cevap": "Mütevelli heyet yalnız kendi vakıf yükseköğretim kurumunun en yüksek karar organıdır ve onu temsil eder. Yükseköğretim Kurulu ise tüm yükseköğretimi düzenleyen, özerk bir kamu kuruluşudur.", "tip": "cok_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0451", "karar": "ret", "tip": "celiskili", "zorluk": "orta", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0452", "karar": "duzelt", "soru": "Normal programdaki bir dersi uzaktan almayı tercih edersem ücret nasıl hesaplanır?", "beklenen_cevap": "Ders hem örgün hem uzaktan veriliyorsa kredi başına katkı payı veya öğrenim ücreti üzerinden hesaplanır. Ders yalnız uzaktan veriliyorsa ilave ödeme istenmez.", "kaynak_maddeler": ["egitim-yuksekogretim-kurumlarinda-uzaktan-ogretime-iliski:md15"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0453", "karar": "ret", "tip": "celiskili", "zorluk": "orta", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0454", "karar": "duzelt", "soru": "Uzaktan öğretim ve materyal ücretleri nasıl belirlenir?", "beklenen_cevap": "Öğretim ücretinde Cumhurbaşkanı Kararıyla belirlenen ücretler esas alınır. Materyal ücretini, öğrenim ücretini geçmeyecek şekilde üniversite yönetim kurulu belirler.", "kaynak_maddeler": ["egitim-yuksekogretim-kurumlarinda-uzaktan-ogretime-iliski:md14"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0455", "karar": "ret", "tip": "celiskili", "zorluk": "orta", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0456", "karar": "ret", "tip": "celiskili", "zorluk": "orta", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0457", "karar": "duzelt", "soru": "Vakıf üniversiteleri Mevlana Değişim Programına katılabilir ve kaynak alabilir mi?", "beklenen_cevap": "Değişim yapabilirler; ancak bu program kapsamında kendilerine kaynak aktarılmaz veya ödeme yapılmaz.", "kaynak_maddeler": ["mvz-7-5-15219:md28"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0458", "karar": "ret", "tip": "celiskili", "zorluk": "orta", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0459", "karar": "duzelt", "soru": "Mücbir sebeple geçici 83’ün dört aylık başvuru süresini kaçıran öğrenci başvurabilir mi?", "beklenen_cevap": "Uygulama İlkelerine göre mücbir sebebin kalkmasından itibaren bir ay içinde başvurabilir. Kanun ise başvuruyu dört ay içinde yapma şartına bağlar ve böyle bir istisna saymaz; iki metin bu noktada farklıdır.", "tip": "celiskili", "zorluk": "orta", "not": ""}
+{"id": "q-0460", "karar": "ret", "tip": "celiskili", "zorluk": "orta", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0461", "karar": "duzelt", "soru": "Doktorada tez danışmanı en geç ne zaman atanır ve kimler arasından seçilir?", "beklenen_cevap": "En geç ikinci yarıyılın sonuna kadar; senatonun belirlediği niteliklere sahip öğretim üyeleri arasından.", "kaynak_maddeler": ["mvz-7-5-21510:md18"], "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0462", "karar": "ret", "tip": "celiskili", "zorluk": "orta", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0463", "karar": "ret", "tip": "celiskili", "zorluk": "orta", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0464", "karar": "ret", "tip": "celiskili", "zorluk": "orta", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0465", "karar": "ret", "tip": "celiskili", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0466", "karar": "ret", "tip": "celiskili", "zorluk": "zor", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0467", "karar": "ret", "tip": "cevapsiz", "zorluk": "kolay", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0468", "karar": "ret", "tip": "cevapsiz", "zorluk": "kolay", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0469", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0470", "karar": "ret", "tip": "cevapsiz", "zorluk": "kolay", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0471", "karar": "ret", "tip": "cevapsiz", "zorluk": "kolay", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0472", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0473", "karar": "ret", "tip": "cevapsiz", "zorluk": "kolay", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0474", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0475", "karar": "kabul", "tip": "cevapsiz", "zorluk": "kolay", "not": ""}
+{"id": "q-0476", "karar": "ret", "tip": "tek_madde", "zorluk": "kolay", "not": "yalnız geçmişte kalmış geçiş hükmüyle ilgili; bugünkü bir soruya karşılık gelmiyor"}
+{"id": "q-0477", "karar": "duzelt", "soru": "Teknik öğretmenler mühendis unvanını nasıl alabilir?", "beklenen_cevap": "Tamamlama programını başarıyla bitirerek; ilgili dalda mühendis unvanı verilir.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0478", "karar": "duzelt", "soru": "Afla döndüm, tez aşamasındayım ve tezimi hemen teslim etmek istiyorum. Asgari süreyi beklemem gerekir mi?", "beklenen_cevap": "Hayır, asgari süre dikkate alınmadan işlem yapılır.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0479", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0480", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0481", "karar": "duzelt", "soru": "Belirlenen yabancı ülkelerden gelecek o ülke uyruklu öğrencilerin yatay geçiş kontenjanında hangi sınır uygulanmaz?", "beklenen_cevap": "Yurt dışı kontenjanının, kurumlar arası yatay geçiş kontenjanının yarısını aşmaması sınırı uygulanmaz.", "kaynak_maddeler": ["mvz-7-5-13948:md15", "mvz-7-5-13948:md14"], "tip": "cok_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0482", "karar": "ret", "tip": "tek_madde", "zorluk": "kolay", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0483", "karar": "duzelt", "soru": "Farabi kabul belgesi alıp mazeretsiz olarak öğrenime başlamayan öğrencinin bursu ne olur?", "beklenen_cevap": "Burs kesilir, yapılan ödemelerin iadesi istenir ve öğrenci bir daha Farabi Değişim Programından yararlanamaz.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0484", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0485", "karar": "ret", "tip": "tek_madde", "zorluk": "kolay", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0486", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0487", "karar": "duzelt", "soru": "Yurt içi ortak programın müfredatında neler belirtilir?", "beklenen_cevap": "Ders, laboratuvar, uygulama, staj ve tez gibi etkinliklerin tanımları ve kredileri ile müfredatın kurumlar arasındaki bölüşümü protokolde belirtilir.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0488", "karar": "duzelt", "soru": "Öğretim elemanının kademe ilerlemesi için en az ne kadar çalışması gerekir?", "beklenen_cevap": "Bulunduğu kademede en az bir yıl; ayrıca olumlu sicil ve ilerlenebilecek kademe gerekir.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0489", "karar": "ret", "tip": "tek_madde", "zorluk": "kolay", "not": "yalnız geçmişte kalmış geçiş hükmüyle ilgili; bugünkü bir soruya karşılık gelmiyor"}
+{"id": "q-0490", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0491", "karar": "duzelt", "soru": "Afla döndüğüm programın dili sonradan yabancı dile çevrilmiş. Dil şartını sağlayamazsam ne olur?", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0492", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0493", "karar": "duzelt", "soru": "Sanatta yeterlik programının azami süresi nedir?", "beklenen_cevap": "Lisans derecesiyle kabul edilenler için on dört, yüksek lisans derecesiyle kabul edilenler için on iki yarıyıl.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0494", "karar": "ret", "tip": "tek_madde", "zorluk": "kolay", "not": "aynı kaynaktan aynı soru başka bir kayıtta var"}
+{"id": "q-0495", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0496", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0497", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0498", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0499", "karar": "ret", "tip": "tek_madde", "zorluk": "kolay", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0500", "karar": "duzelt", "soru": "Bir programda açıköğretim yapılmasına kim karar verir?", "beklenen_cevap": "İlgili üniversitenin önerisi üzerine Yükseköğretim Kurulu.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0501", "karar": "duzelt", "soru": "Galatasaray Üniversitesine kendi sınavıyla girdim. Ek Madde 1 yatay geçişinde YKS puanımı kullanabilir miyim?", "beklenen_cevap": "Evet, kayıt yaptırdığınız yıldaki ÖSYS/YKS puanınızı kullanarak başvurabilirsiniz.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0502", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0503", "karar": "ret", "tip": "tek_madde", "zorluk": "kolay", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0504", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0505", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0506", "karar": "duzelt", "soru": "Profesör kadrosunda üç yılını tamamlamış öğretim üyesinin üniversite ödeneği ne kadardır?", "beklenen_cevap": "En yüksek Devlet memuru brüt aylığının (ek gösterge dahil) %245’i.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0507", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0508", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0509", "karar": "duzelt", "soru": "DGS puanıyla Ek Madde 1 kapsamında hangi programlara başvurulabilir?", "beklenen_cevap": "DGS Kılavuzunda önlisans alanınızın devam edebileceği lisans programlarına. İlgili yıl DGS ile öğrenci alınmamışsa o programa başvurulamaz.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0510", "karar": "duzelt", "soru": "7417 affıyla yeniden öğrenime başlayan öğrencinin askerlik ertelemesi neye göre yapılır?", "beklenen_cevap": "7179 sayılı Askeralma Kanununun 20. maddesindeki usul ve esaslara göre.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0511", "karar": "duzelt", "soru": "Geçici 83 ile öğrenci oldum. Anadolu Üniversitesi açıköğretime geçmek için ne zaman başvurmalıyım?", "beklenen_cevap": "Süre kısıtlaması yoktur; üniversitenin duyurduğu başvuru tarihlerinde başvurmanız gerekir.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0512", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0513", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0514", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0515", "karar": "duzelt", "soru": "Yüksekokulum fakülteye dönüştürülürse hangi birimin ücretini öderim?", "beklenen_cevap": "Diplomanızı alacağınız fakülte veya yüksekokula ilişkin katkı payını ya da öğrenim ücretini.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0516", "karar": "duzelt", "soru": "Yurt dışı ortak programda öğrenci toplam ne kadar izin kullanabilir?", "beklenen_cevap": "Bir yarıyıl veya bir akademik yıl izin verilebilir; toplam izin normal öğretim süresinin yarısını geçemez.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0517", "karar": "duzelt", "soru": "Uzaktan öğretimin merkezi sınavlarında görev alanlara ödenecek tutarı kim belirler?", "beklenen_cevap": "Ek-2 cetveldeki gösterge rakamlarının memur aylık katsayısıyla çarpımını geçmemek üzere üniversite yönetim kurulu.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0518", "karar": "duzelt", "soru": "Öğretmen yetiştiren yüksekokul mezunları için lisans tamamlama eğitimi nerede yapılır?", "beklenen_cevap": "Yükseköğretim Kurulunun belirleyeceği üniversitelerde.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0519", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0520", "karar": "duzelt", "soru": "Yurt içi ortak yüksek lisans programına kabul için ne gerekir?", "beklenen_cevap": "Her iki kurumun asgari kabul koşullarını sağlamak.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0521", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0522", "karar": "ret", "tip": "tek_madde", "zorluk": "kolay", "not": "yalnız geçmişte kalmış geçiş hükmüyle ilgili; bugünkü bir soruya karşılık gelmiyor"}
+{"id": "q-0523", "karar": "duzelt", "soru": "Vakıf üniversitelerinde ücretsiz okutulacak öğrenciler merkezi sınavla alan programlarda nasıl sıralanır?", "beklenen_cevap": "En yüksek merkezi puan sıralamasına göre.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0524", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0525", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "yalnız geçmişte kalmış geçiş hükmüyle ilgili; bugünkü bir soruya karşılık gelmiyor"}
+{"id": "q-0526", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0527", "karar": "duzelt", "beklenen_cevap": "Üç ayda bir. Başkan yoksa toplantıyı başkan yardımcısı yönetir.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0528", "karar": "duzelt", "soru": "Mediko-sosyal dairesinin hizmet verdiği kişiler, daire hekiminin havalesi olmadan üniversite hastanesinde muayene olabilir mi?", "beklenen_cevap": "Acil durumlar dışında, dairenin çalışma saatleri içinde olamaz.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0529", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0530", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "eksik ya da içeriği boş cevap"}
+{"id": "q-0531", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0532", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0533", "karar": "ret", "tip": "tek_madde", "zorluk": "kolay", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0534", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0535", "karar": "duzelt", "soru": "KKTC uyruklular yurt dışından öğrenci kontenjanına hangi şartlarla başvurabilir?", "beklenen_cevap": "Türkiye’deki liselerde veya KKTC’de Türk müfredatı uygulayan liselerde okumamış olmaları ve GCE AL, TR-YÖS ya da üniversitenin onaylı yönergesindeki kriterleri sağlamaları gerekir.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0536", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0537", "karar": "duzelt", "soru": "İşletme, mesleki eğitim yapan öğrenciye ücret ödemek zorunda mı?", "beklenen_cevap": "Evet. İşletmede mesleki eğitim ve ders planında yer aldığı için staj yapan öğrencilere 3308 sayılı Kanuna göre ücret öder.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0538", "karar": "duzelt", "soru": "Ek Madde 1 bahar döneminde önlisans programlarına başvurularda sıralama nasıl yapılır?", "beklenen_cevap": "Kontenjan sınavsız geçişle dolmuşsa yalnız sınavsız geçiş öncelikleri dikkate alınır. Dolmamışsa sınavsız geçiş şartını sağlayanlara öncelik verilir, diğerleri ÖSYS/YKS/ÖZYES puanına göre sıralanır.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0539", "karar": "duzelt", "soru": "Doktora sonrası araştırmacı Devlet üniversitesinde en fazla kaç yıl çalıştırılabilir?", "beklenen_cevap": "En fazla üç yıl; doktora veya uzmanlık sonrasındaki yedi yıl içinde kalmak kaydıyla.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0540", "karar": "ret", "tip": "tek_madde", "zorluk": "kolay", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0541", "karar": "ret", "tip": "tek_madde", "zorluk": "kolay", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0542", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0543", "karar": "duzelt", "soru": "Yurt dışından öğrenci kabul kontenjanlarına Türk vatandaşlığı bağı olan hangi adaylar başvurabilir?", "beklenen_cevap": "İzinle Türk vatandaşlığından çıkmış, doğumla Türk vatandaşı olanlar; mavi kart sahipleri; lisenin tamamını KKTC hariç yurt dışında okuyan T.C. uyruklular ve T.C. dahil çift uyruklular.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0544", "karar": "duzelt", "soru": "Afla dönüp ara sınıfa intibak ettirilen öğrencinin azami süresi nasıl hesaplanır?", "beklenen_cevap": "İntibak ettirildiği sınıf veya yarıyıl, programın azami öğrenim süresinden çıkarılır. Süre kayıt tarihinden itibaren başlar.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0545", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0546", "karar": "duzelt", "soru": "Dikey geçişte not ortalaması yerleştirme puanını etkiler mi?", "beklenen_cevap": "Evet. Not ortalamasından elde edilen Önlisans Başarı Puanı sınav puanına katılır; hesaplama yöntemini ÖSYM belirler ve kılavuzda yayımlar.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0547", "karar": "duzelt", "soru": "Öğrenci konseyi başkanı nasıl belirlenir?", "beklenen_cevap": "Fakülte, yüksekokul ve konservatuvar adlarının alfabetik sıralamasına göre belirlenen birimin öğrenci temsilcisi başkan olur.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0548", "karar": "duzelt", "soru": "Farabi Değişim Programında değişim süresi ne kadardır?", "beklenen_cevap": "En az bir, en fazla iki yarıyıl.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0549", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "yalnız geçmişte kalmış geçiş hükmüyle ilgili; bugünkü bir soruya karşılık gelmiyor"}
+{"id": "q-0550", "karar": "duzelt", "soru": "Bilimsel hazırlık programı en çok ne kadar sürer?", "beklenen_cevap": "En çok iki yarıyıl; yaz öğretimi bu süreye dahil değildir.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0551", "karar": "duzelt", "soru": "Mevlana Değişim Programında Öğrenci Kabul Belgesi ne zaman hazırlanır?", "beklenen_cevap": "Öğrenim protokolünün imzalanmasından sonra, öğrenciyi kabul eden yükseköğretim kurumu tarafından.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0552", "karar": "ret", "tip": "tek_madde", "zorluk": "kolay", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0553", "karar": "ret", "tip": "tek_madde", "zorluk": "kolay", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0554", "karar": "ret", "tip": "tek_madde", "zorluk": "kolay", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0555", "karar": "duzelt", "soru": "Öğretim elemanlarının özlük haklarında hangi hükümler uygulanır?", "beklenen_cevap": "Önce 2547 sayılı Kanun, orada hüküm yoksa Üniversite Personel Kanunu, onda da yoksa genel hükümler.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0556", "karar": "duzelt", "soru": "Ek Madde 1 ile güz dönemi yatay geçiş başvuruları ne zaman alınır?", "beklenen_cevap": "Her yıl 1-15 Ağustos tarihleri arasında (15 Ağustos dahil).", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0557", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0558", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "yalnız geçmişte kalmış geçiş hükmüyle ilgili; bugünkü bir soruya karşılık gelmiyor"}
+{"id": "q-0559", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "yalnız geçmişte kalmış geçiş hükmüyle ilgili; bugünkü bir soruya karşılık gelmiyor"}
+{"id": "q-0560", "karar": "duzelt", "soru": "Tezsiz yüksek lisans programı en az ve en çok kaç yarıyıl sürer?", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0561", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0562", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "soru anlaşılmıyor, bozuk ya da bağlamsız"}
+{"id": "q-0563", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0564", "karar": "kabul", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0565", "karar": "duzelt", "soru": "T.C. uyruklu biri yurt dışından öğrenci kontenjanına başvurabilmek için liseyi nerede okumuş olmalıdır?", "beklenen_cevap": "Lisenin tamamını KKTC hariç yabancı bir ülkede tamamlamış olmalıdır; o ülkedeki MEB’e bağlı Türk okulları da kabul edilir.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0566", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "yalnız geçmişte kalmış geçiş hükmüyle ilgili; bugünkü bir soruya karşılık gelmiyor"}
+{"id": "q-0567", "karar": "ret", "tip": "tek_madde", "zorluk": "orta", "not": "beklenen cevap maddeyle uyuşmuyor ya da maddeden çıkmıyor"}
+{"id": "q-0568", "karar": "duzelt", "soru": "Örgün bir programa kayıtlıyken afla aynı düzeydeki eski örgün programıma dönebilir miyim?", "beklenen_cevap": "Evet, ama halen devam ettiğiniz örgün programdan kaydınızı sildirmeniz gerekir.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0569", "karar": "duzelt", "soru": "Mikro yeterliliklerle ilgili usul ve esasları kim belirler?", "beklenen_cevap": "Üniversite senatosu.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0570", "karar": "duzelt", "soru": "Türkiye’de elçilik okulunda lisenin tamamını okuyan yabancı uyruklu, yurt dışından öğrenci kontenjanına başvurabilir mi?", "beklenen_cevap": "Evet. Türkiye’de lise okuyan yabancı uyrukluların başvurusu kural olarak kabul edilmez, ancak elçilik okullarında lisenin tamamını okuyanlar istisnadır.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0571", "karar": "kabul", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
+{"id": "q-0572", "karar": "duzelt", "soru": "Sağlık alanında ön lisansı olan ebelik ve hemşirelik mezunları hangi alanda lisans tamamlayabilir?", "beklenen_cevap": "Kendi alanlarında.", "tip": "tek_madde", "zorluk": "orta", "not": ""}
+{"id": "q-0573", "karar": "duzelt", "soru": "Mevlana değişiminde aldığım derslerin kredileri kendi üniversitemde sayılır mı?", "beklenen_cevap": "Evet. Üniversite, başarılı olunan tüm derslerin kredilerini ve denkliklerini kabul etmek zorundadır.", "tip": "tek_madde", "zorluk": "kolay", "not": ""}
