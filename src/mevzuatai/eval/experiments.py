@@ -652,6 +652,87 @@ def ablation(
     )
 
 
+# Questions seen while choosing the "not found" threshold; everything else is held out.
+DEV_RUNS = ("2026-12-24_ar5_verification", "2026-12-26_ar5_verification")
+OLD_THRESHOLD = 0.02
+
+
+def _seen_ids(settings: Settings) -> set[str]:
+    import gzip
+
+    seen: set[str] = set()
+    for name in DEV_RUNS:
+        path = settings.eval_dir / "results" / name / "raw.jsonl.gz"
+        if not path.exists():
+            raise FileNotFoundError(f"geliştirme soruları okunamadı: {path}")
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            seen |= {json.loads(line)["id"] for line in f}
+    return seen
+
+
+def refusal(
+    settings: Settings, items: list[dict[str, Any]], registry: ArticleRegistry, n_gen: int
+) -> Path:
+    """Does the reranker threshold refuse unanswerable questions without losing answerable ones?
+
+    Answerable questions only need retrieval (are they wrongly refused?). Unanswerable ones that
+    pass the old threshold are answered in full, because the model itself may still refuse."""
+    from mevzuatai.generation.answer import AnswerService, GenerationConfig, best_rerank_score
+    from mevzuatai.generation.llm import build_llm
+
+    cfg = _base_cfg(settings)
+    new = GenerationConfig().min_rerank_score
+    seen = _seen_ids(settings)
+    run = Run(
+        settings,
+        "ret_esigi",
+        {"deney": "Ret eşiği", "eski": OLD_THRESHOLD, "yeni": new, "veri": data_fingerprint(items)},
+    )
+    _ensure_index(settings, cfg)
+    retr = build_retriever(settings, cfg, registry)
+    svc = AnswerService(retr, build_llm(settings), GenerationConfig(min_rerank_score=OLD_THRESHOLD))
+    groups: dict[tuple[str, bool], list[dict[str, Any]]] = {}
+    for n, it in enumerate(items, 1):
+        rec = run.cached(it["id"])
+        if rec is None:
+            ref = it.get("referans_tarihi")
+            filters = {"ref_date": date.fromisoformat(ref)} if ref else None
+            res = retr.retrieve(it["soru"], filters)
+            rec = {"puan": best_rerank_score(res), "bulunamadi": None, "cevap": None}
+            if not it.get("kaynak_maddeler"):
+                a = svc.answer(it["soru"], filters, retrieval=res)
+                rec |= {"bulunamadi": a.not_found, "cevap": a.answer}
+            run.raw({"id": it["id"], "soru": it["soru"], "ayrilmis": it["id"] not in seen, **rec})
+            run.cache(it["id"], rec)
+        if n % 25 == 0:
+            log.info("%d / %d soru", n, len(items))
+        groups.setdefault(
+            ("ayrılmış" if it["id"] not in seen else "geliştirme", bool(it.get("kaynak_maddeler"))),
+            [],
+        ).append(rec)
+    for (part, answerable), recs in sorted(groups.items()):
+        for threshold in (OLD_THRESHOLD, new):
+            refused = [
+                x["puan"] < threshold or (not answerable and bool(x["bulunamadi"])) for x in recs
+            ]
+            run.add(
+                {
+                    "varyant": f"eşik {threshold}",
+                    "alt_kume": part,
+                    "soru_turu": "cevaplanabilir" if answerable else "cevapsız",
+                    "n": len(recs),
+                    "reddedilen": sum(refused),
+                    "ret_orani": mean(refused),
+                }
+            )
+    notes = (
+        "`ret_orani` cevapsız sorularda yüksek, cevaplanabilir sorularda sıfıra yakın olmalıdır. "
+        "Cevaplanabilir sorularda yalnızca eşiğin yol açtığı ret sayılır. **geliştirme** = eşik seçilirken görülen "
+        "sorular; **ayrılmış** = eşik seçilirken görülmemiş sorular (asıl sonuç)."
+    )
+    return run.finish("Ret eşiği · mevzuatta karşılığı olmayan sorular", notes)
+
+
 def _notes(items: list[dict[str, Any]]) -> str:
     sub = {k: len(v) for k, v in subsets(items).items()}
     return (
@@ -669,6 +750,14 @@ def run_experiment(
     from mevzuatai.parse.pipeline import load_parsed
 
     registry = ArticleRegistry(load_parsed(settings))
-    fns = {"ar1": ar1, "ar2": ar2, "ar3": ar3, "ar4": ar4, "ar5": ar5, "ablation": ablation}
+    fns = {
+        "ar1": ar1,
+        "ar2": ar2,
+        "ar3": ar3,
+        "ar4": ar4,
+        "ar5": ar5,
+        "ablation": ablation,
+        "ret": refusal,
+    }
     names = list(EXPERIMENTS) if name == "all" else [name]
     return [fns[n](settings, items, registry, n_gen) for n in names]

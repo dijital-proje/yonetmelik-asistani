@@ -362,7 +362,9 @@ def ar4_finalize_cmd(a: str, b: str, pairs: str = typer.Option(AR4_PAIRS)) -> No
 
 @app.command("eval")
 def eval_cmd(
-    exp: str = typer.Argument("ablation", help="ar1 | ar2 | ar3 | ar4 | ar5 | ablation | all"),
+    exp: str = typer.Argument(
+        "ablation", help="ar1 | ar2 | ar3 | ar4 | ar5 | ablation | ret | all"
+    ),
     n_gen: int = typer.Option(
         40, help="Üretim deneylerinde alt küme başına soru sayısı (0 = üretimsiz)"
     ),
