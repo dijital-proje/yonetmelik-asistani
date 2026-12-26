@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from mevzuatai.core.models import Article
+from mevzuatai.core.models import Article, Paragraph
 from mevzuatai.core.text import fold
 from mevzuatai.parse.structure import strip_notes
 
@@ -30,13 +30,25 @@ def _tidy(text: str) -> str:
     return re.sub(r"^(?:\(\d+\)|[a-zçğıöşü]\.)\s*", "", text)
 
 
+def _joined(a: Article) -> list[Paragraph]:
+    """Paragraphs of the article. One that opens in lower case is really the end of the one
+    before it (a list in between broke it off)."""
+    out: list[Paragraph] = []
+    for p in a.paragraphs:
+        if out and re.match(r"[a-zçğıöşü]{3}", p.text):
+            out[-1] = out[-1].model_copy(update={"text": f"{out[-1].text.rstrip()} {p.text}"})
+        else:
+            out.append(p)
+    return out
+
+
 def whole_paragraph(a: Article, para: str) -> str | None:
-    return next((_tidy(p.text) for p in a.paragraphs if (p.label or str(p.number)) == para), None)
+    return next((_tidy(p.text) for p in _joined(a) if (p.label or str(p.number)) == para), None)
 
 
 def quote_units(a: Article) -> list[QuoteUnit]:
     out: list[QuoteUnit] = []
-    for p in a.paragraphs:
+    for p in _joined(a):
         para = p.label or str(p.number)
         text = _tidy(p.text)
         if not text:

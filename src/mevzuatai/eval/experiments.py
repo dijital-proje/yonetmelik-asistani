@@ -239,7 +239,9 @@ def retrieval_rows(
 
 
 def _base_cfg(settings: Settings) -> RetrievalConfig:
-    return default_config(settings)
+    cfg = default_config(settings)
+    cfg.national_rules = False  # AR-1..AR-5 were measured on written answers (before D-028)
+    return cfg
 
 
 # ----------------------------------------------------------------------------- experiments

@@ -53,7 +53,25 @@ TYPE_TR = {
 }
 
 
+SURE_RULE = 0.9  # reranker score that needs no agreement from the model
 Quote = tuple[RetrievedArticle, float, QuoteUnit]
+
+
+def settle_choice(picked: list[int], scores: list[float]) -> list[int]:
+    """Combine the model's pick with the reranker's order (rule 1 has the best score).
+
+    The small model is right to pass over rule 1 when the scores are practically tied, and almost
+    always wrong when it goes for a clearly weaker rule (D-028). So its pick stands if it has
+    rule 1 in it or is about as likely (odds at least half); otherwise rule 1 is taken, provided
+    the reranker is sure of it."""
+
+    def odds(s: float) -> float:
+        s = min(max(s, 1e-6), 1 - 1e-6)
+        return s / (1 - s)
+
+    if picked and (1 in picked or 2 * odds(max(scores[n - 1] for n in picked)) >= odds(scores[0])):
+        return sorted(picked)
+    return [1] if scores and scores[0] >= SURE_RULE else []
 
 
 def _best_first(arts: list[RetrievedArticle]) -> list[Quote]:
@@ -426,6 +444,8 @@ class AnswerService:
         rules = _best_first(local)
         floor = max(self.config.min_quote_score, 0.8 * max((a.score for a in national), default=0))
         if not rules or rules[0][1] < floor:
+            if any(a.score >= self.config.min_rerank_score for a in local):
+                return []  # the university has a say in this: the model weighs both texts
             return self._choose(question, res, _best_first(national))
         first = rules[0]
         q = fold(question)
@@ -455,7 +475,8 @@ class AnswerService:
     def _choose(self, question: str, res: RetrievalResult, rules: list[Quote]) -> list[Quote]:
         """National laws put many similar rules side by side, all scored near 1.0 (tezli/tezsiz,
         student/staff), so the reranker cannot single out the right one. The model picks it by
-        number; the text shown is the rule itself. Nothing picked: the model answers as usual."""
+        number, checked by settle_choice(); the text shown is the rule itself. Nothing settled: the
+        model answers as usual."""
         cands = self._candidates(rules)
         if not cands or cands[0][1] < self.config.min_quote_score:
             return []
@@ -481,6 +502,7 @@ class AnswerService:
             log.warning("Kural seçimi başarısız: %s", e)
             return []
         numbers = [n for n in dict.fromkeys(numbers) if 1 <= n <= len(cands)][:2]
+        numbers = settle_choice(numbers, [s for _, s, _ in cands])
         res.debug["rule_choice"] = {
             "adaylar": [[citation_label(r, u.para), round(s, 3), u.text] for r, s, u in cands],
             "secim": numbers,
@@ -502,7 +524,9 @@ class AnswerService:
                 whole = whole_paragraph(r.article, para)
                 if whole and len(whole) <= limit:
                     u = QuoteUnit(para, whole)
-            if u.text in seen or len(u.text) > limit or u.text.endswith(":"):
+            # A fragment (table cell, list opening) is no rule on its own.
+            cut = len(u.text) < 120 and not re.search(r"[.,;)”\"’]\s*\d*$", u.text)
+            if u.text in seen or len(u.text) > limit or u.text.endswith(":") or cut:
                 continue
             seen.add(u.text)
             out.append((r, s, u))
@@ -559,6 +583,11 @@ class AnswerService:
             warnings.append(
                 f"Seçtiğiniz program türü ({LEVEL_TR.get(str(level), level)}) için hüküm bulunamadı. "
                 f"Bu cevaptaki kural şu düzey için geçerli: {', '.join(other)}."
+            )
+        if any(str(r.article.number).startswith("G") for r in cited):
+            warnings.append(
+                "Bu cevap geçici bir maddeye dayanıyor. Geçici maddeler belirli bir dönemi kapsar; "
+                "kuralın sizin için hâlâ geçerli olup olmadığını öğrenci işlerine sorun."
             )
         if any("referans_tarihinden_sonra_degismis" in r.warnings for r in cited):
             warnings.append(

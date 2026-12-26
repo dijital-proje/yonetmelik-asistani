@@ -47,6 +47,9 @@ sequenceDiagram
         G-->>K: "Mevzuatta bu konuda hüküm bulunamadı."
     else seçilen üniversitenin tek bir kuralı soruyu doğrudan karşılıyor (puan ≥ 0,50)
         G-->>K: kuralın kendi metni ve atıfı (dil modeli kullanılmaz)
+    else kanun ya da YÖK kuralı karşılıyor (D-028)
+        G->>LLM: en iyi 10 kural + soru, "hangisi cevaplıyor?"
+        G-->>K: seçilen kuralın kendi metni ve atıfı
     else
         G->>LLM: en fazla 6 kaynak madde + soru
         LLM-->>K: taslak (akış)

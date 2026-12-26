@@ -10,6 +10,7 @@ retrieval:
   citation_expansion: true
   hybrid: true
   rerank: true
+  national_rules: true   # kanun ve YÖK kurallarını da aynen göster (D-028)
 generation:
   verify: true
   min_confidence: 0.35

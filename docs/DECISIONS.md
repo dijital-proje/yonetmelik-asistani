@@ -294,3 +294,21 @@ D-026 sürümünün sonucu (cevaplar yönetmelik metniyle karşılaştırılarak
 - **Eşanlamlılar:** bulunamayan 4 soru için "harcımı", "yatırmazsam", "iki yıllık", "geri vermem" gibi sözcükler eklendi. 352 eski sorunun
   hiçbirinin sorgusu değişmiyor (karşılaştırıldı), bu yüzden eski ölçüm yinelenmedi.
 Bu düzeltmeler görülmüş sorulara bakılarak yapıldı; bağımsız sonuç olarak D-026 satırı geçerlidir. Denetim: `bash scripts/firat_test.sh`.
+
+## D-028 · Kanun ve YÖK sorularında kuralı modele seçtirmek (2026-12-26)
+D-026'daki alıntı yöntemi ulusal mevzuatta üç biçimde denendi. Aynı 60 cevaplanabilir ve 54 cevapsız soru (cevapsızlarda "bulunamadı" oranı):
+
+| Yöntem | Doğru maddeye atıf | Doğru ret | Yanlış yere "bulunamadı" | Kayıt |
+|---|---|---|---|---|
+| Cevabı model yazıyor (D-026'ya kadar) | 51/60 | 52/54 | 3 | `2026-12-26_ulusal_model` |
+| Reranker'ın en iyi kuralı alıntılanıyor | 57/60 | 51/54 | 0 | `2026-12-26_ulusal_alinti` |
+| Kuralı yalnızca model seçiyor | 52/60 | 51/54 | 1 | `2026-12-26_ulusal_secim` |
+
+- **Neden seçim:** kanunlarda benzer kurallar yan yanadır ve reranker hepsine 1,0'a yakın puan verir; "tezli" sorusunda "tezsiz" kuralı başa geçti.
+- **Neden yalnızca model değil:** model, açıkça zayıf bir kurala geçtiğinde neredeyse hep yanıldı (yeni 40 soruda 32 doğru atıf).
+- **Karar (`settle_choice`):** modelin seçimi, en iyi puanlı kuralı içeriyorsa ya da onunla başa başsa (olasılık oranı en az yarısı) geçerlidir. Değilse
+  en iyi kural alınır; onun puanı da 0,90'ın altındaysa cevabı eskisi gibi model yazar. Eşikler bu kayıtlara bakılarak seçildi; bağımsız ölçüm
+  `ulusal_ayrilmis2_*` sorularıyla yapılır: `bash scripts/son_test.sh`.
+- Seçilen üniversitenin ilgili bir maddesi varsa ulusal kural onun yerine alıntılanmaz.
+- Geçici maddeye dayanan cevaba "belirli bir dönemi kapsar" uyarısı eklenir. Eski af maddeleri hâlâ öne çıkabiliyor.
+- Kapatmak için `config/app.yaml` → `national_rules: false`. AR deneyleri modelin yazdığı cevaplarla ölçüldüğü için bu ayarı kullanmaz.

@@ -169,8 +169,8 @@ def smoke_answer(
     unanswerable: str = typer.Option("eval/datasets/smoke_unanswerable_5.jsonl"),
     no_verify: bool = typer.Option(False),
     name: str = typer.Option("smoke_answer", help="Sonuç klasörünün adı"),
-    quote_all: bool = typer.Option(
-        False, help="Ulusal mevzuatta kuralı modele seçtirip aynen göster (deneme)"
+    no_national_rules: bool = typer.Option(
+        False, help="Kanun ve YÖK sorularında cevabı modele yazdır"
     ),
 ) -> None:
     """M5 duman testi: cevaplar kaynaklı mı, cevapsız sorularda 'bulunamadı' deniyor mu?"""
@@ -189,7 +189,7 @@ def smoke_answer(
     _setup_logging(False)
     s = get_settings()
     cfg = default_config(s)
-    cfg.national_rules = quote_all or cfg.national_rules
+    cfg.national_rules = cfg.national_rules and not no_national_rules
     svc = AnswerService(
         build_retriever(s, cfg), build_llm(s), GenerationConfig(verify=not no_verify)
     )

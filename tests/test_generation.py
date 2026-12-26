@@ -453,7 +453,7 @@ def test_list_question_gets_the_rules_together_in_order() -> None:
 
 def test_model_picks_the_national_rule_and_the_rule_itself_is_shown() -> None:
     tezli, tezsiz = "Tezli program en çok altı yarıyıldır.", "Tezsiz program en çok üç yarıyıldır."
-    nat = _rule_hit(0.9, [(0.99, "2", tezsiz), (0.98, "1", tezli)], layer=1)
+    nat = _rule_hit(0.9, [(0.985, "2", tezsiz), (0.98, "1", tezli)], layer=1)
     llm = FakeLLM("x", judge={"secim": [2]})
     a = _svc(llm, arts=[nat]).answer("Tezli kaç dönem?")
     assert a.answer.startswith(f"Mevzuattaki kural: “{tezli}”") and tezsiz not in a.answer
@@ -461,7 +461,8 @@ def test_model_picks_the_national_rule_and_the_rule_itself_is_shown() -> None:
     llm = FakeLLM("x", judge={"secim": [2]})
     list(_svc(llm, arts=[nat]).stream("Tezli kaç dönem?"))
     assert len(llm.calls) == 1  # chosen once, not again for the final answer
-    # Nothing picked, or nonsense: the model writes the answer as before.
+    # Nothing picked, or nonsense, and no rule scored high: the model writes the answer as before.
+    nat = _rule_hit(0.7, [(0.7, "2", tezsiz), (0.6, "1", tezli)], layer=1)
     for judge in ({"secim": []}, {"secim": ["a"]}, {"secim": [9]}, {}):
         llm = FakeLLM("BULUNAMADI", judge=judge)
         assert _svc(llm, arts=[nat]).answer("Tezli kaç dönem?").not_found and len(llm.calls) == 2
@@ -482,3 +483,25 @@ def test_candidates_join_clauses_and_leave_out_unquotable_rules() -> None:
     svc = _svc(FakeLLM("x"), arts=[hit])
     got = svc._candidates([(hit, s, u) for s, u in hit.rules])
     assert [(u.para, u.text) for _, _, u in got] == [("1", "Belgeler: a) Form. b) Kimlik.")]
+
+
+def test_choice_is_settled_between_model_and_reranker() -> None:
+    from mevzuatai.generation.answer import settle_choice
+
+    assert settle_choice([2], [0.972, 0.968]) == [2]  # practically tied: the model decides
+    assert settle_choice([2], [0.994, 0.981]) == [1]  # clearly weaker pick
+    assert settle_choice([3, 1], [0.99, 0.9, 0.5]) == [1, 3]
+    assert settle_choice([], [0.98, 0.5]) == [1]
+    assert settle_choice([], [0.8, 0.5]) == [] and settle_choice([2], [0.63, 0.3]) == []
+    assert settle_choice([2], [1.0, 1.0]) == [2]
+
+
+def test_temporary_article_and_university_say() -> None:
+    old = _rule_hit(0.95, [(0.95, "1", "Beş ay içinde başvurulur.")], layer=1)
+    old.article.number = "G68"
+    llm = FakeLLM("Metin [K1].", judge={"secim": [1]})
+    assert "geçici" in _svc(llm, arts=[old]).answer("Af var mı?").warnings[0]
+    # The university's article is relevant but no single rule fits: no national quote over it.
+    uni = _rule_hit(0.7, [(0.3, "1", "Üniversite kuralı.")])
+    uni.article.id = "uni:md11"
+    assert "kural:" not in _svc(llm, arts=[old, uni]).answer("Süre?").answer

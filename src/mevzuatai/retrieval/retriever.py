@@ -49,7 +49,7 @@ class RetrievalConfig:
     rerank_candidates: int = 24
     final_k: int = 8
     max_expansion: int = 4
-    national_rules: bool = False  # score single rules of national articles too (D-028 trial)
+    national_rules: bool = False  # score single rules of national articles too (D-028)
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> RetrievalConfig:
