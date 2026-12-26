@@ -36,7 +36,7 @@ Docker 29.10, Ollama + `qwen2.5:7b`. Temiz klondan `uv sync --extra ml` → inge
 | M8 | ✔ tamam | Geri bildirim + düzeltme → `feedback_candidates.jsonl`; `make eval-regression`: manifest sha256 parmak izi değişince parse→graph→index + duman/veri seti değerlendirmesi, önceki çalıştırmayla kıyas, gerilemede çıkış kodu 1. İlk temel çalıştırma: hit@5 1,00, MRR 0,85, kaynaklı 20/20, altın atıf 17/20, bulunamadı 5/5 → `eval/results/2026-12-07_regression/` |
 | M9 | yapay zekâ etiketli (327 soru), insan doğrulaması yok (D-022) | 466 taslak, hepsi `dogrulandi: false`: tek madde 250, çok madde 60, tarihe bağlı 60, cevapsız 60, çelişkili 36 (korpustaki aday çiftin tamamı, D-017). Her tipte kaynak tekrarı yok, istem sızıntısı yok (D-018). `label`, `label-agree` (kappa), `label-finalize` testli |
 | M10 | ✔ tamam (yapay zekâ etiketli set) | AR-1..AR-5 + ablation 2026-12-25/26 → `docs/rapor/sonuclar.md`. İnsan doğrulaması yok (D-022); insan etiketi eklenirse aynı komutla yeniden çalıştırılır |
-| M11 | bekliyor | README, ARCHITECTURE, rapor taslağı, demo senaryosu |
+| M11 | belgeler hazır, temiz klon kontrolü bekliyor | README, `ARCHITECTURE.md`, `rapor/rapor.md`, `demo_senaryosu.md`, ekran görüntüleri. Temiz klonda birim testleri ve web derlemesi Linux'ta geçti (2026-12-26); indirme, indeks, değerlendirme ve Docker `api` imajı için `bash scripts/temiz_kontrol.sh` çalıştırılmalı |
 
 ## Sıradaki adımlar (yeni oturum buradan devam etsin)
 0. ~~M6 demo, M7 arayüz kontrolü~~ — 2026-12-12 tamamlandı (yukarıdaki tablo). Demo kurulumu aşağıda.
@@ -51,7 +51,9 @@ Docker 29.10, Ollama + `qwen2.5:7b`. Temiz klondan `uv sync --extra ml` → inge
      İnsan etiketi değildir ve `ar4_conflict_pairs.jsonl`'a işlenmedi. İnsan etiketleyiciler kendi kararlarını bitirmeden bu
      dosyayı açmamalı. İkinci etiketleyici olarak kullanılırsa raporda "bir insan + yapay zekâ" diye açıkça yazılmalı.
      q-0431–0433'te yerel modelin tahmini etiketlemeden önce görülmüştü; bu üç çift tam kör değildir.
-5. **M11:** dokümantasyon, rapor taslağı; README ve CONTRIBUTING'de kurulum komutu `uv sync --extra ml` olmalı (düz `uv sync` torch/sentence-transformers kurmaz, `index` hata verir). Docker `api` imajı CPU torch ile yeniden derlenip doğrulanmalı (a5b8cda).
+5. **M11:** (a) `bash scripts/temiz_kontrol.sh` geçsin, (b) `docs/demo_senaryosu.md` provası yapılsın (giriş yılı 2019 sorusu dahil), (c) `docs/rapor/rapor.md` içindeki `[EKİP DOLDURACAK]` alanları tamamlansın, (d) `m6-web` … `m11-release` etiketleri atılsın.
+   - Ekran görüntüleri: gerçek arayüz, gerçek belgeler ve `2026-12-26_ar5_verification` içindeki kayıtlı cevaplarla alındı; o sırada model çalıştırılmadı.
+   - Arayüz: PDF görüntüleyici vurgulanan maddeye kendiliğinden kayıyor. Örnek sorulardan "Kınama cezası…" çıkarıldı, çünkü sistem personel hükümlerini anlatıyor (aşağıda).
 
 ## Bilinen sorunlar / engeller
 - **Cevap akıcılığı:** qwen2.5:7b bazen soruyu birinci tekil şahısla yankılıyor ("en fazla yedi yıl içinde bitirmem gerekiyor") ya da cevaba "Ancak …" ile başlıyor (duman testi smoke-13, smoke-15). Kaynağa sadık, dil akıcı değil.

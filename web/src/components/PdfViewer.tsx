@@ -17,6 +17,7 @@ interface Props {
 export default function PdfViewer({ documentId, title, page, bbox, onClose }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const hlRef = useRef<HTMLDivElement>(null);
   const [doc, setDoc] = useState<pdfjs.PDFDocumentProxy | null>(null);
   const [current, setCurrent] = useState(page);
   const [error, setError] = useState<string | null>(null);
@@ -79,6 +80,11 @@ export default function PdfViewer({ documentId, title, page, bbox, onClose }: Pr
     };
   }, [doc, current, page, bbox]);
 
+  // The heading is often in the lower half of the page: bring it into view.
+  useEffect(() => {
+    hlRef.current?.scrollIntoView({ block: "center" });
+  }, [hl]);
+
   return (
     <div role="dialog" aria-modal="true" aria-label={`${title} – sayfa ${current}`} className="fixed inset-0 z-50 flex flex-col bg-black/60 p-2 sm:p-6" onClick={onClose}>
       <div className="mx-auto flex max-h-full w-full max-w-4xl flex-col rounded-lg bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
@@ -101,6 +107,7 @@ export default function PdfViewer({ documentId, title, page, bbox, onClose }: Pr
               <canvas ref={canvasRef} aria-label={`PDF sayfa ${current}`} />
               {hl && (
                 <div
+                  ref={hlRef}
                   aria-hidden
                   className="pointer-events-none absolute rounded border-2 border-amber-500 bg-amber-300/30"
                   style={{ left: hl.left, top: hl.top, width: hl.width, height: hl.height }}
