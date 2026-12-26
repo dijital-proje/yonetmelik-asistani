@@ -50,6 +50,9 @@ TYPE_TR = {
 }
 
 
+Quote = tuple[RetrievedArticle, float, QuoteUnit]
+
+
 @dataclass
 class GenerationConfig:
     verify: bool = True
@@ -64,6 +67,7 @@ class GenerationConfig:
     # A university rule that matches the question this well is quoted verbatim, without the LLM.
     quote: bool = True
     min_quote_score: float = 0.5
+    max_quote_chars: int = 900  # national paragraphs can be whole pages; those go to the LLM
     min_confidence: float = 0.35
     local_floor: float = 0.5  # the same, when a university rule is the best hit
     relative_floor: float = 0.15  # keep search hits scoring >= 15% of the best one
@@ -396,19 +400,31 @@ class AnswerService:
             return best_rerank_score(res) < self.config.min_rerank_score
         return False
 
-    def _quotes(
-        self, question: str, res: RetrievalResult
-    ) -> list[tuple[RetrievedArticle, float, QuoteUnit]]:
-        """The rule(s) of the chosen university that answer the question by themselves."""
+    def _quotes(self, question: str, res: RetrievalResult) -> list[Quote]:
+        """The rule(s) that answer the question by themselves: the chosen university's first,
+        then (only if their rules were scored) national ones."""
         search = [a for a in res.articles if a.via == "search"]
         if not self.config.quote or not res.debug.get("reranked") or not search:
             return []
-        rules = sorted(
-            ((a, s, u) for a in search for s, u in a.rules), key=lambda x: (-x[1], x[0].article.id)
-        )
-        national = max((a.score for a in search if not a.rules), default=0.0)
-        if not rules or rules[0][1] < max(self.config.min_quote_score, 0.8 * national):
-            return []
+        local = [a for a in search if a.document.layer >= UNIVERSITY_LAYER]
+        national = [a for a in search if a.document.layer < UNIVERSITY_LAYER]
+
+        def best_first(arts: list[RetrievedArticle]) -> list[Quote]:
+            return sorted(
+                ((a, s, u) for a in arts for s, u in a.rules),
+                key=lambda x: (-x[1], x[0].article.id),
+            )
+
+        rules = best_first(local)
+        floor = max(self.config.min_quote_score, 0.8 * max((a.score for a in national), default=0))
+        if not rules or rules[0][1] < floor:
+            rules = best_first(national)
+            if not rules or rules[0][1] < self.config.min_quote_score:
+                return []
+            top = rules[0][2].text
+            if len(top) > self.config.max_quote_chars or top.endswith(":"):
+                return []
+            rules = [r for r in rules if len(r[2].text) <= self.config.max_quote_chars]
         first = rules[0]
         q = fold(question)
         same = [
@@ -438,7 +454,7 @@ class AnswerService:
         self,
         question: str,
         res: RetrievalResult,
-        quotes: list[tuple[RetrievedArticle, float, QuoteUnit]],
+        quotes: list[Quote],
         level: str | None,
         timings: dict[str, int],
     ) -> Answer:
@@ -449,7 +465,10 @@ class AnswerService:
             checks.append(SentenceCheck(u.text, [k], True, "alıntı", u.para))
             cited.setdefault(r.article.id, (r, []))[1].append(u.text)
         others = [r for r in self._select_sources(res) if r.article.id not in cited]
-        text = "Yönetmelikteki kural: " + "\n\n".join(parts)
+        where = (
+            "Yönetmelikteki" if quotes[0][0].document.layer >= UNIVERSITY_LAYER else "Mevzuattaki"
+        )
+        text = f"{where} kural: " + "\n\n".join(parts)
         arts = [r for r, _ in cited.values()]
         return Answer(
             question=question,

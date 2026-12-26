@@ -169,6 +169,9 @@ def smoke_answer(
     unanswerable: str = typer.Option("eval/datasets/smoke_unanswerable_5.jsonl"),
     no_verify: bool = typer.Option(False),
     name: str = typer.Option("smoke_answer", help="Sonuç klasörünün adı"),
+    quote_all: bool = typer.Option(
+        False, help="Ulusal mevzuatta da kuralı aynen alıntıla (deneme)"
+    ),
 ) -> None:
     """M5 duman testi: cevaplar kaynaklı mı, cevapsız sorularda 'bulunamadı' deniyor mu?"""
     import json
@@ -181,11 +184,15 @@ def smoke_answer(
     from mevzuatai.eval.retrieval_eval import load_jsonl
     from mevzuatai.generation.answer import AnswerService, GenerationConfig
     from mevzuatai.generation.llm import build_llm
-    from mevzuatai.retrieval.factory import build_retriever
+    from mevzuatai.retrieval.factory import build_retriever, default_config
 
     _setup_logging(False)
     s = get_settings()
-    svc = AnswerService(build_retriever(s), build_llm(s), GenerationConfig(verify=not no_verify))
+    cfg = default_config(s)
+    cfg.national_rules = quote_all or cfg.national_rules
+    svc = AnswerService(
+        build_retriever(s, cfg), build_llm(s), GenerationConfig(verify=not no_verify)
+    )
 
     def show(r: dict[str, Any]) -> None:
         typer.echo(

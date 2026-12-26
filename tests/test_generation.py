@@ -449,3 +449,20 @@ def test_list_question_gets_the_rules_together_in_order() -> None:
     a = svc.answer("Büte kimler girebilir?").answer
     assert a.index("FF alan") < a.index("Not yükseltmek") and "Mazeret yok" not in a
     assert "FF alan" not in svc.answer("DD ile büte girebilir miyim?").answer
+
+
+def test_national_rule_is_quoted_only_when_scored_short_and_no_university_rule_fits() -> None:
+    law = "Dört yıllık programlar azami yedi yılda tamamlanır."
+    nat = _rule_hit(0.9, [(0.95, "c", law)], layer=1)
+    llm = FakeLLM("x")
+    assert (
+        _svc(llm, arts=[nat]).answer("Azami süre?").answer.startswith(f"Mevzuattaki kural: “{law}”")
+    )
+    assert llm.calls == []
+    uni = _rule_hit(0.8, [(0.8, "1", "Üniversitedeki kural budur.")])
+    uni.article.id = "uni:md11"
+    assert "Üniversitedeki kural" in _svc(llm, arts=[nat, uni]).answer("Azami süre?").answer
+    for text in ("Uzun kural. " * 90, "Belgeler şunlardır:"):  # not quotable: the model answers
+        llm = FakeLLM("x")
+        _svc(llm, arts=[_rule_hit(0.9, [(0.95, "1", text)], layer=1)]).answer("Azami süre?")
+        assert llm.calls

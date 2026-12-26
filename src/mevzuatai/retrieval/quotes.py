@@ -9,6 +9,7 @@ from mevzuatai.core.models import Article
 from mevzuatai.core.text import fold
 from mevzuatai.parse.structure import strip_notes
 
+MIN_UNIT = 15  # what is left of repealed clauses ("b)", "Mülga") is not a rule
 MAX_UNIT = 500  # characters; longer paragraphs are divided into clauses or sentences
 _SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÇĞİÖŞÜ])")
 # A sentence opening like this only makes sense together with the one before it.
@@ -22,7 +23,11 @@ class QuoteUnit:
 
 
 def _tidy(text: str) -> str:
-    return re.sub(r"^\(\d+\)\s*", "", " ".join(strip_notes(text).split()))
+    # "(3) ..." and the "c. ..." paragraphs of the Higher Education Law
+    text = re.sub(
+        r"\b\d+\)\s+(?=\d+\)\s)", "", " ".join(strip_notes(text).split())
+    )  # annulled items
+    return re.sub(r"^(?:\(\d+\)|[a-zçğıöşü]\.)\s*", "", text)
 
 
 def quote_units(a: Article) -> list[QuoteUnit]:
@@ -36,7 +41,12 @@ def quote_units(a: Article) -> list[QuoteUnit]:
             out.append(QuoteUnit(para, text))
             continue
         lines = [_tidy(x) for x in p.text.split("\n")]
-        items = [(m.group(1), x) for x in lines if (m := re.match(r"^([a-zçğıöşü]{1,2})\)\s", x))]
+        items: list[tuple[str, str]] = []
+        for x in lines:
+            if m := re.match(r"^([a-zçğıöşü]{1,2})\)\s", x):
+                items.append((m.group(1), x))
+            elif items and x:  # sub-items ("1) ...") belong to the clause above them
+                items[-1] = (items[-1][0], f"{items[-1][1]} {x}")
         if len(items) >= 2:
             lead = lines[0] if not re.match(r"^[a-zçğıöşü]{1,2}\)\s", lines[0]) else ""
             out += [QuoteUnit(f"{para}/b. {c}", f"{lead} {x}".strip()) for c, x in items]
@@ -49,4 +59,4 @@ def quote_units(a: Article) -> list[QuoteUnit]:
                     sentences.pop()  # never quote a rule without its exception
             sentences.append(s)
         out += [QuoteUnit(para, s) for s in sentences]
-    return out
+    return [u for u in out if len(u.text) >= MIN_UNIT]

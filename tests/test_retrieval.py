@@ -330,3 +330,14 @@ def test_only_university_articles_get_rule_scores() -> None:
         ("yok", 0.3, 0),
     ]
     assert got[0].rules[0][1].text == "Ara sınavın başarı notuna katkısı firat kuralıdır."
+
+
+def test_sub_items_stay_with_their_clause() -> None:
+    from mevzuatai.retrieval.quotes import quote_units
+
+    text = "(1) Cezalar:\na) Kınama: gerektiren eylemler şunlardır:\n1) Yanlış bilgi vermek,\n2) Sınavda kopyaya teşebbüs etmek.\nb) Uzaklaştırma: " + "öğrenci bir süre derslere giremez, " * 14  # fmt: skip
+    a = Article(id="k:md54", document_id="k", number="54", text="x",
+                paragraphs=[Paragraph(number=1, text=text), Paragraph(number=2, text="(2) Mülga")])  # fmt: skip
+    units = quote_units(a)
+    assert [u.para for u in units] == ["1/b. a", "1/b. b"]
+    assert units[0].text.endswith("2) Sınavda kopyaya teşebbüs etmek.")

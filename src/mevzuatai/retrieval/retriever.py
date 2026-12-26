@@ -49,6 +49,7 @@ class RetrievalConfig:
     rerank_candidates: int = 24
     final_k: int = 8
     max_expansion: int = 4
+    national_rules: bool = False  # score single rules of national articles too (D-028 trial)
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> RetrievalConfig:
@@ -281,9 +282,14 @@ class Retriever:
             art_scores = dict(zip(cands, scores, strict=True))
             ranked = sorted(cands, key=lambda a: -art_scores[a])
             debug["reranked"] = len(cands)
-            rules = self._score_rules(expanded, ranked)
+            local = [a for a in ranked if self._is_local(a)][:QUOTED_ARTICLES]
+            rules = self._score_rules(expanded, local)
             for aid, scored in rules.items():
                 art_scores[aid] = max(art_scores[aid], scored[0][0])
+            if cfg.national_rules:
+                # Used for quoting only: ranking and the refusal threshold keep the article score.
+                national = [a for a in ranked if not self._is_local(a)][:QUOTED_ARTICLES]
+                rules |= self._score_rules(expanded, national)
             ranked = sorted(cands, key=lambda a: -art_scores[a])
 
         results: list[RetrievedArticle] = []
@@ -312,20 +318,21 @@ class Retriever:
         return RetrievalResult(query, expanded, results, debug)
 
     def _score_rules(
-        self, query: str, ranked: list[str]
+        self, query: str, articles: list[str]
     ) -> dict[str, list[tuple[float, QuoteUnit]]]:
-        """Score every single rule of the best university articles. One such article holds many
+        """Score every single rule of these articles. One university article holds many
         unrelated rules, so its overall score says little about the rule that was asked for."""
         assert self.reranker is not None
         pairs: list[tuple[str, QuoteUnit]] = []
         passages: list[str] = []
-        local = [a for a in ranked if self._is_local(a)][:QUOTED_ARTICLES]
-        for aid in local:
+        for aid in articles:
             doc, art = self.registry.get(aid)  # type: ignore[misc]
             title = f" – {art.title}" if art.title else ""
             for u in quote_units(art):
                 pairs.append((aid, u))
-                passages.append(f"{doc.short_name}, md. {art.display_number}{title}\n{u.text}")
+                passages.append(
+                    f"{doc.short_name}, md. {art.display_number}{title}\n{u.text}"[:2000]
+                )
         if not pairs:
             return {}
         out: dict[str, list[tuple[float, QuoteUnit]]] = {}
