@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etiketleme · Yönetmelik Asistanı</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2330;--mut:#5b6577;--line:#d9dee7;--acc:#2f4fb5;--ok:#1d7a46;--bad:#b3362b;--warn:#8a5a00;--warnbg:#fff4d9}
+@media(prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1d222b;--ink:#e7eaf0;--mut:#a3adbd;--line:#363e4b;--acc:#8ea6ff;--ok:#66cf94;--bad:#ff9086;--warn:#ffd27a;--warnbg:#3a2f16}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+h1{font-size:17px;margin:0}
+main{max-width:1280px;margin:0 auto;padding:18px 20px 120px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:7px 12px}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+textarea{width:100%;min-height:64px}
+.sp{flex:1}
+.mut{color:var(--mut);font-size:14px}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:7px;padding:8px 12px;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.two .card{margin:0;min-width:0}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;max-height:56vh;overflow:auto;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.q{font-size:19px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+footer{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);padding:10px 20px}
+footer .row{max-width:1280px;margin:0 auto}
+label{display:block;margin:10px 0 4px;font-size:14px;color:var(--mut)}
+a{color:var(--acc)}
+#giris{max-width:680px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Etiketleme</h1>
+  <button id="tc" aria-pressed="true"></button>
+  <button id="ts" aria-pressed="false"></button>
+  <span class="sp"></span>
+  <span id="kim" class="mut"></span>
+  <button id="yukle">Etiket dosyası yükle</button>
+  <button id="uzlas">Uzlaşma</button>
+  <button id="indir">İndir</button>
+  <input id="f1" type="file" accept=".jsonl" hidden>
+  <input id="f2" type="file" accept=".jsonl" multiple hidden>
+</header>
+<main>
+  <section id="giris" class="card">
+    <p class="q">Adınızı yazın</p>
+    <p>İki kişi birbirinden bağımsız etiketler, konuşmadan ve birbirinin kararını görmeden. Cevaplar bu tarayıcıda saklanır. Bitince ya da ara verince “İndir” ile dosyanızı alın.</p>
+    <div class="row"><input id="ad" aria-label="Adınız" placeholder="ör. dilara"><button id="basla">Başla</button></div>
+    <p id="adhata" class="mut" role="alert"></p>
+  </section>
+  <p id="uyari" class="warn" role="status" hidden></p>
+  <section id="is" hidden></section>
+</main>
+<footer id="alt" hidden><div class="row">
+  <button id="geri">← Önceki</button>
+  <span id="kararlar" class="row"></span>
+  <button id="ileri">Sonraki →</button>
+  <button id="bos">İlk boş</button>
+  <span class="sp"></span><span id="sayac" class="mut" aria-live="polite"></span>
+</div></footer>
+<script id="veri" type="application/json">__VERI__</script>
+<script>
+"use strict";
+const V = JSON.parse(document.getElementById("veri").textContent);
+const $ = id => document.getElementById(id);
+const el = (t, p = {}, ...c) => { const e = Object.assign(document.createElement(t), p); e.append(...c.filter(x => x != null)); return e; };
+const TIPLER = { tek_madde: "tek madde", cok_madde: "çok madde", tarihe_bagli: "tarihe bağlı", cevapsiz: "cevapsız", celiskili: "çelişkili" };
+const KARAR = {
+  cift: [["1", true, "Çelişki var"], ["2", false, "Çelişki yok"], ["3", null, "Emin değilim"]],
+  soru: [["1", "kabul", "Kabul"], ["2", "duzelt", "Düzelt"], ["3", "ret", "Ret"]],
+};
+let ad = "", tur = "cift", uz = null;          // uz: {tur, a, b, ids} while adjudicating
+const poz = { cift: 0, soru: 0 };
+let L = { cift: {}, soru: {} };
+const alan = () => tur === "cift" ? "etiket" : "karar";
+const liste = () => { const t = tur === "cift" ? V.ciftler : V.sorular; return uz ? t.filter(x => uz.ids.has(x.id)) : t; };
+const anahtar = () => "mevzuatai-etiket:" + ad;
+const secildi = r => r !== undefined && alan() in r;
+
+function uyar(m) { $("uyari").hidden = !m; $("uyari").textContent = m || ""; }
+function kaydet() {
+  try { localStorage.setItem(anahtar(), JSON.stringify(L)); }
+  catch { uyar("Tarayıcı kaydetmeye izin vermiyor. Sayfayı kapatmadan önce “İndir” ile dosyanızı alın."); }
+}
+function oku() {
+  L = { cift: {}, soru: {} };
+  try { const s = localStorage.getItem(anahtar()); if (s) L = JSON.parse(s); } catch { /* starts empty */ }
+}
+function temizAd(s) {
+  const m = { "ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u" };
+  return s.trim().toLocaleLowerCase("tr").replace(/[çğıöşü]/g, c => m[c]).replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+}
+function madde(id, etiket) {
+  const m = V.maddeler[id];
+  if (!m) return el("div", { className: "card" }, etiket + ": " + id + " (madde metni bulunamadı)");
+  const k = el("div", { className: "card" }, el("div", { className: "mut" }, etiket),
+    el("strong", {}, m.belge + ", md. " + m.no + (m.baslik ? " · " + m.baslik : "")));
+  const b = el("div", { className: "mut" }, id + (m.yururluk ? " · bu hâliyle yürürlük: " + m.yururluk : ""));
+  if (/^https?:/.test(m.url || "")) b.append(" · ", el("a", { href: m.url, target: "_blank", rel: "noopener" }, "resmî kaynak"));
+  k.append(b, el("div", { className: "txt", tabIndex: 0 }, m.metin));
+  return k;
+}
+function kayit(id) { return L[tur][id] || (L[tur][id] = { id }); }
+function girdi(it, ad_, etiket, tag = "textarea") {
+  const r = L[tur][it.id] || {}, v = r[ad_] ?? (ad_ === "not" ? "" : it[ad_] ?? "");
+  const e = el(tag, { value: Array.isArray(v) ? v.join(", ") : v, id: "g_" + ad_ });
+  e.addEventListener("input", () => {
+    const r = kayit(it.id), y = e.value.trim();
+    if (ad_ === "not") { r.not = y; }
+    else {
+      const yeni = ad_ === "kaynak_maddeler" ? y.split(",").map(s => s.trim()).filter(Boolean) : y;
+      if (!yeni.length || JSON.stringify(yeni) === JSON.stringify(it[ad_] ?? "")) delete r[ad_]; else r[ad_] = yeni;
+      const eksik = ad_ === "kaynak_maddeler" ? yeni.filter(x => !V.maddeler[x]) : [];
+      if (ad_ === "kaynak_maddeler") uyar(eksik.length ? "Bu sayfada metni olmayan madde kimliği: " + eksik.join(", ") + ". Yazımı kontrol edin." : "");
+    }
+    kaydet();
+  });
+  return [el("label", { htmlFor: "g_" + ad_ }, etiket), e];
+}
+function tipSec(it) {
+  const r = L.soru[it.id] || {}, s = el("select", { id: "g_tip" });
+  for (const [k, v] of Object.entries(TIPLER)) s.append(el("option", { value: k, selected: k === (r.tip || it.tip) }, v));
+  s.addEventListener("change", () => { kayit(it.id).tip = s.value; kaydet(); });
+  return [el("label", { htmlFor: "g_tip" }, "Soru tipi"), s];
+}
+function ozet(r) {
+  if (tur === "cift") return (KARAR.cift.find(k => k[1] === r.etiket) || [])[2] + (r.not ? " · " + r.not : "");
+  const p = [(KARAR.soru.find(k => k[1] === r.karar) || [])[2], TIPLER[r.tip] || r.tip];
+  for (const k of ["soru", "beklenen_cevap", "kaynak_maddeler", "referans_tarihi"]) if (r[k]) p.push(k + ": " + r[k]);
+  if (r.not) p.push("not: " + r.not);
+  return p.filter(Boolean).join(" · ");
+}
+function ciz() {
+  const l = liste(), kutu = $("is"), ok = ad !== "";
+  $("giris").hidden = ok; kutu.hidden = $("alt").hidden = !ok;
+  for (const i of ["yukle", "indir", "uzlas"]) $(i).disabled = !ok;
+  const say = t => Object.values(L[t]).filter(r => (t === "cift" ? "etiket" : "karar") in r).length;
+  $("tc").textContent = `Çelişki çiftleri ${say("cift")}/${uz ? (uz.tur === "cift" ? uz.ids.size : 0) : V.ciftler.length}`;
+  $("ts").textContent = `Sorular ${say("soru")}/${uz ? (uz.tur === "soru" ? uz.ids.size : 0) : V.sorular.length}`;
+  $("tc").setAttribute("aria-pressed", tur === "cift"); $("ts").setAttribute("aria-pressed", tur === "soru");
+  $("tc").disabled = !ok || (uz && uz.tur !== "cift"); $("ts").disabled = !ok || (uz && uz.tur !== "soru");
+  $("kim").textContent = uz ? `Uzlaşma: ${uz.a.ad} + ${uz.b.ad}` : ad;
+  if (!ok) return;
+  kutu.replaceChildren();
+  if (!l.length) { kutu.append(el("p", {}, "Gösterilecek öğe yok.")); $("kararlar").replaceChildren(); $("sayac").textContent = ""; return; }
+  poz[tur] = Math.min(Math.max(poz[tur], 0), l.length - 1);
+  const it = l[poz[tur]], r = L[tur][it.id];
+  if (uz) kutu.append(el("div", { className: "warn" }, el("div", {}, uz.a.ad + ": " + ozet(uz.a.m[it.id])), el("div", {}, uz.b.ad + ": " + ozet(uz.b.m[it.id]))));
+  if (tur === "cift") {
+    kutu.append(el("p", { className: "q" }, "Bu iki maddede aynı konuda bağdaşmayan hüküm var mı?"),
+      el("p", { className: "mut" }, "Birini uygulamak diğerini ihlal etmeyi gerektiriyorsa çelişki vardır. Biri diğerini ayrıntılandırıyor, istisna getiriyor ya da farklı bir konuyu düzenliyorsa çelişki yoktur."),
+      el("div", { className: "two" }, madde(it.ust, "Üst norm"), madde(it.alt, "Alt norm")));
+  } else {
+    if (/[^\u0000-\u024F\u2000-\u22FF]/.test(it.soru + it.beklenen_cevap) || it.soru.includes("||")) kutu.append(el("div", { className: "warn" }, "Metinde bozuk ya da yabancı karakter var."));
+    kutu.append(el("div", { className: "card" }, el("div", { className: "q" }, it.soru),
+      el("p", {}, "Beklenen cevap: " + it.beklenen_cevap),
+      el("div", { className: "mut" }, `tip: ${TIPLER[it.tip] || it.tip} · zorluk: ${it.zorluk || "–"}` + (it.referans_tarihi ? ` · referans tarihi: ${it.referans_tarihi}` : "") + (it.notlar ? ` · ${it.notlar}` : ""))),
+      el("p", { className: "mut" }, "Kabul: soru anlaşılır, cevap maddeye göre doğru ve eksiksiz. Düzelt: küçük bir düzeltmeyle kullanılabilir. Ret: bozuk, anlamsız ya da maddeyle ilgisiz. Cevapsız tipte: sorunun mevzuatta gerçekten karşılığı yoksa kabul."));
+    const m = (it.kaynak_maddeler || []).map((a, i) => madde(a, "Kaynak " + (i + 1)));
+    kutu.append(m.length > 1 ? el("div", { className: "two" }, ...m) : el("div", {}, ...m));
+    if (r && r.karar === "duzelt") kutu.append(el("div", { className: "card" }, el("strong", {}, "Düzeltme"),
+      ...girdi(it, "soru", "Soru"), ...girdi(it, "beklenen_cevap", "Beklenen cevap"),
+      ...girdi(it, "kaynak_maddeler", "Kaynak madde kimlikleri (virgülle)", "input")));
+    if (r && r.karar && r.karar !== "ret") kutu.append(...tipSec(it));
+  }
+  kutu.append(...girdi(it, "not", "Not (isteğe bağlı)"));
+  $("kararlar").replaceChildren(...KARAR[tur].map(([t, d, y]) => {
+    const b = el("button", {}, `${y} (${t})`);
+    b.setAttribute("aria-pressed", secildi(r) && r[alan()] === d);
+    b.addEventListener("click", () => karar(d)); return b;
+  }));
+  $("sayac").textContent = `${it.id} · ${poz[tur] + 1} / ${l.length}`;
+  $("geri").disabled = poz[tur] === 0; $("ileri").disabled = poz[tur] === l.length - 1;
+}
+function git(n) { poz[tur] += n; uyar(""); ciz(); scrollTo(0, 0); }
+function karar(d) {
+  const it = liste()[poz[tur]]; if (!it) return;
+  const r = kayit(it.id); r[alan()] = d;
+  if (tur === "soru") {
+    r.tip = r.tip || it.tip; r.zorluk = r.zorluk || it.zorluk;
+    if (d !== "duzelt") for (const k of ["soru", "beklenen_cevap", "kaynak_maddeler"]) delete r[k];
+  }
+  kaydet();
+  if (d !== "duzelt" && poz[tur] < liste().length - 1) git(1); else ciz();
+}
+function ilkBos() {
+  const i = liste().findIndex(x => !secildi(L[tur][x.id]));
+  if (i < 0) uyar("Bu listede boş kalan yok. “İndir” ile dosyanızı alın."); else { poz[tur] = i; uyar(""); ciz(); scrollTo(0, 0); }
+}
+function indir() {
+  const l = liste().map(x => L[tur][x.id]).filter(secildi);
+  if (!l.length) return uyar("Bu listede henüz karar yok.");
+  const isim = (tur === "cift" ? "ar4_" : "") + (uz ? "adjudication" : ad) + ".jsonl";
+  const a = el("a", { href: URL.createObjectURL(new Blob([l.map(x => JSON.stringify(x)).join("\n") + "\n"], { type: "application/x-ndjson" })), download: isim });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  uyar(`${isim} indirildi (${l.length} karar). Dosyayı eval/datasets/labels/ klasörüne koyun.`);
+}
+async function dosya(f) {
+  const s = (await f.text()).split("\n").filter(x => x.trim()).map(x => JSON.parse(x));
+  const t = s.every(r => r.id && "etiket" in r) ? "cift" : s.every(r => r.id && "karar" in r) ? "soru" : null;
+  if (!s.length || !t) throw new Error(f.name + " bir etiket dosyası değil.");
+  return { tur: t, ad: f.name.replace(/\.jsonl$/, "").replace(/^ar4_/, ""), m: Object.fromEntries(s.map(r => [r.id, r])) };
+}
+function ayni(t, x, y) {                        // same rule as labeling.same_label
+  if (t === "cift") return x.etiket === y.etiket && x.etiket !== null;
+  if (x.karar !== y.karar) return false;
+  if (x.karar === "ret") return true;
+  if ((x.tip || "") !== (y.tip || "")) return false;
+  return x.karar !== "duzelt" || ["soru", "beklenen_cevap", "kaynak_maddeler", "referans_tarihi"].every(k => JSON.stringify(x[k] || null) === JSON.stringify(y[k] || null));
+}
+$("basla").onclick = () => {
+  const a = temizAd($("ad").value);
+  if (!a || a.startsWith("ar4") || a.startsWith("adjudication")) { $("adhata").textContent = "Harf içeren bir ad yazın."; return; }
+  ad = a; oku(); kaydet(); ciz(); if (Object.keys(L[tur]).length) ilkBos();
+};
+$("ad").onkeydown = e => { if (e.key === "Enter") $("basla").click(); };
+$("tc").onclick = () => { tur = "cift"; uyar(""); ciz(); };
+$("ts").onclick = () => { tur = "soru"; uyar(""); ciz(); };
+$("geri").onclick = () => git(-1); $("ileri").onclick = () => git(1);
+$("bos").onclick = ilkBos; $("indir").onclick = indir;
+$("yukle").onclick = () => $("f1").click(); $("uzlas").onclick = () => $("f2").click();
+$("f1").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const d = await dosya(f);
+    if (uz && d.tur !== uz.tur) throw new Error("Bu dosya uzlaşılan listeye ait değil.");
+    const cakisan = Object.keys(d.m).filter(i => L[d.tur][i]).length;
+    if (cakisan && !confirm(`${cakisan} öğede zaten kararınız var. Dosyadakilerle değiştirilsin mi?`)) return;
+    Object.assign(L[d.tur], d.m); tur = d.tur; kaydet(); ciz(); uyar(`${f.name} yüklendi.`);
+  } catch (x) { uyar("Yüklenemedi: " + x.message); }
+};
+$("f2").onchange = async e => {
+  const fs = [...e.target.files]; e.target.value = ""; if (!fs.length) return;
+  try {
+    if (fs.length !== 2) throw new Error("İki etiketleyicinin dosyasını birlikte seçin.");
+    const [a, b] = await Promise.all(fs.map(dosya));
+    if (a.tur !== b.tur) throw new Error("İki dosya aynı türde olmalı.");
+    const ids = new Set(Object.keys(a.m).filter(i => b.m[i] && !ayni(a.tur, a.m[i], b.m[i])));
+    if (!ids.size) return uyar("İki dosya arasında uyuşmazlık yok.");
+    uz = { tur: a.tur, a, b, ids }; tur = a.tur; poz[tur] = 0;
+    ad = "adjudication-" + [a.ad, b.ad].sort().join("+"); oku(); ciz();
+    uyar(`${ids.size} uyuşmazlık var. Birlikte karar verin, sonra “İndir” deyin. Normal etiketlemeye dönmek için sayfayı yenileyin.`);
+  } catch (x) { uyar("Uzlaşma açılamadı: " + x.message); }
+};
+addEventListener("keydown", e => {
+  if (!ad || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const k = KARAR[tur].find(k => k[0] === e.key);
+  if (k) karar(k[1]);
+  else if (e.key === "ArrowLeft" && !$("geri").disabled) git(-1);
+  else if (e.key === "ArrowRight" && !$("ileri").disabled) git(1);
+});
+ciz();
+</script>
+</body>
+</html>

@@ -20,3 +20,10 @@ web/dist/
 *.log
 data/graph/
 data/index/
+
+# M9/M10: generated labelling page (mevzuatai label-page)
+eval/etiketleme.html
+
+# M10: raw experiment output is committed gzipped (raw.jsonl.gz); checkpoints are local resume state
+eval/results/*/raw.jsonl
+eval/results/*/checkpoint.jsonl

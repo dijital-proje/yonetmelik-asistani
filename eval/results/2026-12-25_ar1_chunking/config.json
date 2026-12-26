@@ -1,0 +1,21 @@
+{
+ "deney": "AR-1 bölütleme",
+ "base": {
+  "strategy": "article",
+  "embedder": "BAAI/bge-m3",
+  "dense": true,
+  "sparse": true,
+  "rerank": true,
+  "citation_expansion": true,
+  "synonyms": true,
+  "date_filter": true,
+  "top_k_dense": 40,
+  "top_k_sparse": 40,
+  "rerank_candidates": 24,
+  "final_k": 8,
+  "max_expansion": 4
+ },
+ "n_gen": 40,
+ "ornekleme": "tabakali-v1",
+ "veri": "784d828c5514b058"
+}
