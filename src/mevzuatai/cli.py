@@ -236,6 +236,7 @@ def create_admin(
 
 DRAFT = "eval/datasets/tr_yokmevzuat_qa_draft.jsonl"
 LABELS = "eval/datasets/labels"
+AR4_PAIRS = "eval/datasets/ar4_conflict_pairs.jsonl"
 
 
 @app.command("dataset-generate")
@@ -313,6 +314,50 @@ def label_finalize(
     from mevzuatai.eval.labeling import finalize
 
     typer.echo(finalize(Path(draft), Path(LABELS), a, b, Path(out)))
+
+
+@app.command("label-finalize-ai")
+def label_finalize_ai(
+    draft: str = typer.Option(DRAFT),
+    labels: str = typer.Option(f"{LABELS}/yapay_zeka.jsonl"),
+    out: str = typer.Option("eval/datasets/tr_yokmevzuat_qa_yz.jsonl"),
+) -> None:
+    """M9: yapay zekâ etiketleriyle ayrı bir set yaz (dogrulandi=false kalır)."""
+    from pathlib import Path
+
+    from mevzuatai.eval.labeling import finalize_ai
+
+    typer.echo(finalize_ai(Path(draft), Path(labels), Path(out)))
+
+
+@app.command("label-page")
+def label_page(
+    draft: str = typer.Option(DRAFT),
+    pairs: str = typer.Option(AR4_PAIRS),
+    out: str = typer.Option("eval/etiketleme.html"),
+) -> None:
+    """M9/M10: tarayıcıda açılan, kurulum gerektirmeyen etiketleme sayfasını üret."""
+    from pathlib import Path
+
+    from mevzuatai.core.config import get_settings
+    from mevzuatai.eval.label_page import build_page
+    from mevzuatai.parse.pipeline import load_parsed
+
+    stats = build_page(Path(draft), Path(pairs), load_parsed(get_settings()), Path(out))
+    typer.echo(f"{out}: {stats}")
+
+
+@app.command("ar4-finalize")
+def ar4_finalize_cmd(a: str, b: str, pairs: str = typer.Option(AR4_PAIRS)) -> None:
+    """M10: iki etiketleyicinin AR-4 kararlarını birleştir (kappa + çözülmemiş çiftler)."""
+    import json
+    from pathlib import Path
+
+    from mevzuatai.eval.labeling import ar4_finalize
+
+    typer.echo(
+        json.dumps(ar4_finalize(Path(pairs), Path(LABELS), a, b), ensure_ascii=False, indent=1)
+    )
 
 
 @app.command("eval")

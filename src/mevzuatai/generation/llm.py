@@ -22,8 +22,11 @@ def _msgs(messages: Sequence[ChatMessage]) -> list[dict[str, str]]:
 
 
 class OllamaProvider:
-    def __init__(self, base_url: str, model: str, timeout: float = 300.0) -> None:
+    def __init__(
+        self, base_url: str, model: str, timeout: float = 300.0, num_ctx: int = 8192
+    ) -> None:
         self.name = f"ollama:{model}"
+        self.num_ctx = num_ctx
         self.model = model
         self._client = httpx.Client(base_url=base_url, timeout=timeout)
 
@@ -39,7 +42,11 @@ class OllamaProvider:
             "model": self.model,
             "messages": _msgs(messages),
             "stream": False,
-            "options": {"temperature": temperature, "num_predict": max_tokens, "num_ctx": 8192},
+            "options": {
+                "temperature": temperature,
+                "num_predict": max_tokens,
+                "num_ctx": self.num_ctx,
+            },
         }
         if json_mode:
             body["format"] = "json"
@@ -54,7 +61,11 @@ class OllamaProvider:
             "model": self.model,
             "messages": _msgs(messages),
             "stream": True,
-            "options": {"temperature": temperature, "num_predict": max_tokens, "num_ctx": 8192},
+            "options": {
+                "temperature": temperature,
+                "num_predict": max_tokens,
+                "num_ctx": self.num_ctx,
+            },
         }
         with self._client.stream("POST", "/api/chat", json=body) as r:
             r.raise_for_status()
@@ -118,11 +129,15 @@ class OpenAICompatibleProvider:
 
 
 def build_llm(
-    settings: Settings, provider: str | None = None, model: str | None = None
+    settings: Settings,
+    provider: str | None = None,
+    model: str | None = None,
+    num_ctx: int = 8192,
 ) -> LLMProvider:
+    """num_ctx only applies to Ollama, which silently drops the start of longer prompts."""
     p = provider or settings.llm_provider
     if p == "ollama":
-        return OllamaProvider(settings.ollama_url, model or settings.llm_model)
+        return OllamaProvider(settings.ollama_url, model or settings.llm_model, num_ctx=num_ctx)
     if p == "openai":
         return OpenAICompatibleProvider(
             settings.openai_base_url, settings.openai_api_key, model or settings.llm_model
