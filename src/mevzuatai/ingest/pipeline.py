@@ -14,7 +14,7 @@ from mevzuatai.ingest.downloader import download_candidate
 from mevzuatai.ingest.http import PoliteClient
 from mevzuatai.ingest.inbox import process_inbox
 from mevzuatai.ingest.manifest import Manifest
-from mevzuatai.ingest.sources import Candidate, discover
+from mevzuatai.ingest.sources import Candidate, DiscoveryResult, discover
 
 log = logging.getLogger(__name__)
 
@@ -39,7 +39,10 @@ def local_candidates(cfg: dict[str, Any]) -> list[Candidate]:
     return out
 
 
-def run_ingest(settings: Settings, limit: int | None = None) -> dict[str, Any]:
+def run_ingest(
+    settings: Settings, limit: int | None = None, local_only: bool = False
+) -> dict[str, Any]:
+    """local_only: just the university/faculty sources and the inbox; no discovery, no reports."""
     cfg = load_yaml("sources.yaml", settings.config_dir)
     crawler = cfg.get("crawler", {})
     manifest = Manifest(settings.manifest_path)
@@ -51,7 +54,7 @@ def run_ingest(settings: Settings, limit: int | None = None) -> dict[str, Any]:
         retries=int(crawler.get("retries", 3)),
         timeout=float(crawler.get("timeout_seconds", 90)),
     ) as client:
-        result = discover(client, cfg)
+        result = DiscoveryResult([], [], []) if local_only else discover(client, cfg)
         candidates = result.selected + local_candidates(cfg)
         if limit:
             candidates = candidates[:limit]
@@ -79,6 +82,8 @@ def run_ingest(settings: Settings, limit: int | None = None) -> dict[str, Any]:
         ],
         "discovery_errors": [{"source": s, "error": e} for s, e in result.errors],
     }
+    if local_only:  # the reports describe a full run; keep them
+        return report
     (settings.data_dir / "discovery_report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )

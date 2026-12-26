@@ -136,12 +136,16 @@ type_rules:
 # Katman 3-4: üniversite ve fakülte kaynakları. Ekip tarafından doldurulacak.
 # Ayrıca data/inbox/ klasörüne bırakılan PDF/DOCX dosyaları otomatik işlenir
 # (isteğe bağlı aynı adlı .yaml yan dosyasıyla başlık/tür/katman verilebilir).
+# `institution` üniversitenin adıdır: bu belgeler yalnızca o üniversiteyi seçen öğrenciye gösterilir (D-025).
+# Fakülte belgelerinde de üniversitenin adı yazılır.
 local_sources:
-  - title: TODO Üniversite Önlisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği
-    url: TODO
+  # Yürürlükteki metin. mevzuat.gov.tr'deki 18550 numaralı metin, bunun yürürlükten kaldırdığı 2013 yönetmeliğidir.
+  - title: Fırat Üniversitesi Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği
+    short_name: Fırat Üni. Ön Lisans ve Lisans Yön.
+    url: https://www.resmigazete.gov.tr/eskiler/2024/07/20240708-2.htm
     doc_type: yonetmelik
     layer: 3
-    institution: TODO Üniversite adı
+    institution: Fırat Üniversitesi
   - title: TODO Fakülte yönergesi
     url: TODO
     doc_type: yonerge

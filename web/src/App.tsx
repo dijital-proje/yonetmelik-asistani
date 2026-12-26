@@ -9,11 +9,14 @@ import AdminPage from "./pages/AdminPage";
 const DEFAULT_DISCLAIMER =
   "Bu yanıt bilgilendirme amaçlıdır, resmî görüş değildir. Kesin bilgi için öğrenci işleri ile iletişime geçin.";
 
+const NO_UNIVERSITIES: string[] = [];
+
 interface AppConfig {
   disclaimer: string;
   llm_provider: string;
   llm_model: string;
   external_llm: boolean;
+  universities?: string[];
 }
 
 function NavItem({ to, children }: { to: string; children: React.ReactNode }) {
@@ -61,7 +64,7 @@ export default function App() {
       </header>
       <main id="icerik" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
         <Routes>
-          <Route path="/" element={<ChatPage />} />
+          <Route path="/" element={<ChatPage universities={cfg?.universities ?? NO_UNIVERSITIES} />} />
           <Route path="/mevzuat" element={<BrowserPage />} />
           <Route path="/mevzuat/:docId" element={<DocumentPage />} />
           <Route path="/yonetici" element={<AdminPage />} />

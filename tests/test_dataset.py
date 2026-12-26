@@ -273,3 +273,34 @@ def test_resume_does_not_reuse_sources(tmp_path: Path) -> None:
     rows = [json.loads(x) for x in out.read_text().splitlines()]
     sources = [tuple(r["kaynak_maddeler"]) for r in rows]
     assert counts["tek_madde"] == 2 and len(sources) == len(set(sources)) == 2
+
+
+def test_expected_facts_ignore_citations_and_partial_numbers() -> None:
+    from mevzuatai.eval.answer_eval import has_expected
+
+    want = [["40", "kırk"], ["60", "altmış"]]
+    assert has_expected("Katkı %40'tan az, % 60’tan fazla olamaz [Yön., md. 25/f. 3].", want)
+    assert has_expected("Yüzde kırk ile yüzde altmış arasındadır.", want)
+    assert not has_expected("Katkı %40'tır [Yön., md. 60].", want)
+    assert not has_expected("240 kredi ve 160 saat", want)
+    assert has_expected("Başarısız olanlar girebilir.", [["başarısız*"]])
+
+
+def test_firat_questions_point_at_the_configured_source() -> None:
+    import json
+    from pathlib import Path
+
+    import yaml
+
+    from mevzuatai.ingest.pipeline import local_candidates
+
+    root = Path(__file__).resolve().parents[1]
+    cfg = yaml.safe_load((root / "config/sources.yaml").read_text("utf-8"))
+    (cand,) = [c for c in local_candidates(cfg) if c.institution == "Fırat Üniversitesi"]
+    items = [
+        json.loads(x)
+        for x in (root / "eval/datasets/firat_20.jsonl").read_text("utf-8").splitlines()
+    ]
+    assert len(items) == 20 and all(i["beklenen_ifadeler"] for i in items)
+    golds = {g for i in items for g in i["kaynak_maddeler"] if not g.startswith("mvz-")}
+    assert {g.split(":")[0] for g in golds} == {cand.doc_id}

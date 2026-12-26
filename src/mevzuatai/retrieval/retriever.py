@@ -17,7 +17,14 @@ from typing import Any
 import yaml
 
 from mevzuatai.core.interfaces import Embedder, GraphStore, Reranker, SparseEncoder, VectorStore
-from mevzuatai.core.models import NORM_RANK, Article, Document, EdgeType, ParsedDocument
+from mevzuatai.core.models import (
+    NORM_RANK,
+    UNIVERSITY_LAYER,
+    Article,
+    Document,
+    EdgeType,
+    ParsedDocument,
+)
 from mevzuatai.core.text import fold
 from mevzuatai.index.chunking import header
 from mevzuatai.index.sparse import BM25SparseEncoder
@@ -59,7 +66,9 @@ class RetrievedArticle:
 
     @property
     def norm_rank(self) -> int:
-        return NORM_RANK[self.document.doc_type]
+        # Any university document ranks below every national one, faculty documents last.
+        below = max(0, self.document.layer - UNIVERSITY_LAYER + 1)
+        return NORM_RANK[self.document.doc_type] + below * len(NORM_RANK)
 
     @property
     def citation_label(self) -> str:
@@ -174,6 +183,12 @@ class Retriever:
         if ref and self.config.date_filter:
             f["ref_date"] = _date_int(ref) if isinstance(ref, date) else int(ref)
         f.setdefault("exclude_repealed", True)
+        # Without a chosen university only national documents are searched: another university's
+        # rules must never answer a student's question. Naming institutions overrides this.
+        if not f.get("institutions") and not f.get("document_ids"):
+            f["university"] = f.get("university") or ""
+        else:
+            f.pop("university", None)
         return f
 
     @staticmethod
@@ -273,6 +288,12 @@ class Retriever:
                 if hit is None or hit[1].repealed:
                     continue
                 if f.get("layers") and hit[0].layer not in f["layers"]:
+                    continue
+                if (
+                    hit[0].layer >= UNIVERSITY_LAYER
+                    and "university" in f
+                    and hit[0].institution != f["university"]
+                ):
                     continue
                 have.add(e.target)
                 extra.append(

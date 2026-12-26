@@ -235,3 +235,20 @@ LLM zaten reddediyordu; kazanç yalnızca LLM çağrısının atlanması. Kalan 
 Alternatif: eşiği daha da yükseltmek. 0,30'da en düşük puanlı cevaplanabilir soru (0,297) kaybedilir ve hatalar yine
 bitmez; ayrıca eşik ayrılmış sorulara göre ayarlanmış olur. Reddedildi. Kalan hatalar için "kaynak bu soruyu yanıtlıyor mu"
 denetimi gerekir; yapılmadı.
+
+## D-025 · Fırat Üniversitesi yönetmeliği ve üniversite seçimi (2026-12-26)
+Vize oranı, devamsızlık, bütünleme gibi soruların cevabı ulusal mevzuatta değil, üniversite yönetmeliğindedir. İlk katman 3
+belgesi olarak Fırat Üniversitesi Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği (RG 8/7/2024, 32596; 49 madde) eklendi.
+- **Doğru metin:** mevzuat.gov.tr'deki 18550 numaralı metin 2013 tarihlidir ve bu yönetmeliğin 47. maddesiyle kaldırılmıştır.
+  Kaynak bu yüzden Resmî Gazete sayfasıdır; sonraki değişiklikler elle izlenmelidir. PDF olmadığı için kartta "Resmî metni aç" çıkar.
+- **Üniversite kapsamı:** katman 3–4 belgeleri yalnızca o üniversite seçilince aranır; seçilmezse yalnızca ulusal mevzuat.
+  Atıf genişletme de aynı kurala uyar. Tek üniversite yüklüyken formda o seçili gelir.
+- **Sıralama:** üniversite belgeleri normlar hiyerarşisinde bütün ulusal belgelerin altındadır.
+- **Giriş yılı:** yeni üniversite yönetmeliği eskisini bütünüyle kaldırdığı için giriş yılından yeni diye gizlenmez, uyarıyla gösterilir.
+- **Genişletilmiş arama:** seçilen program türü/giriş yılı ile sonuç çıkmazsa bu süzgeçler olmadan bir kez daha aranır ve cevapta
+  kuralın hangi düzey için geçerli olduğu yazılır. Önceden "lisans" seçiliyken lisansüstü soruları "bulunamadı" veriyordu.
+- **Deneyler:** AR-1..AR-5 ve ablation 35 ulusal belgeyle yapıldı, değiştirilmedi. Üniversite seçilmeyen aramalar yeni belgeyi görmez;
+  yine de BM25 ağırlıkları ve eklenen eşanlamlılar küçük fark yaratabilir. Bu, `mevzuatai eval ret` ile ayrıca ölçülür
+  (`…_ret_esigi_universiteli`). Yalnızca `article/bge-m3` indeksi güncellenir; diğer deney indeksleri 35 belgeyle kalır.
+- **Kapsam dışı:** Senato Esasları ve yönergeler. "Tek ders" gibi Senato'ya bırakılan konularda sistem hâlâ cevap veremez.
+Alternatif: bütün üniversiteleri eklemek. Her birinin güncel metnini bulup doğrulamak gerektiği için ertelendi.

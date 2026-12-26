@@ -267,7 +267,39 @@ class AnswerService:
 
     # --------------------------------------------------------------- retrieval
     def _retrieve(self, question: str, filters: dict[str, Any] | None) -> RetrievalResult:
-        return self.retriever.retrieve(question, filters)
+        """Search with the student's profile; if that finds nothing, search once more without
+        hiding other programme types and newer documents (the answer then says so)."""
+        res = self.retriever.retrieve(question, filters)
+        f = dict(filters or {})
+        if not self._retrieval_empty(res) or not (f.get("student_level") or f.get("ref_date")):
+            return res
+        f.pop("student_level", None)
+        if f.get("ref_date"):
+            f["include_newer"] = True
+        wider = self.retriever.retrieve(question, f)
+        if self._retrieval_empty(wider):
+            return res
+        wider.debug["widened"] = True
+        return wider
+
+    @staticmethod
+    def _request(
+        filters: dict[str, Any] | None, profile: dict[str, Any] | None
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        profile = dict(profile or {})
+        filters = dict(filters or {})
+        if profile.get("entry_year") and "ref_date" not in filters:
+            filters["ref_date"] = date(int(profile["entry_year"]), 9, 1)
+        if profile.get("level") and "student_level" not in filters:
+            filters["student_level"] = profile["level"]
+        return filters, profile
+
+    @staticmethod
+    def _prompt_profile(profile: dict[str, Any], res: RetrievalResult) -> dict[str, Any]:
+        """The chosen programme type found nothing: do not steer the model with it."""
+        if res.debug.get("widened"):
+            return {k: v for k, v in profile.items() if k != "level"}
+        return profile
 
     def _select_sources(self, res: RetrievalResult) -> list[RetrievedArticle]:
         """Pick the most relevant articles, then order them by norm hierarchy (brief §1.1).
@@ -423,13 +455,10 @@ class AnswerService:
         raw_answer: str | None = None,
     ) -> Answer:
         t0 = time.time()
-        profile = profile or {}
-        filters = dict(filters or {})
-        if profile.get("entry_year") and "ref_date" not in filters:
-            filters["ref_date"] = date(int(profile["entry_year"]), 9, 1)
-        if profile.get("level") and "student_level" not in filters:
-            filters["student_level"] = profile["level"]
+        filters, profile = self._request(filters, profile)
+        level = profile.get("level")
         res = retrieval or self._retrieve(question, filters)
+        profile = self._prompt_profile(profile, res)
         t_ret = time.time()
         sources = self._select_sources(res)
         timings = {"retrieval_ms": int((t_ret - t0) * 1000)}
@@ -516,6 +545,19 @@ class AnswerService:
                 f"Çelişki uyarısı: {conflict} Üst norm (Kanun > Yönetmelik > Yönerge) esas alınmalıdır."
             )
         cited_sources = [sources[k - 1] for k in used]
+        other = sorted(
+            {
+                LEVEL_TR.get(x, x)
+                for r in cited_sources
+                if level and r.document.student_levels and level not in r.document.student_levels
+                for x in r.document.student_levels
+            }
+        )
+        if other:
+            warnings.append(
+                f"Seçtiğiniz program türü ({LEVEL_TR.get(str(level), level)}) için hüküm bulunamadı. "
+                f"Bu cevaptaki kural şu düzey için geçerli: {', '.join(other)}."
+            )
         if any("referans_tarihinden_sonra_degismis" in r.warnings for r in cited_sources):
             warnings.append(
                 "Atıf yapılan maddelerden en az biri giriş yılınızdan sonra değişmiş. Önceki metin sistemde "
@@ -576,12 +618,7 @@ class AnswerService:
     ) -> Iterator[dict[str, Any]]:
         """Yields {'type': 'sources'|'token'|'final', ...}. Tokens are the unverified draft; the
         final event carries the verified answer that replaces it."""
-        profile = profile or {}
-        filters = dict(filters or {})
-        if profile.get("entry_year") and "ref_date" not in filters:
-            filters["ref_date"] = date(int(profile["entry_year"]), 9, 1)
-        if profile.get("level") and "student_level" not in filters:
-            filters["student_level"] = profile["level"]
+        filters, profile = self._request(filters, profile)
         t0 = time.time()
         res = self._retrieve(question, filters)
         t_ret = time.time()
@@ -590,7 +627,8 @@ class AnswerService:
         draft = ""
         if not self._retrieval_empty(res):
             for chunk in self.llm.stream(
-                self._messages(question, sources, profile), max_tokens=self.config.max_tokens
+                self._messages(question, sources, self._prompt_profile(profile, res)),
+                max_tokens=self.config.max_tokens,
             ):
                 draft += chunk
                 yield {"type": "token", "text": chunk}

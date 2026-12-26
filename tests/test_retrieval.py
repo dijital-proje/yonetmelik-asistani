@@ -198,3 +198,71 @@ def test_retriever_ablation_switches() -> None:
     res = r.retrieve("soru", {"ref_date": date(2020, 6, 1)})
     assert [a.article.id for a in res.articles] == ["d:md2"]
     assert "ref_date" not in res.debug["filters"]
+
+
+def _uni_docs() -> list[ParsedDocument]:
+    def doc(id_: str, layer: int, inst: str, eff: date, levels: list[str]) -> ParsedDocument:
+        text = f"(1) Ara sınavın başarı notuna katkısı {id_} kuralıdır."
+        return ParsedDocument(
+            document=Document(id=id_, title=id_, short_name=id_, doc_type=DocType.YONETMELIK, layer=layer,
+                              institution=inst, effective_date=eff, student_levels=levels),
+            articles=[Article(id=f"{id_}:md1", document_id=id_, number="1", title="Sınav", text=text,
+                              valid_from=eff, paragraphs=[Paragraph(number=1, text=text)])],
+        )  # fmt: skip
+
+    lisans = ["onlisans", "lisans"]
+    return [
+        doc("yok", 2, "YÖK", date(2010, 1, 1), lisans),
+        doc("yokyeni", 2, "YÖK", date(2024, 1, 1), lisans),
+        doc("firat", 3, "Fırat Üniversitesi", date(2024, 7, 8), lisans),
+        doc("diger", 3, "Başka Üniversitesi", date(2015, 1, 1), lisans),
+    ]
+
+
+def test_university_scope_on_a_real_index() -> None:
+    """Runs against qdrant's in-memory engine, so the filter itself is exercised."""
+    from qdrant_client import QdrantClient
+
+    from mevzuatai.index.pipeline import chunk_payload
+    from mevzuatai.index.qdrant_store import QdrantVectorStore
+
+    docs = _uni_docs()
+    store = QdrantVectorStore.__new__(QdrantVectorStore)
+    store.client = QdrantClient(":memory:")
+    store.recreate("t", 2)
+    pairs = [(c, d) for d in docs for c in chunk_document(d, "article")]
+    enc = BM25SparseEncoder()
+    store.upsert("t", [c.id for c, _ in pairs], [[1.0, 0.0]] * len(pairs),
+                 enc.encode_documents([c.text for c, _ in pairs]),
+                 [chunk_payload(c, d, False) for c, d in pairs])  # fmt: skip
+    r = Retriever(RetrievalConfig(dense=False, rerank=False, citation_expansion=False), store,
+                  ArticleRegistry(docs), collection="t")  # fmt: skip
+
+    def found(**f: Any) -> set[str]:
+        return {a.document.id for a in r.retrieve("ara sınav katkısı", f).articles}
+
+    assert found() == {"yok", "yokyeni"}  # no university chosen: national documents only
+    assert found(university="Fırat Üniversitesi") == {"yok", "yokyeni", "firat"}
+    assert found(institutions=["Başka Üniversitesi"]) == {"diger"}
+    # Entered in 2020: the 2024 university regulation still applies and is flagged, not hidden.
+    old = {"university": "Fırat Üniversitesi", "ref_date": date(2020, 9, 1)}
+    assert found(**old) == {"yok", "firat"}
+    assert found(**old, include_newer=True) == {"yok", "yokyeni", "firat"}
+    hit = next(a for a in r.retrieve("ara sınav", old).articles if a.document.id == "firat")
+    assert hit.warnings == ["referans_tarihinden_sonra_degismis"]
+    ranks = {a.document.id: a.norm_rank for a in r.retrieve("ara sınav", old).articles}
+    assert ranks["yok"] < ranks["firat"]
+
+
+def test_citation_expansion_stays_within_the_chosen_university() -> None:
+    docs = _uni_docs()
+    graph = InMemoryGraphStore()
+    graph.add_edges(
+        [Edge(source="yok:md1", target=f"{t}:md1", edge_type=EdgeType.ATIF_YAPAR, method="regex",
+              confidence=1.0, raw="x") for t in ("firat", "diger")]
+    )  # fmt: skip
+    r = Retriever(RetrievalConfig(dense=False, rerank=False), FakeStore([], ["yok:md1"]),
+                  ArticleRegistry(docs), graph=graph)  # fmt: skip
+    got = [a.document.id for a in r.retrieve("x", {"university": "Fırat Üniversitesi"}).articles]
+    assert got == ["yok", "firat"]
+    assert [a.document.id for a in r.retrieve("x").articles] == ["yok"]

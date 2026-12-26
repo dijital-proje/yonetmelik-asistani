@@ -39,6 +39,7 @@ NORM_RANK: dict[DocType, int] = {
     DocType.SSS: 5,
     DocType.DUYURU: 6,
 }
+UNIVERSITY_LAYER = 3  # layers from here on (3 university, 4 faculty) belong to one university
 
 
 class AmendmentNote(BaseModel):

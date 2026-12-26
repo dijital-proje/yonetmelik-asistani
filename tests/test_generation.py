@@ -282,3 +282,39 @@ def test_repair_disabled() -> None:
     llm = ScriptedLLM(["Süre on yıldır [K1].", "Süre yedi yıldır [K1]."])
     a = _svc(llm, verifier="rule", repair=False).answer("Süre?")
     assert a.not_found and len(llm.calls) == 1
+
+
+def test_search_is_widened_when_the_chosen_level_hides_the_answer() -> None:
+    hit = _ra("20", score=0.9)
+    hit.document.student_levels = ["lisansustu"]
+
+    class Retr:
+        def __init__(self) -> None:
+            self.seen: list[dict[str, Any]] = []
+
+        def retrieve(self, q: str, filters: dict[str, Any] | None = None) -> RetrievalResult:
+            f = dict(filters or {})
+            self.seen.append(f)
+            arts = [_ra("1", score=0.01)] if f.get("student_level") else [hit]
+            return RetrievalResult(q, q, arts, {"reranked": 1})
+
+    profile = {"level": "lisans", "entry_year": 2022}
+    uni = {"university": "Fırat Üniversitesi"}
+    for mode in ("answer", "stream"):
+        retr, llm = Retr(), FakeLLM("Azami süre yedi yıldır [K1].")
+        svc = AnswerService(retr, llm)  # type: ignore[arg-type]
+        if mode == "answer":
+            a = svc.answer("Süre?", uni, profile).to_dict()
+            prompt = llm.calls[0][1].content
+            assert "program türü" not in prompt and "giriş yılı: 2022" in prompt
+        else:
+            a = list(svc.stream("Süre?", uni, profile))[-1]["answer"]
+        assert not a["not_found"]
+        assert any(
+            "lisans) için hüküm bulunamadı" in w and "lisansüstü" in w for w in a["warnings"]
+        )
+        assert len(retr.seen) == 2
+        assert retr.seen[1] == {**uni, "ref_date": date(2022, 9, 1), "include_newer": True}
+    # Nothing anywhere: still refused, and a question without a profile is searched only once.
+    low = FakeRetriever([_ra("1", score=0.01)])
+    assert AnswerService(low, FakeLLM("x")).answer("?", None, profile).not_found  # type: ignore[arg-type]

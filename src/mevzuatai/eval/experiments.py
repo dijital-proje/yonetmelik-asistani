@@ -26,6 +26,7 @@ from statistics import mean
 from typing import Any
 
 from mevzuatai.core.config import Settings
+from mevzuatai.eval.metrics import recall_at_k
 from mevzuatai.eval.retrieval_eval import evaluate_retrieval, load_jsonl
 from mevzuatai.retrieval.factory import build_retriever, default_config
 from mevzuatai.retrieval.retriever import ArticleRegistry, RetrievalConfig
@@ -683,11 +684,13 @@ def refusal(
     cfg = _base_cfg(settings)
     new = GenerationConfig().min_rerank_score
     seen = _seen_ids(settings)
-    run = Run(
-        settings,
-        "ret_esigi",
-        {"deney": "Ret eşiği", "eski": OLD_THRESHOLD, "yeni": new, "veri": data_fingerprint(items)},
-    )
+    # With university documents loaded this is a different measurement: keep the original result.
+    local = sorted({d.institution for d, _ in registry.articles.values() if d.layer >= 3})
+    config: dict[str, Any] = {
+        "deney": "Ret eşiği", "eski": OLD_THRESHOLD, "yeni": new, "veri": data_fingerprint(items),
+        "belge": len(registry.documents), "universite": local,
+    }  # fmt: skip
+    run = Run(settings, "ret_esigi_universiteli" if local else "ret_esigi", config)
     _ensure_index(settings, cfg)
     retr = build_retriever(settings, cfg, registry)
     svc = AnswerService(retr, build_llm(settings), GenerationConfig(min_rerank_score=OLD_THRESHOLD))
@@ -698,7 +701,15 @@ def refusal(
             ref = it.get("referans_tarihi")
             filters = {"ref_date": date.fromisoformat(ref)} if ref else None
             res = retr.retrieve(it["soru"], filters)
-            rec = {"puan": best_rerank_score(res), "bulunamadi": None, "cevap": None}
+            gold = it.get("kaynak_maddeler") or []
+            rec = {
+                "puan": best_rerank_score(res),
+                "recall@5": recall_at_k([a.article.id for a in res.articles], gold, 5)
+                if gold
+                else None,
+                "bulunamadi": None,
+                "cevap": None,
+            }
             if not it.get("kaynak_maddeler"):
                 a = svc.answer(it["soru"], filters, retrieval=res)
                 rec |= {"bulunamadi": a.not_found, "cevap": a.answer}
@@ -723,6 +734,7 @@ def refusal(
                     "n": len(recs),
                     "reddedilen": sum(refused),
                     "ret_orani": mean(refused),
+                    "recall@5": mean(x["recall@5"] for x in recs) if answerable else None,
                 }
             )
     notes = (

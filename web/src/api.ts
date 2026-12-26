@@ -42,6 +42,7 @@ export interface AskParams {
   question: string;
   entry_year?: number;
   level?: string;
+  university?: string;
 }
 
 export const DOC_TYPE_TR: Record<string, string> = {

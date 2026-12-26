@@ -254,7 +254,8 @@ def test_refusal_threshold_is_scored_on_held_out_questions(
     scores = {"dev": 0.9, "ok": 0.9, "lost": 0.1, "weak": 0.1, "strong": 0.8}
 
     def retrieve(q: str, filters: Any = None) -> Any:
-        return SimpleNamespace(articles=[SimpleNamespace(via="search", score=scores[q])])
+        hit = SimpleNamespace(via="search", score=scores[q], article=SimpleNamespace(id="a"))
+        return SimpleNamespace(articles=[hit])
 
     class Svc:
         def __init__(self, *a: Any) -> None: ...
@@ -275,7 +276,7 @@ def test_refusal_threshold_is_scored_on_held_out_questions(
         }
         for i in scores
     ]
-    d = ex.refusal(Settings(_env_file=None, eval_dir=tmp_path), items, None, 0)  # type: ignore[arg-type]
+    d = ex.refusal(Settings(_env_file=None, eval_dir=tmp_path), items, ex.ArticleRegistry([]), 0)
     rows = [x.split(",") for x in (d / "metrics.csv").read_text("utf-8").splitlines()[1:]]
     got = {(r[0], r[1], r[2]): (r[3], r[4]) for r in rows}
     assert got[("eşik 0.02", "ayrılmış", "cevapsız")] == ("2", "0")
