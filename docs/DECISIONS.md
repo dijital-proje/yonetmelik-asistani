@@ -180,3 +180,42 @@ Alternatifler: Colab GPU (2–3 kat hızlı ama oturum süresi sınırlı, korpu
 yeniden kurulmalı, süreler hedef ortamla kıyaslanamaz); deneyi küçük `--max-items` parçalarına
 bölmek (alt küme ortalamalarını bozar). Reddedildi.
 
+## D-021 · Kesin deneyler öncesi ölçüm düzeltmeleri ve etiketleme sayfası (M10, 2026-12-25)
+21–24 Aralık ön çalıştırmasında dört ölçüm sorunu bulundu ve etiketleme sonrası kesin çalıştırmadan önce düzeltildi:
+1. **Örnekleme:** üretim deneyleri dosyadaki ilk 40 soruyu alıyordu, hepsi tek madde tipindeydi. Artık
+   soru tipleri setteki paylarıyla orantılı seçilir (en büyük kalan yöntemi; taslak sette 25 tek madde, 6 çok
+   madde, 6 tarihe bağlı, 3 çelişkili). Tip içinde sıra, kimliğin sha256 özetidir: tekrarlanabilir ve
+   etiketlemede elenen sorulardan az etkilenir. Alternatif: tip başına eşit sayı; tip kıyasına uygun ama
+   ortalama, getirme tablolarıyla aynı kitleyi temsil etmez. Reddedildi.
+2. **Referans tarihi:** üretimde `referans_tarihi` cevap servisine verilmiyordu; artık veriliyor.
+3. **Kırpılan maddeler:** AR-4'te LLM'e, terminal etiketlemede insana maddenin yalnız ilk 1.500 karakteri
+   gösteriliyordu (2547 md. 54: ~17.000 karakter). Artık tam metin; AR-4 için Ollama bağlamı 16.384 token.
+4. **Veri parmak izi:** soru setinin özeti deney yapılandırmasına yazılır; set değişince yarım kalmış
+   eski çalıştırma devam ettirilmez.
+
+**Etiketleme:** `mevzuatai label-page` kurulum gerektirmeyen tek bir HTML üretir (36 çift + 466 soru, tam madde
+metinleri, uzlaşma modu). Modelin AR-4 tahminleri yanlılık yaratmaması için gösterilmez. `ar4-finalize` yalnızca
+iki kişinin uzlaştığı ya da birlikte çözdüğü çiftlere etiket yazar. `label-finalize` artık farklı düzeltmeleri
+ve farklı soru tiplerini uyuşmazlık sayar (önceden ilk etiketleyicininki sessizce kullanılıyordu).
+
+## D-022 · Zaman kısıtı nedeniyle yapay zekâ etiketleri, ayrı alt küme olarak (M9/M10, 2026-12-25)
+Ekibin iki insan etiketleyiciyle 466 soru ve 36 çifti etiketlemeye zamanı yok. Karar: etiketleme tek bir yapay zekâ
+etiketleyiciyle yapıldı ve **insan doğrulaması gibi sunulmuyor**.
+- Sorular kaynak maddeleriyle karşılaştırıldı: 122 kabul, 205 düzeltme, 139 ret → `tr_yokmevzuat_qa_yz.jsonl` (327 soru).
+  1.000 karakterden uzun maddelerde soruyla en ilgili bölümler okundu; şüpheli görülenlerde tam metne bakıldı.
+- Yalnızca dayanak ya da atıf nedeniyle eklenmiş ikinci kaynaklar çıkarıldı; bu yüzden çok maddeli (11) ve çelişkili (2) soru azaldı.
+- AR-4: 36 çift tam metinle etiketlendi: 2 çelişki, 31 çelişki yok, 3 kararsız (hesaba katılmaz).
+- `dogrulandi` alanı false kalır; deneylerde alt küme adı `yapay_zeka`dır, AR-4 satırında `etiket_kaynagi` yazar.
+  İnsan etiketleri eklenirse kod kendiliğinden onları kullanır.
+**Sınırlılıklar (raporda yazılmalı):** tek etiketleyici, kappa hesaplanamaz; soruların çoğunu etiketleyici yeniden yazdı;
+bozuk sorular elendiği için sonuçlar taslak setten yüksek çıkabilir ve onunla doğrudan kıyaslanamaz; AR-4'te yalnızca
+2 pozitif örnek var, precision/recall yalnızca gösterge niteliğindedir.
+Alternatif: en az bir insan etiketleyici eklemek. Zaman bulunursa önce rastgele bir alt örneklem etiketlenmeli.
+
+## D-023 · Son çalıştırmada bulunan iki ölçüm hatası (M10, 2026-12-26)
+1. **AR-4 ayrıştırma:** model JSON anahtarını bazen `çelişki` diye yazıyor; kod yalnızca `celiski` arıyordu ve 36 cevabın 17'si
+   geçersiz sayılmıştı. Ayrıştırıcı ikisini de kabul ediyor. Kayıtlı ham cevaplar yeniden okundu, model yeniden çalıştırılmadı.
+2. **Sayı uydurma ölçüsü:** soruda ya da kanun/madde numarasında geçen sayılar ile yazıyla yazılmış sayılar uydurma
+   sayılıyordu. Ham ölçü korunup yanına `sayi_uydurma_net` eklendi. 25–26 Aralık sonuçlarında bu sütun kayıtlı cevaplardan
+   hesaplandı; aynı yöntemle ham ölçünün birebir yeniden üretildiği kontrol edildi.
+Sonuç: doğrulama katmanının uydurmayı azalttığı yönündeki ön bulgu geri çekildi.
