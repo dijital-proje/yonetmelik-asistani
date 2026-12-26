@@ -57,7 +57,8 @@ class GenerationConfig:
     repair: bool = True
     # Reranker scores are probabilities (sentence-transformers applies a sigmoid). If the best
     # search hit is below this, retrieval is considered empty -> "not found" without the LLM.
-    min_rerank_score: float = 0.02
+    # 0.02 let weakly related articles through; effect and limits are recorded in D-024.
+    min_rerank_score: float = 0.2
     min_confidence: float = 0.35
     relative_floor: float = 0.15  # keep search hits scoring >= 15% of the best one
     max_context_chars: int = 1500
@@ -252,6 +253,10 @@ def _parse_json(text: str) -> dict[str, Any]:
         return {}
 
 
+def best_rerank_score(res: RetrievalResult) -> float:
+    return max((a.score for a in res.articles if a.via == "search"), default=0.0)
+
+
 class AnswerService:
     def __init__(
         self, retriever: Retriever, llm: LLMProvider, config: GenerationConfig | None = None
@@ -288,7 +293,7 @@ class AnswerService:
         if not search:
             return True
         if res.debug.get("reranked"):
-            return max(a.score for a in search) < self.config.min_rerank_score
+            return best_rerank_score(res) < self.config.min_rerank_score
         return False
 
     # --------------------------------------------------------------- prompting

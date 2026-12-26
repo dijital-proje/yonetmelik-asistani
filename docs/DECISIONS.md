@@ -219,3 +219,19 @@ Alternatif: en az bir insan etiketleyici eklemek. Zaman bulunursa önce rastgele
    sayılıyordu. Ham ölçü korunup yanına `sayi_uydurma_net` eklendi. 25–26 Aralık sonuçlarında bu sütun kayıtlı cevaplardan
    hesaplandı; aynı yöntemle ham ölçünün birebir yeniden üretildiği kontrol edildi.
 Sonuç: doğrulama katmanının uydurmayı azalttığı yönündeki ön bulgu geri çekildi.
+
+## D-024 · "Bulunamadı" eşiği 0,02 → 0,20 (M10, 2026-12-26)
+AR-5'te yanlış cevaplanan 4 cevapsız soruda en iyi reranker puanı 0,09'un altındaydı, ama 0,02 eşiğini geçtiği için cevap
+üretiliyordu. Eşik 0,20 yapıldı; altında LLM çağrılmadan "bulunamadı" denir. Eşik bu sorulara bakılarak seçildiği için
+seçimde görülmemiş ("ayrılmış") sorular ayrı ölçüldü (`mevzuatai eval ret` → `eval/results/2026-12-26_ret_esigi/`):
+
+| Sorular | Doğru ret, eski | Doğru ret, yeni | Eşikte yanlış ret |
+|---|---|---|---|
+| geliştirme (22 cevapsız, 90 cevaplanabilir) | 17 | 21 | 0 |
+| **ayrılmış** (32 cevapsız, 208 cevaplanabilir) | 28 | **28** | 0 |
+
+**Sonuç:** değişiklik zararsız, ama ayrılmış sorularda **doğru ret oranını artırmadı**. Orada eşiğin yeni yakaladığı 4 soruyu
+LLM zaten reddediyordu; kazanç yalnızca LLM çağrısının atlanması. Kalan 5 yanlış cevabın puanı 0,26–0,65 arasında.
+Alternatif: eşiği daha da yükseltmek. 0,30'da en düşük puanlı cevaplanabilir soru (0,297) kaybedilir ve hatalar yine
+bitmez; ayrıca eşik ayrılmış sorulara göre ayarlanmış olur. Reddedildi. Kalan hatalar için "kaynak bu soruyu yanıtlıyor mu"
+denetimi gerekir; yapılmadı.
