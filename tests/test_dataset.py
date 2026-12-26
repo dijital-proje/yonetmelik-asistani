@@ -8,7 +8,15 @@ import pytest
 from mevzuatai.core.interfaces import ChatMessage
 from mevzuatai.core.models import Article, DocType, Document, Edge, EdgeType, ParsedDocument
 from mevzuatai.eval.dataset_gen import DraftGenerator, eligible_articles, generate
-from mevzuatai.eval.labeling import agreement, cohens_kappa, finalize, label_interactive
+from mevzuatai.eval.label_page import build_page
+from mevzuatai.eval.labeling import (
+    agreement,
+    ar4_finalize,
+    cohens_kappa,
+    finalize,
+    finalize_ai,
+    label_interactive,
+)
 from mevzuatai.graph.store import InMemoryGraphStore
 
 LONG = "Öğrenciler bu programda azami yedi yıl içinde öğrenimlerini tamamlamak zorundadır. " * 4
@@ -49,6 +57,67 @@ def test_agreement_and_finalize(tmp_path: Path) -> None:
     assert rows["q0"]["dogrulandi"] and rows["q3"]["soru"] == "düzeltilmiş"
     assert rows["q1"]["dogrulandi"] is False  # unresolved disagreement stays unverified
     assert "q2" not in rows
+
+
+def _write(p: Path, rows: list[dict]) -> None:
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+
+def test_different_corrections_need_adjudication(tmp_path: Path) -> None:
+    draft, labels = tmp_path / "d.jsonl", tmp_path / "labels"
+    _write(draft, [{"id": "q0", "soru": "s", "tip": "tek_madde", "dogrulandi": False}])
+    fix = {"id": "q0", "karar": "duzelt", "tip": "tek_madde"}
+    _write(labels / "A.jsonl", [fix | {"soru": "bir"}])
+    _write(labels / "B.jsonl", [fix | {"soru": "iki"}])
+    out = tmp_path / "f.jsonl"
+    assert finalize(draft, labels, "A", "B", out) == {"etiketsiz_veya_cozulmemis": 1}
+    assert len(agreement(labels, "A", "B")["uyusmazlik"]) == 1
+
+
+def test_ai_labels_never_count_as_human_verification(tmp_path: Path) -> None:
+    draft, labels, out = tmp_path / "d.jsonl", tmp_path / "l.jsonl", tmp_path / "yz.jsonl"
+    _write(draft, [{"id": f"q{i}", "soru": "s", "tip": "tek_madde"} for i in range(4)])
+    _write(
+        labels,
+        [
+            {"id": "q0", "karar": "kabul", "tip": "tek_madde"},
+            {"id": "q1", "karar": "duzelt", "tip": "cok_madde", "soru": "yeni"},
+            {"id": "q2", "karar": "ret", "tip": "tek_madde"},
+        ],
+    )
+    assert finalize_ai(draft, labels, out) == {"kabul": 1, "duzelt": 1, "ret": 1, "etiketsiz": 1}
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    assert [r["id"] for r in rows] == ["q0", "q1"]
+    assert rows[1]["soru"] == "yeni" and rows[1]["tip"] == "cok_madde"
+    assert all(r["dogrulandi"] is False and r["etiketleyen"] == "yapay_zeka" for r in rows)
+
+
+def test_ar4_finalize_writes_only_agreed_or_adjudicated_labels(tmp_path: Path) -> None:
+    pairs, labels = tmp_path / "p.jsonl", tmp_path / "labels"
+    _write(pairs, [{"id": f"q{i}", "ust": "u", "alt": "a", "etiket": None} for i in range(4)])
+    assert ar4_finalize(pairs, labels, "A", "B") == {"n": 0}
+    for name, vals in (("A", [True, False, True, None]), ("B", [True, False, False, None])):
+        _write(labels / f"ar4_{name}.jsonl", [{"id": f"q{i}", "etiket": v} for i, v in enumerate(vals)])  # fmt: skip
+    r = ar4_finalize(pairs, labels, "A", "B")
+    assert r["cozulmemis"] == ["q2", "q3"] and r["uyum_orani"] == 0.75
+    _write(labels / "ar4_adjudication.jsonl", [{"id": "q2", "etiket": False}])
+    ar4_finalize(pairs, labels, "A", "B")
+    assert [json.loads(x)["etiket"] for x in pairs.read_text().splitlines()] == [
+        True, False, False, None,
+    ]  # fmt: skip
+
+
+def test_label_page_is_self_contained_and_hides_existing_labels(tmp_path: Path) -> None:
+    draft, pairs, out = tmp_path / "d.jsonl", tmp_path / "p.jsonl", tmp_path / "x.html"
+    _write(draft, [{"id": "q0", "soru": "</script><b>", "kaynak_maddeler": ["yok:md1"]}])
+    _write(pairs, [{"id": "q1", "ust": "u", "alt": "a", "etiket": True}])
+    assert build_page(draft, pairs, [], out)["eksik_madde"] == 3
+    html = out.read_text("utf-8")
+    assert html.count("</script>") == 2 and "__VERI__" not in html
+    blob = html.split('type="application/json">')[1].split("</script>")[0]
+    data = json.loads(blob)
+    assert data["sorular"][0]["soru"] == "</script><b>" and "etiket" not in data["ciftler"][0]
 
 
 def test_label_interactive_resumable(tmp_path: Path) -> None:

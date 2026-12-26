@@ -1,0 +1,23 @@
+{
+ "deney": "AR-2",
+ "embedders": [
+  "BAAI/bge-m3",
+  "intfloat/multilingual-e5-large"
+ ],
+ "base": {
+  "strategy": "article",
+  "embedder": "BAAI/bge-m3",
+  "dense": true,
+  "sparse": true,
+  "rerank": true,
+  "citation_expansion": false,
+  "synonyms": true,
+  "date_filter": true,
+  "top_k_dense": 40,
+  "top_k_sparse": 40,
+  "rerank_candidates": 24,
+  "final_k": 8,
+  "max_expansion": 4
+ },
+ "veri": "784d828c5514b058"
+}

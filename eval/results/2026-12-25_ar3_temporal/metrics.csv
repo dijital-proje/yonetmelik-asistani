@@ -1,0 +1,3 @@
+varyant,alt_kume,n,recall@5,mrr,degisiklik_uyarisi_orani
+tarih filtresi kapalı,yapay_zeka,44,0.9886363636363636,0.946969696969697,0.0
+tarih filtresi açık,yapay_zeka,44,0.9886363636363636,0.9621212121212122,0.9772727272727273

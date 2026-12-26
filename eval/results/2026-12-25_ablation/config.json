@@ -1,0 +1,14 @@
+{
+ "deney": "Ablation",
+ "adimlar": [
+  "temel (fixed, dense)",
+  "+madde bölütleme",
+  "+hibrit",
+  "+eşanlamlılar",
+  "+reranker",
+  "+atıf genişletme"
+ ],
+ "n_gen": 40,
+ "ornekleme": "tabakali-v1",
+ "veri": "784d828c5514b058"
+}
