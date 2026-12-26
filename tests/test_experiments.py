@@ -280,6 +280,6 @@ def test_refusal_threshold_is_scored_on_held_out_questions(
     rows = [x.split(",") for x in (d / "metrics.csv").read_text("utf-8").splitlines()[1:]]
     got = {(r[0], r[1], r[2]): (r[3], r[4]) for r in rows}
     assert got[("eşik 0.02", "ayrılmış", "cevapsız")] == ("2", "0")
-    assert got[("eşik 0.2", "ayrılmış", "cevapsız")] == ("2", "1")
-    assert got[("eşik 0.2", "ayrılmış", "cevaplanabilir")] == ("2", "1")
-    assert got[("eşik 0.2", "geliştirme", "cevaplanabilir")] == ("1", "0")
+    assert got[("eşik 0.4", "ayrılmış", "cevapsız")] == ("2", "1")
+    assert got[("eşik 0.4", "ayrılmış", "cevaplanabilir")] == ("2", "1")
+    assert got[("eşik 0.4", "geliştirme", "cevaplanabilir")] == ("1", "0")

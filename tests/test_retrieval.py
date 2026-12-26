@@ -292,3 +292,41 @@ def test_citation_expansion_stays_within_the_chosen_university() -> None:
     got = [a.document.id for a in r.retrieve("x", {"university": "Fırat Üniversitesi"}).articles]
     assert got == ["yok", "firat"]
     assert [a.document.id for a in r.retrieve("x").articles] == ["yok"]
+
+
+def test_quote_units_split_long_paragraphs_without_losing_meaning() -> None:
+    from mevzuatai.retrieval.quotes import quote_units
+
+    filler = "Bu açıklama yalnızca fıkrayı uzatmak için yazılmıştır ve kural içermez. " * 7
+    clauses = "(6) Harf notları şöyle tanımlanır:\na) CC alan dersi başarmış sayılır.\nb) D notu devamsızlara verilir.\nc) " + filler  # fmt: skip
+    leave = (
+        "(1) " + "İzin bir ara verme durumudur ve birim onayıyla verilir. " * 8
+        + "İzin en çok dört yarıyıldır. Ancak hastalıkta daha uzun olabilir."
+    )  # fmt: skip
+    a = Article(id="f:md1", document_id="f", number="1", text="x", paragraphs=[
+        Paragraph(number=3, text="(3) Katkı % 40’tan az, % 60’tan fazla olamaz."),
+        Paragraph(number=6, text=clauses), Paragraph(number=1, text=leave)])  # fmt: skip
+    units = {(u.para, u.text) for u in quote_units(a)}
+    assert ("3", "Katkı % 40’tan az, % 60’tan fazla olamaz.") in units
+    assert ("6/b. b", "Harf notları şöyle tanımlanır: b) D notu devamsızlara verilir.") in units
+    texts = [t for _, t in units]
+    assert "İzin en çok dört yarıyıldır. Ancak hastalıkta daha uzun olabilir." in texts
+    assert "İzin en çok dört yarıyıldır." not in texts  # never without its exception
+
+
+def test_only_university_articles_get_rule_scores() -> None:
+    class Rerank:
+        name = "fake"
+
+        def score(self, query: str, passages: Sequence[str]) -> list[float]:
+            return [0.9 if "firat kuralıdır" in p and "\n(1)" not in p else 0.3 for p in passages]
+
+    docs = _uni_docs()
+    r = Retriever(RetrievalConfig(dense=False, citation_expansion=False),
+                  FakeStore([], ["yok:md1", "firat:md1"]), ArticleRegistry(docs), reranker=Rerank())  # fmt: skip
+    got = r.retrieve("x", {"university": "Fırat Üniversitesi"}).articles
+    assert [(a.document.id, a.score, len(a.rules)) for a in got] == [
+        ("firat", 0.9, 1),
+        ("yok", 0.3, 0),
+    ]
+    assert got[0].rules[0][1].text == "Ara sınavın başarı notuna katkısı firat kuralıdır."

@@ -134,7 +134,8 @@ def test_not_found_paths() -> None:
     # 3b) weakly related article (score 0.09): refused, a clear match is not
     llm = FakeLLM("Azami süre yedi yıldır [K1].")
     assert _svc(llm, arts=[_ra("1", score=0.09)]).answer("?").not_found and llm.calls == []
-    assert not _svc(llm, arts=[_ra("1", score=0.3)]).answer("?").not_found
+    assert _svc(llm, arts=[_ra("1", score=0.39)]).answer("?").not_found and llm.calls == []
+    assert not _svc(llm, arts=[_ra("1", score=0.41)]).answer("?").not_found
     # 4) every sentence rejected by the verifier
     llm = FakeLLM("Uydurma [K1].", judge={"sonuclar": [{"no": 1, "destekleniyor": False}]})
     assert _svc(llm).answer("?").not_found
@@ -365,3 +366,62 @@ def test_official_term_is_explained_to_the_model() -> None:
     llm = FakeLLM("Her ders için en az bir ara sınav yapılır [K1].")
     AnswerService(Retr([_midterm()]), llm).answer("vize sayısı?")  # type: ignore[arg-type]
     assert "SORU: vize sayısı? (vize = ara sınav)" in llm.calls[0][1].content
+
+
+def _rule_hit(
+    score: float, rules: list[tuple[float, str, str]], layer: int = 3
+) -> RetrievedArticle:
+    from mevzuatai.retrieval.quotes import QuoteUnit
+
+    r = _ra("33", layer=layer, score=score)
+    r.document.short_name = "Fırat Yön."
+    r.rules = [(s, QuoteUnit(p, t)) for s, p, t in rules]
+    return r
+
+
+def test_matching_university_rule_is_quoted_without_the_model() -> None:
+    last = "Tekrarlanan derste öğrencinin aldığı en son not geçerlidir."
+    hit = _rule_hit(0.98, [(0.98, "1", last), (0.2, "2", "Başka kural.")])
+    hit.warnings.append("referans_tarihinden_sonra_degismis")
+    noise = _ra("40", layer=1, score=0.45, doc_type=DocType.KANUN)
+    llm = FakeLLM("Not değişmez [K1].")
+    a = _svc(llm, arts=[noise, hit]).answer("Dersi tekrar alırsam?", profile={"entry_year": 2020})
+    assert a.answer == f"Yönetmelikteki kural: “{last}” [Fırat Yön., md. 33/f. 1]"
+    assert llm.calls == [] and a.cited == ["d3:md33"] and not a.not_found
+    assert [s["article_id"] for s in a.sources] == ["d3:md33"]  # the weak national hit is dropped
+    assert a.sources[0]["cited_text"] == last and "giriş yılınızdan sonra" in a.warnings[0]
+    events = list(_svc(llm, arts=[noise, hit]).stream("Dersi tekrar alırsam?"))
+    assert [e["type"] for e in events] == ["sources", "final"]
+    assert last in events[-1]["answer"]["answer"]
+    # Two equally relevant rules are both quoted; at most two.
+    two = _rule_hit(0.99, [(0.99, "3", "Sıfır alır."), (0.98, "1", "Soruşturma açılır."), (0.97, "2", "X.")])  # fmt: skip
+    got = _svc(llm, arts=[two]).answer("Kopya?").answer
+    assert "Sıfır alır." in got and "Soruşturma açılır." in got and "X." not in got
+
+
+def test_rule_is_not_quoted_when_unsure_or_when_national_law_fits_better() -> None:
+    ok = "Azami süre yedi yıldır [K1]."
+    for arts in (
+        [_rule_hit(0.45, [(0.45, "1", "Zayıf kural.")])],
+        [_rule_hit(0.6, [(0.6, "1", "Kural.")]), _ra("44", layer=1, score=0.95, doc_type=DocType.KANUN)],
+    ):  # fmt: skip
+        llm = FakeLLM(ok, judge={"sonuclar": [{"no": 1, "destekleniyor": True}]})
+        assert "Yönetmelikteki kural" not in _svc(llm, arts=arts).answer("?").answer
+        assert llm.calls
+
+
+def test_own_reference_is_ignored_by_the_number_check_but_others_are_not() -> None:
+    from mevzuatai.generation.answer import without_own_reference
+
+    art = _ra("12").article
+    assert "12" not in without_own_reference("Md. 12, f.1 uyarınca 240 kredi gerekir.", art, "1")
+    assert "12" not in without_own_reference("12. maddesine göre 240 kredi gerekir.", art, "1")
+    assert "240" in without_own_reference("Md. 12, f.1 uyarınca 240 kredi gerekir.", art, "1")
+    assert "13" in without_own_reference("Md. 13 uyarınca 240 kredi gerekir.", art, "1")
+    assert "12 kredi" in without_own_reference("En az 12 kredi gerekir.", art, "1")
+
+
+def test_repeated_sentence_is_said_once() -> None:
+    svc = _svc(FakeLLM("x"))
+    checks, _ = svc._check("Süre yedi yıldır [K1]. Süre yedi yıldır [K1, f.1].", [_ra("44")])
+    assert len(checks) == 1

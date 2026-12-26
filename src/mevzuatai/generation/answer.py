@@ -14,6 +14,7 @@ from itertools import pairwise
 from typing import Any
 
 from mevzuatai.core.interfaces import ChatMessage, LLMProvider
+from mevzuatai.core.models import UNIVERSITY_LAYER, Article
 from mevzuatai.core.text import fold
 from mevzuatai.generation.prompts import (
     JUDGE_SYSTEM,
@@ -21,6 +22,7 @@ from mevzuatai.generation.prompts import (
     SYSTEM_PROMPT,
     USER_TEMPLATE,
 )
+from mevzuatai.retrieval.quotes import QuoteUnit
 from mevzuatai.retrieval.retriever import RetrievalResult, RetrievedArticle, Retriever
 
 log = logging.getLogger(__name__)
@@ -57,9 +59,13 @@ class GenerationConfig:
     repair: bool = True
     # Reranker scores are probabilities (sentence-transformers applies a sigmoid). If the best
     # search hit is below this, retrieval is considered empty -> "not found" without the LLM.
-    # 0.02 let weakly related articles through; effect and limits are recorded in D-024.
-    min_rerank_score: float = 0.2
+    # 0.02, then 0.2 let weakly related articles through; see D-024 and D-026.
+    min_rerank_score: float = 0.4
+    # A university rule that matches the question this well is quoted verbatim, without the LLM.
+    quote: bool = True
+    min_quote_score: float = 0.5
     min_confidence: float = 0.35
+    local_floor: float = 0.5  # the same, when a university rule is the best hit
     relative_floor: float = 0.15  # keep search hits scoring >= 15% of the best one
     max_context_chars: int = 1500
     max_sources: int = 6
@@ -256,6 +262,15 @@ def rule_supported(sentence: str, source_text: str, min_overlap: float = 0.6) ->
     return len(toks & set(tokenize(src))) / len(toks) >= min_overlap
 
 
+def without_own_reference(sentence: str, article: Article, para: str | None) -> str:
+    """Drop "md. 12, f.1" / "12. maddesine" when it names the cited place itself: these numbers
+    are not in the paragraph text. Any other article number stays and must be in the source."""
+    n = re.escape(str(article.number))
+    f = rf"(?:\s*[,/]?\s*(?:f\.|fıkra)\s*{re.escape(para)}\b)?" if para else ""
+    out = re.sub(rf"\b(?:md\.?|madde)\s*{n}\b(?!\s*[-/]\s*\d){f}", " ", sentence, flags=re.I)
+    return re.sub(rf"\b{n}\s*(?:\.|['’]?[iıuü]?nc[iıuü])\s*madde\w*", " ", out, flags=re.I)
+
+
 def _rule_match(s: SentenceCheck, sources: list[RetrievedArticle]) -> tuple[int, str | None] | None:
     """(source no, paragraph label) of the first span that rule-supports the sentence.
 
@@ -265,12 +280,13 @@ def _rule_match(s: SentenceCheck, sources: list[RetrievedArticle]) -> tuple[int,
     for k in s.sources:
         art = sources[k - 1].article
         if not art.paragraphs:
-            if rule_supported(s.text, art.text):
+            if rule_supported(without_own_reference(s.text, art, None), art.text):
                 return k, None
             continue
         for p in art.paragraphs:
-            if rule_supported(s.text, p.text):
-                return k, p.label or str(p.number)
+            label = p.label or str(p.number)
+            if rule_supported(without_own_reference(s.text, art, label), p.text):
+                return k, label
     return None
 
 
@@ -344,6 +360,11 @@ class AnswerService:
         expansions fill at most two slots); ordering by hierarchy puts the governing rule first.
         """
         search = sorted((a for a in res.articles if a.via == "search"), key=lambda a: -a.score)
+        if search and res.debug.get("reranked") and search[0].document.layer >= UNIVERSITY_LAYER:
+            # The university's own rule answers this: weaker national hits (often expired
+            # transitional articles) and their citations only confuse a small model.
+            keep = [a for a in search if a.score >= self.config.local_floor * search[0].score]
+            return keep[: self.config.max_sources]
         if search and res.debug.get("reranked"):
             top = search[0].score
             search = [
@@ -363,6 +384,84 @@ class AnswerService:
         if res.debug.get("reranked"):
             return best_rerank_score(res) < self.config.min_rerank_score
         return False
+
+    def _quotes(self, res: RetrievalResult) -> list[tuple[RetrievedArticle, float, QuoteUnit]]:
+        """The rule(s) of the chosen university that answer the question by themselves."""
+        search = [a for a in res.articles if a.via == "search"]
+        if not self.config.quote or not res.debug.get("reranked") or not search:
+            return []
+        rules = sorted(
+            ((a, s, u) for a in search for s, u in a.rules), key=lambda x: (-x[1], x[0].article.id)
+        )
+        national = max((a.score for a in search if not a.rules), default=0.0)
+        if not rules or rules[0][1] < max(self.config.min_quote_score, 0.8 * national):
+            return []
+        first = rules[0]
+        # A second rule only if it is just as relevant and says something else.
+        more = [
+            r
+            for r in rules[1:]
+            if r[1] >= max(0.8, 0.95 * first[1])
+            and r[2].text not in first[2].text
+            and first[2].text not in r[2].text
+        ]
+        return [first, *more[:1]]
+
+    def _quoted_answer(
+        self,
+        question: str,
+        res: RetrievalResult,
+        quotes: list[tuple[RetrievedArticle, float, QuoteUnit]],
+        level: str | None,
+        timings: dict[str, int],
+    ) -> Answer:
+        parts, checks = [], []
+        cited: dict[str, tuple[RetrievedArticle, list[str]]] = {}
+        for k, (r, _, u) in enumerate(quotes, 1):
+            parts.append(f"“{u.text}” [{citation_label(r, u.para)}]")
+            checks.append(SentenceCheck(u.text, [k], True, "alıntı", u.para))
+            cited.setdefault(r.article.id, (r, []))[1].append(u.text)
+        others = [r for r in self._select_sources(res) if r.article.id not in cited]
+        text = "Yönetmelikteki kural: " + "\n\n".join(parts)
+        arts = [r for r, _ in cited.values()]
+        return Answer(
+            question=question,
+            answer=text,
+            raw_answer="",
+            sources=[self._source_dict(r, True, "\n".join(t)) for r, t in cited.values()]
+            + [self._source_dict(r, False) for r in others],
+            cited=list(cited),
+            confidence=0.6 + 0.4 * min(1.0, quotes[0][1]),
+            not_found=False,
+            warnings=self._source_warnings(arts, level),
+            sentences=checks,
+            llm="alıntı (dil modeli kullanılmadı)",
+            timings=timings,
+            retrieval_debug=res.debug,
+        )
+
+    @staticmethod
+    def _source_warnings(cited: list[RetrievedArticle], level: str | None) -> list[str]:
+        warnings = []
+        other = sorted(
+            {
+                LEVEL_TR.get(x, x)
+                for r in cited
+                if level and r.document.student_levels and level not in r.document.student_levels
+                for x in r.document.student_levels
+            }
+        )
+        if other:
+            warnings.append(
+                f"Seçtiğiniz program türü ({LEVEL_TR.get(str(level), level)}) için hüküm bulunamadı. "
+                f"Bu cevaptaki kural şu düzey için geçerli: {', '.join(other)}."
+            )
+        if any("referans_tarihinden_sonra_degismis" in r.warnings for r in cited):
+            warnings.append(
+                "Atıf yapılan maddelerden en az biri giriş yılınızdan sonra değişmiş. Önceki metin sistemde "
+                "yok; size hangi hükmün uygulanacağını (geçiş hükümleri) öğrenci işlerine sorun."
+            )
+        return warnings
 
     # --------------------------------------------------------------- prompting
     def _messages(
@@ -394,8 +493,13 @@ class AnswerService:
         self, raw_answer: str, sources: list[RetrievedArticle]
     ) -> tuple[list[SentenceCheck], str | None]:
         """Split a draft into sentences, verify them and fix citation paragraphs."""
-        sentences = []
+        sentences: list[SentenceCheck] = []
+        said: set[str] = set()
         for s in split_sentences(raw_answer):
+            plain = " ".join(re.findall(r"\w+", fold(TAG_RE.sub(" ", s))))
+            if plain in said:
+                continue  # the model repeated itself
+            said.add(plain)
             tags = [int(m.group(1)) for m in TAG_RE.finditer(s)]
             tags = [k for k in dict.fromkeys(tags) if 1 <= k <= len(sources)]
             sentences.append(SentenceCheck(text=s, sources=tags, supported=None if tags else False,
@@ -511,6 +615,8 @@ class AnswerService:
             return self._not_found(question, sources, timings, res, reason="getirme boş/ilgisiz")
 
         if raw_answer is None:
+            if quotes := self._quotes(res):
+                return self._quoted_answer(question, res, quotes, level, timings)
             raw_answer = self.llm.complete(
                 self._messages(question, sources, profile, res.debug.get("official_terms")),
                 temperature=0.0,
@@ -589,24 +695,7 @@ class AnswerService:
                 f"Çelişki uyarısı: {conflict} Üst norm (Kanun > Yönetmelik > Yönerge) esas alınmalıdır."
             )
         cited_sources = [sources[k - 1] for k in used]
-        other = sorted(
-            {
-                LEVEL_TR.get(x, x)
-                for r in cited_sources
-                if level and r.document.student_levels and level not in r.document.student_levels
-                for x in r.document.student_levels
-            }
-        )
-        if other:
-            warnings.append(
-                f"Seçtiğiniz program türü ({LEVEL_TR.get(str(level), level)}) için hüküm bulunamadı. "
-                f"Bu cevaptaki kural şu düzey için geçerli: {', '.join(other)}."
-            )
-        if any("referans_tarihinden_sonra_degismis" in r.warnings for r in cited_sources):
-            warnings.append(
-                "Atıf yapılan maddelerden en az biri giriş yılınızdan sonra değişmiş. Önceki metin sistemde "
-                "yok; size hangi hükmün uygulanacağını (geçiş hükümleri) öğrenci işlerine sorun."
-            )
+        warnings += self._source_warnings(cited_sources, level)
         return Answer(
             question=question,
             answer=text,
@@ -675,7 +764,7 @@ class AnswerService:
         sources = self._select_sources(res)
         yield {"type": "sources", "sources": [self._source_dict(r, False) for r in sources]}
         draft = ""
-        if not self._retrieval_empty(res):
+        if not self._retrieval_empty(res) and not self._quotes(res):
             for chunk in self.llm.stream(
                 self._messages(
                     question,

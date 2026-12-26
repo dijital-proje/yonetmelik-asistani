@@ -112,7 +112,7 @@ Cevap cümlelere bölünür. Bir cümledeki bütün sayılar atıf yapılan fık
 cümle kabul edilir; kalanlar aynı modele hakem olarak sorulur. Dil modelinin hakemliğinde yanlılıklar ve sınırlı akıl yürütme bilinen
 sorunlardır [14]; önce kural uygulanmasının nedeni budur. Desteklenmeyen cümle çıkarılır, gerekirse cevap bir kez yeniden üretilir.
 
-En iyi reranker puanı 0,20'nin altındaysa ya da model kaynakta cevap bulamazsa sistem "Mevzuatta bu konuda hüküm bulunamadı" der.
+En iyi reranker puanı 0,40'ın altındaysa ya da model kaynakta cevap bulamazsa sistem "Mevzuatta bu konuda hüküm bulunamadı" der.
 
 ## 4. Sistem
 
@@ -194,7 +194,8 @@ ilan tarihlerini ders programı tarihi gibi verdi. Cümle kaynakta geçtiği iç
 | **Seçimde görülmemiş (32)** | 28 doğru ret | **28 doğru ret** |
 
 Yeni eşik 298 cevaplanabilir sorunun hiçbirini reddetmedi, ama görülmemiş sorularda iyileşme de sağlamadı. İlk satırdaki artış, eşik o sorulara
-bakılarak seçildiği için kanıt sayılmaz. Joren ve arkadaşlarının [4] "yeterli bağlam" yaklaşımı bu sorunun doğal devamıdır.
+bakılarak seçildiği için kanıt sayılmaz. Eşik daha sonra Fırat Üniversitesi denemesinde 0,40'a yükseltildi: aynı 54 cevapsız sorunun 52'si
+reddedildi, 298 cevaplanabilir sorudan biri de cevapsız kaldı. Bu değer aynı sorulara bakılarak seçildiği için bağımsız bir ölçüm değildir. Joren ve arkadaşlarının [4] "yeterli bağlam" yaklaşımı bu sorunun doğal devamıdır.
 
 ## 6. Dijital dönüşüm katkısı
 

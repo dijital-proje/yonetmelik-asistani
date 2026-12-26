@@ -65,7 +65,7 @@ Docker 29.10, Ollama + `qwen2.5:7b`. Temiz klondan `uv sync --extra ml` → inge
 - 1 belge (2025-26 katkı payı CB kararı, Resmî Gazete PDF'i) taranmış görüntü; OCR uygulandı (ortalama güven %93).
 - Docker `api` imajı: 2026-12-18'de torch Linux'ta CPU indeksinden kuruluyor (a5b8cda, derleme ~4 dk). Geliştirme ve demo host'ta (API 8000, web 5173, Metal GPU) yapılıyor.
 - **Qdrant sürüm farkı:** istemci 1.20 (Dependabot #15), sunucu imajı `qdrant/qdrant:v1.12.4`. Her bağlantıda uyumluluk uyarısı çıkıyor; M10'da sorun görülmedi. `docker-compose.yml`'deki imaj güncellenmeli ya da istemci `<1.13` ile sabitlenmeli.
-- **Cevapsız sorular:** eşik 0,20 yapıldı (D-024). Görülmemiş 32 cevapsız sorunun 4'ü hâlâ ilgisiz maddeyle cevaplanıyor; eşik bunları çözmüyor, "kaynak soruyu yanıtlıyor mu" denetimi gerekir.
+- **Cevapsız sorular:** eşik 0,20 (D-024), sonra 0,40 yapıldı (D-026). 54 cevapsız sorunun 2'si hâlâ ilgisiz maddeyle cevaplanıyor; "kaynak soruyu yanıtlıyor mu" denetimi gerekir.
 - **Arama:** hibrit aramanın katkısı gösterilemedi; eşanlamlılar reranker'sız MRR'yi iki sette de düşürüyor. `config/synonyms.yaml` gözden geçirilmeli.
 - `data/manifest.jsonl` ham dosya yollarını mutlak tutuyor (`/Users/<kişi>/…`). Temiz klonda artık sahte yeni sürüm oluşmuyor (D-019), ama her makinede `ingest` yolları kendi diskine göre yeniden yazar; bu satırlar commit'lenmemeli. Kalıcı çözüm: yolları `data/` göreli tutmak.
-- **Fırat Üniversitesi (D-025):** kod hazır. Kurulum ve ölçüm: `bash scripts/firat_ekle.sh`. Sonuçlar gelince rapora ve demo senaryosuna işlenecek. Fakülte belgeleri `config/sources.yaml` içinde hâlâ `TODO`.
+- **Fırat Üniversitesi (D-025):** kod hazır. Kurulum: `bash scripts/firat_ekle.sh`. Son düzeltmelerin (D-026) ölçümü: `bash scripts/firat_test.sh`. Sonuçlar gelince rapora ve demo senaryosuna işlenecek. Fakülte belgeleri `config/sources.yaml` içinde hâlâ `TODO`.

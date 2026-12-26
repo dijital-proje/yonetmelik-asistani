@@ -28,8 +28,10 @@ from mevzuatai.core.models import (
 from mevzuatai.core.text import fold
 from mevzuatai.index.chunking import header
 from mevzuatai.index.sparse import BM25SparseEncoder
+from mevzuatai.retrieval.quotes import QuoteUnit, quote_units
 
 RRF_K = 60
+QUOTED_ARTICLES = 3  # best university articles whose single rules are scored too
 
 
 @dataclass
@@ -63,6 +65,7 @@ class RetrievedArticle:
     chunk_ids: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     passage: str | None = None  # best-matching chunk text (without its header line)
+    rules: list[tuple[float, QuoteUnit]] = field(default_factory=list)  # best first
 
     @property
     def norm_rank(self) -> int:
@@ -254,6 +257,7 @@ class Retriever:
         chunk_order = sorted(fused, key=lambda c: -fused[c])
         debug["candidates"] = len(chunk_order)
 
+        rules: dict[str, list[tuple[float, QuoteUnit]]] = {}
         # Article aggregation (best chunk per article).
         art_scores: dict[str, float] = {}
         art_chunks: dict[str, list[str]] = {}
@@ -277,6 +281,10 @@ class Retriever:
             art_scores = dict(zip(cands, scores, strict=True))
             ranked = sorted(cands, key=lambda a: -art_scores[a])
             debug["reranked"] = len(cands)
+            rules = self._score_rules(expanded, ranked)
+            for aid, scored in rules.items():
+                art_scores[aid] = max(art_scores[aid], scored[0][0])
+            ranked = sorted(cands, key=lambda a: -art_scores[a])
 
         results: list[RetrievedArticle] = []
         for aid in ranked[: cfg.final_k]:
@@ -290,6 +298,7 @@ class Retriever:
                     art_scores[aid],
                     chunk_ids=chunks,
                     passage=best.split("\n", 1)[-1] if best else None,
+                    rules=rules.get(aid, []),
                 )
             )
 
@@ -301,6 +310,34 @@ class Retriever:
             if ref and r.article.valid_from and _date_int(r.article.valid_from) > ref:
                 r.warnings.append("referans_tarihinden_sonra_degismis")
         return RetrievalResult(query, expanded, results, debug)
+
+    def _score_rules(
+        self, query: str, ranked: list[str]
+    ) -> dict[str, list[tuple[float, QuoteUnit]]]:
+        """Score every single rule of the best university articles. One such article holds many
+        unrelated rules, so its overall score says little about the rule that was asked for."""
+        assert self.reranker is not None
+        pairs: list[tuple[str, QuoteUnit]] = []
+        passages: list[str] = []
+        local = [a for a in ranked if self._is_local(a)][:QUOTED_ARTICLES]
+        for aid in local:
+            doc, art = self.registry.get(aid)  # type: ignore[misc]
+            title = f" – {art.title}" if art.title else ""
+            for u in quote_units(art):
+                pairs.append((aid, u))
+                passages.append(f"{doc.short_name}, md. {art.display_number}{title}\n{u.text}")
+        if not pairs:
+            return {}
+        out: dict[str, list[tuple[float, QuoteUnit]]] = {}
+        for (aid, u), s in zip(pairs, self.reranker.score(query, passages), strict=True):
+            out.setdefault(aid, []).append((float(s), u))
+        for scored in out.values():
+            scored.sort(key=lambda x: -x[0])
+        return out
+
+    def _is_local(self, aid: str) -> bool:
+        hit = self.registry.get(aid)
+        return hit is not None and hit[0].layer >= UNIVERSITY_LAYER
 
     def _expand(self, results: list[RetrievedArticle], f: dict[str, Any]) -> list[RetrievedArticle]:
         assert self.graph is not None

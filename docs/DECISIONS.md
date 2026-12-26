@@ -264,3 +264,22 @@ Alternatif: bütün üniversiteleri eklemek. Her birinin güncel metnini bulup d
 4. **Dayanaksız kalan cümle:** önceki cümlesi silinen "… için de aynı miktar geçerlidir" türü cümleler de silinir.
 5. **Arayüz:** kaynak kartı, cevabın dayandığı fıkrayı aynen gösterir.
 Düzeltmeler bu 20 soruya bakılarak yapıldığı için sonuç, önceden görülmemiş 20 + 8 yeni soruyla (`firat_ayrilmis_*`) ölçülür.
+
+## D-026 · Üniversite kuralını aynen alıntılama ve 0,40 eşiği (2026-12-26)
+D-025 düzeltmelerinden sonraki ölçümde cevaplar tek tek okundu (`2026-12-26_firat_gelistirme`, `2026-12-26_firat_ayrilmis`).
+**Görülmemiş 20 sorunun yalnızca 12'si doğruydu**; 6'sı yanlış ya da yanıltıcı, 2'si yanlış yere "bulunamadı". Görülmemiş 8
+cevapsız sorunun 5'i reddedildi. Okumayı yapay zekâ yaptı, insan kontrolünden geçmedi. Otomatik ölçü (%75 beklenen ifade) bu hataların bir
+kısmını görmez. Çoğu hatada doğru madde bulunmuş, model onu yanlış anlatmış ya da ilgisiz ulusal hükümle karıştırmıştı.
+
+1. **Alıntı:** en iyi 3 üniversite maddesinin her kuralı (fıkra; uzunsa bent ya da cümle) reranker ile ayrıca puanlanır. En iyi
+   kural ≥ 0,50 ise ve ulusal hükümlerden belirgin zayıf değilse cevap, kuralın kendi metnidir; dil modeli çağrılmaz. Neredeyse
+   aynı puanlı ikinci kural da eklenebilir. "Ancak …" ile başlayan istisna, ait olduğu cümleden ayrılmaz.
+2. **Zayıf kaynaklar:** en iyi sonuç üniversite maddesiyse puanı onun yarısının altındaki maddeler ve atıf komşuları modele verilmez.
+3. **Eşik 0,20 → 0,40:** kayıtlı puanlarla hesaplandı. 54 ulusal cevapsız sorunun reddi 49'dan 52'ye çıkar, 298 cevaplanabilir
+   sorudan 1'i (q-0006, 0,297) kaybedilir. D-024'te bu yükseltme reddedilmişti; Fırat sorularında yanlış cevap öğrenciye
+   "bulunamadı"dan daha çok zarar verdiği için karar değişti. Değer **bu sorulara bakılarak** seçildi, bağımsız kanıt değildir.
+4. Aynı cümle iki kez yazılmaz; "md. 12, f.1" gibi kendi maddesini anan sayılar sayı denetimini bozmaz.
+
+**Bedeli:** cevap resmî dildedir, sadeleştirilmez; bir kural başka fıkraya bağlıysa öğrenci kaynak kartını açmalıdır.
+Eski ayrılmış sorular artık görüldüğü için sonuç yeni 20 + 8 soruyla (`firat_ayrilmis2_*`) ölçülür: `bash scripts/firat_test.sh`.
+AR-5 tabloları eski eşikle alınmıştır, değiştirilmedi.

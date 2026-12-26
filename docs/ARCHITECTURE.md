@@ -43,8 +43,10 @@ sequenceDiagram
     API->>R: soru + filtreler
     R->>R: eşanlamlı → dense + BM25 → RRF → reranker → atıf genişletme
     R-->>G: en fazla 8 madde + 4 atıf komşusu
-    alt en iyi reranker puanı < 0,20
+    alt en iyi reranker puanı < 0,40
         G-->>K: "Mevzuatta bu konuda hüküm bulunamadı."
+    else seçilen üniversitenin tek bir kuralı soruyu doğrudan karşılıyor (puan ≥ 0,50)
+        G-->>K: kuralın kendi metni ve atıfı (dil modeli kullanılmaz)
     else
         G->>LLM: en fazla 6 kaynak madde + soru
         LLM-->>K: taslak (akış)
