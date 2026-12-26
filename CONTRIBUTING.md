@@ -4,7 +4,7 @@
 
 ```bash
 cp .env.example .env
-uv sync
+uv sync --extra ml        # yalnızca lint/birim test için `uv sync` yeterli
 uv run pre-commit install
 cd web && npm ci
 ```
