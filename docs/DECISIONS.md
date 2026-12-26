@@ -312,3 +312,8 @@ D-026'daki alıntı yöntemi ulusal mevzuatta üç biçimde denendi. Aynı 60 ce
 - Seçilen üniversitenin ilgili bir maddesi varsa ulusal kural onun yerine alıntılanmaz.
 - Geçici maddeye dayanan cevaba "belirli bir dönemi kapsar" uyarısı eklenir. Eski af maddeleri hâlâ öne çıkabiliyor.
 - Kapatmak için `config/app.yaml` → `national_rules: false`. AR deneyleri modelin yazdığı cevaplarla ölçüldüğü için bu ayarı kullanmaz.
+
+**D-028 bağımsız ölçümü** (`2026-12-26_son_ulusal`, `2026-12-26_son_firat`): görülmemiş 40 kanun ve YÖK sorusunun 37'sinde doğru maddeye atıf var,
+yanlış yere "bulunamadı" yok; 10 cevapsız sorunun 10'u reddedildi. Cevaplar yapay zekâyla tek tek okundu: 35'i tam doğru, 4'ü eksik ya da kısmen
+ilgili, 1'i yanlış ("dikey geçişte not ortalaması etkiler mi" sorusunda modelin yazdığı cevap). Fırat soruları bozulmadı: 60/60 ve 21/21.
+Ana setin soruları maddelerden üretildiği için gerçek öğrenci sorularında oran daha düşük olabilir.

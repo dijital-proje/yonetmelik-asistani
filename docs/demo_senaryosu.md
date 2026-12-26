@@ -1,6 +1,6 @@
 # Demo senaryosu (5 dakika)
 
-Bir kişi anlatır, bir kişi bilgisayarı kullanır. Üniversite yönetmeliğinden alıntı birkaç saniyede gelir; modelin yazdığı cevap yaklaşık 10, onarım gerekirse 20 saniye sürer; bu arada anlatmaya devam edin.
+Bir kişi anlatır, bir kişi bilgisayarı kullanır. Cevapların çoğu kuralın kendi metnidir ve birkaç saniyede gelir; modelin yazdığı cevap yaklaşık 10, onarım gerekirse 20 saniye sürer; bu arada anlatmaya devam edin.
 
 ## Önce: hazırlık (sunumdan en az 20 dakika önce)
 
@@ -29,7 +29,7 @@ make web        # 2. terminal, açık kalsın
 | 1:55–2:35 | **Soru 3:** Giriş yılı **2019** → "Yüksek lisansa başvurmak için ALES puanı en az kaç olmalı?" | "En az 55. Bu madde 2019'dan sonra değiştiği için kartta uyarı çıkıyor. Eski metin elimizde yok; uydurmak yerine bunu söylüyoruz." |
 | 2:35–3:10 | Giriş yılını sıfırla. **Soru 4:** "Üniversitenin yemekhanesinde öğle yemeği ücreti ne kadar?" | "Mevzuatta bunun karşılığı yok, sistem de öyle diyor. Bu her zaman çalışmıyor; birazdan sayısını vereceğiz." |
 | 3:10–3:50 | **Yönetici** → panolar | "Hangi konular soruluyor, hangileri cevapsız kalıyor görülüyor. Kayıtta kullanıcı kimliği yok, kişisel bilgi kalıpları maskeleniyor." |
-| 3:50–4:40 | Sonuç slaydı ya da `docs/rapor/sonuclar.md` | "En büyük kazanç metni maddelere göre bölmekten geldi: doğru maddeyi ilk beşte bulma oranı 0,43'ten 0,98'e çıktı. Hibrit arama beklediğimiz katkıyı vermedi. Fırat yönetmeliğinde hiç görmediği 20 sorunun 18'ini doğru cevapladı, 2'sinde 'bulunamadı' dedi. Zayıf yanımız ulusal mevzuat: cevabı olmayan 32 yeni sorunun 4'ünü ilgisiz maddeyle cevaplamıştı; sonra eşiği yükselttik." |
+| 3:50–4:40 | Sonuç slaydı ya da `docs/rapor/sonuclar.md` | "En büyük kazanç metni maddelere göre bölmekten geldi: doğru maddeyi ilk beşte bulma oranı 0,43'ten 0,98'e çıktı. Hibrit arama beklediğimiz katkıyı vermedi. Fırat yönetmeliğinde hiç görmediği 20 sorunun 18'ini doğru cevapladı, 2'sinde 'bulunamadı' dedi. Kanun ve YÖK kurallarında yeni 40 sorunun yaklaşık 35'i tam doğruydu; kalanı eksik ya da yanlıştı." |
 | 4:40–5:00 | Ana sayfa | "Sırada üniversitenin yönergeleri, başka üniversiteler ve 'bu kaynak soruyu gerçekten yanıtlıyor mu' denetimi var. Teşekkürler." |
 
 **Yedek soru:** "Yandal sertifikası diploma yerine geçer mi?" (Beklenen: geçmez, sertifika verilir; Fırat yönetmeliği md. 16/f. 1.)
@@ -40,11 +40,8 @@ Beklenen cevaplar 26 Aralık 2026 deney kayıtlarından alındı. Soru 3'ün **g
 
 | Soru | Neden |
 |---|---|
-| Kınama cezası hangi davranışlarda verilir? | Öğrenci yerine personel cezasını anlatıyor |
-| İlişiği kesilen öğrenciler için af var mı? | Süresi geçmiş bir geçici maddeyi anlatıyor |
-| Örgün programda derslerin yüzde kaçı uzaktan verilebilir? | Hüküm varken "bulunamadı" diyor |
-| Doktora yeterlik sınavına yılda kaç kez girebilirim? | İlgisiz bir geçici maddeyle cevap veriyor |
-| Dört yıllık lisansı en fazla kaç yılda bitirmeliyim? | "Yedi yıl" doğru, ama ikinci cümle bozuk |
+| İlişiği kesilen öğrenciler için af var mı? | Süresi geçmiş bir geçici maddeyi gösteriyor (uyarı çıkıyor) |
+| Dikey geçişte not ortalaması yerleştirme puanını etkiler mi? | "Etkilemez" diyor; doğrusu etkilediğidir (md. 7) |
 
 Biri sorarsa saklamayın: "Bunu biliyoruz, raporun sınırlılıklar bölümünde yazıyor" deyin.
 
