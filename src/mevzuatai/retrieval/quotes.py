@@ -30,6 +30,10 @@ def _tidy(text: str) -> str:
     return re.sub(r"^(?:\(\d+\)|[a-zçğıöşü]\.)\s*", "", text)
 
 
+def whole_paragraph(a: Article, para: str) -> str | None:
+    return next((_tidy(p.text) for p in a.paragraphs if (p.label or str(p.number)) == para), None)
+
+
 def quote_units(a: Article) -> list[QuoteUnit]:
     out: list[QuoteUnit] = []
     for p in a.paragraphs:

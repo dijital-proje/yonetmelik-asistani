@@ -111,6 +111,7 @@ class RetrievalResult:
     expanded_query: str
     articles: list[RetrievedArticle]
     debug: dict[str, Any] = field(default_factory=dict)
+    quotes: list[Any] | None = None  # rules chosen for quoting, once decided (generation)
 
     def hierarchy_sorted(self) -> list[RetrievedArticle]:
         """Higher norms first (Kanun > CB kararı > yönetmelik > ...), relevance within a layer."""

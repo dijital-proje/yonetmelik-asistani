@@ -451,18 +451,34 @@ def test_list_question_gets_the_rules_together_in_order() -> None:
     assert "FF alan" not in svc.answer("DD ile büte girebilir miyim?").answer
 
 
-def test_national_rule_is_quoted_only_when_scored_short_and_no_university_rule_fits() -> None:
-    law = "Dört yıllık programlar azami yedi yılda tamamlanır."
-    nat = _rule_hit(0.9, [(0.95, "c", law)], layer=1)
-    llm = FakeLLM("x")
-    assert (
-        _svc(llm, arts=[nat]).answer("Azami süre?").answer.startswith(f"Mevzuattaki kural: “{law}”")
-    )
-    assert llm.calls == []
+def test_model_picks_the_national_rule_and_the_rule_itself_is_shown() -> None:
+    tezli, tezsiz = "Tezli program en çok altı yarıyıldır.", "Tezsiz program en çok üç yarıyıldır."
+    nat = _rule_hit(0.9, [(0.99, "2", tezsiz), (0.98, "1", tezli)], layer=1)
+    llm = FakeLLM("x", judge={"secim": [2]})
+    a = _svc(llm, arts=[nat]).answer("Tezli kaç dönem?")
+    assert a.answer.startswith(f"Mevzuattaki kural: “{tezli}”") and tezsiz not in a.answer
+    assert len(llm.calls) == 1 and a.retrieval_debug["rule_choice"]["secim"] == [2]
+    llm = FakeLLM("x", judge={"secim": [2]})
+    list(_svc(llm, arts=[nat]).stream("Tezli kaç dönem?"))
+    assert len(llm.calls) == 1  # chosen once, not again for the final answer
+    # Nothing picked, or nonsense: the model writes the answer as before.
+    for judge in ({"secim": []}, {"secim": ["a"]}, {"secim": [9]}, {}):
+        llm = FakeLLM("BULUNAMADI", judge=judge)
+        assert _svc(llm, arts=[nat]).answer("Tezli kaç dönem?").not_found and len(llm.calls) == 2
+    # A fitting university rule needs no choice.
     uni = _rule_hit(0.8, [(0.8, "1", "Üniversitedeki kural budur.")])
     uni.article.id = "uni:md11"
-    assert "Üniversitedeki kural" in _svc(llm, arts=[nat, uni]).answer("Azami süre?").answer
-    for text in ("Uzun kural. " * 90, "Belgeler şunlardır:"):  # not quotable: the model answers
-        llm = FakeLLM("x")
-        _svc(llm, arts=[_rule_hit(0.9, [(0.95, "1", text)], layer=1)]).answer("Azami süre?")
-        assert llm.calls
+    llm = FakeLLM("x")
+    assert "Üniversitedeki" in _svc(llm, arts=[nat, uni]).answer("Süre?").answer
+    assert llm.calls == []
+
+
+def test_candidates_join_clauses_and_leave_out_unquotable_rules() -> None:
+    from mevzuatai.core.models import Paragraph
+
+    hit = _rule_hit(0.9, [(0.99, "1/b. a", "Belgeler: a) Form."), (0.9, "1/b. b", "Belgeler: b) Kimlik."),
+                          (0.8, "2", "Uzun. " * 300), (0.7, "3", "Şunlardır:"), (0.1, "4", "İlgisiz.")], layer=1)  # fmt: skip
+    hit.article.paragraphs = [Paragraph(number=1, text="(1) Belgeler:\na) Form.\nb) Kimlik.")]
+    svc = _svc(FakeLLM("x"), arts=[hit])
+    got = svc._candidates([(hit, s, u) for s, u in hit.rules])
+    assert [(u.para, u.text) for _, _, u in got] == [("1", "Belgeler: a) Form. b) Kimlik.")]

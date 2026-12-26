@@ -7,6 +7,7 @@ import logging
 import math
 import re
 import time
+from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import date
@@ -17,12 +18,14 @@ from mevzuatai.core.interfaces import ChatMessage, LLMProvider
 from mevzuatai.core.models import UNIVERSITY_LAYER, Article
 from mevzuatai.core.text import fold
 from mevzuatai.generation.prompts import (
+    CHOOSE_SYSTEM,
+    CHOOSE_TEMPLATE,
     JUDGE_SYSTEM,
     JUDGE_TEMPLATE,
     SYSTEM_PROMPT,
     USER_TEMPLATE,
 )
-from mevzuatai.retrieval.quotes import QuoteUnit
+from mevzuatai.retrieval.quotes import QuoteUnit, whole_paragraph
 from mevzuatai.retrieval.retriever import RetrievalResult, RetrievedArticle, Retriever
 
 log = logging.getLogger(__name__)
@@ -53,6 +56,11 @@ TYPE_TR = {
 Quote = tuple[RetrievedArticle, float, QuoteUnit]
 
 
+def _best_first(arts: list[RetrievedArticle]) -> list[Quote]:
+    rules = [(a, s, u) for a in arts for s, u in a.rules]
+    return sorted(rules, key=lambda x: (-x[1], x[0].article.id))
+
+
 @dataclass
 class GenerationConfig:
     verify: bool = True
@@ -67,7 +75,8 @@ class GenerationConfig:
     # A university rule that matches the question this well is quoted verbatim, without the LLM.
     quote: bool = True
     min_quote_score: float = 0.5
-    max_quote_chars: int = 900  # national paragraphs can be whole pages; those go to the LLM
+    max_quote_chars: int = 1500  # national paragraphs can be whole pages; those go to the LLM
+    rule_candidates: int = 10  # national rules the model chooses from
     min_confidence: float = 0.35
     local_floor: float = 0.5  # the same, when a university rule is the best hit
     relative_floor: float = 0.15  # keep search hits scoring >= 15% of the best one
@@ -402,29 +411,22 @@ class AnswerService:
 
     def _quotes(self, question: str, res: RetrievalResult) -> list[Quote]:
         """The rule(s) that answer the question by themselves: the chosen university's first,
-        then (only if their rules were scored) national ones."""
+        then (only if their rules were scored) national ones, picked by the model."""
+        if res.quotes is None:
+            res.quotes = self._find_quotes(question, res)
+        return res.quotes
+
+    def _find_quotes(self, question: str, res: RetrievalResult) -> list[Quote]:
         search = [a for a in res.articles if a.via == "search"]
         if not self.config.quote or not res.debug.get("reranked") or not search:
             return []
         local = [a for a in search if a.document.layer >= UNIVERSITY_LAYER]
         national = [a for a in search if a.document.layer < UNIVERSITY_LAYER]
 
-        def best_first(arts: list[RetrievedArticle]) -> list[Quote]:
-            return sorted(
-                ((a, s, u) for a in arts for s, u in a.rules),
-                key=lambda x: (-x[1], x[0].article.id),
-            )
-
-        rules = best_first(local)
+        rules = _best_first(local)
         floor = max(self.config.min_quote_score, 0.8 * max((a.score for a in national), default=0))
         if not rules or rules[0][1] < floor:
-            rules = best_first(national)
-            if not rules or rules[0][1] < self.config.min_quote_score:
-                return []
-            top = rules[0][2].text
-            if len(top) > self.config.max_quote_chars or top.endswith(":"):
-                return []
-            rules = [r for r in rules if len(r[2].text) <= self.config.max_quote_chars]
+            return self._choose(question, res, _best_first(national))
         first = rules[0]
         q = fold(question)
         same = [
@@ -449,6 +451,62 @@ class AnswerService:
             and first[2].text not in r[2].text
         ]
         return [first, *more[:1]]
+
+    def _choose(self, question: str, res: RetrievalResult, rules: list[Quote]) -> list[Quote]:
+        """National laws put many similar rules side by side, all scored near 1.0 (tezli/tezsiz,
+        student/staff), so the reranker cannot single out the right one. The model picks it by
+        number; the text shown is the rule itself. Nothing picked: the model answers as usual."""
+        cands = self._candidates(rules)
+        if not cands or cands[0][1] < self.config.min_quote_score:
+            return []
+        listing = "\n\n".join(
+            f"{n}. [{citation_label(r, u.para)}"
+            + (f" – {r.article.title}" if r.article.title else "")
+            + f"] {u.text}"
+            for n, (r, _, u) in enumerate(cands, 1)
+        )
+        try:
+            raw = self.llm.complete(
+                [
+                    ChatMessage("system", CHOOSE_SYSTEM),
+                    ChatMessage("user", CHOOSE_TEMPLATE.format(rules=listing, question=question)),
+                ],
+                temperature=0.0,
+                max_tokens=40,
+                json_mode=True,
+            )
+            picked = _parse_json(raw).get("secim") or []
+            numbers = [int(n) for n in (picked if isinstance(picked, list) else [picked])]
+        except Exception as e:  # choosing is optional: fall back to a written answer
+            log.warning("Kural seçimi başarısız: %s", e)
+            return []
+        numbers = [n for n in dict.fromkeys(numbers) if 1 <= n <= len(cands)][:2]
+        res.debug["rule_choice"] = {
+            "adaylar": [[citation_label(r, u.para), round(s, 3), u.text] for r, s, u in cands],
+            "secim": numbers,
+        }
+        return [cands[n - 1] for n in numbers]
+
+    def _candidates(self, rules: list[Quote]) -> list[Quote]:
+        """Best rules, each text once. Clauses of one paragraph are offered as the whole
+        paragraph when several of them match: a list of conditions belongs together."""
+        limit = self.config.max_quote_chars
+        rules = [r for r in rules if r[1] >= self.config.min_rerank_score]
+        top = rules[: self.config.rule_candidates]
+        clauses = Counter((r.article.id, u.para.split("/")[0]) for r, _, u in top if "/" in u.para)
+        out: list[Quote] = []
+        seen: set[str] = set()
+        for r, s, u in top:
+            para = u.para.split("/")[0]
+            if clauses[(r.article.id, para)] > 1:
+                whole = whole_paragraph(r.article, para)
+                if whole and len(whole) <= limit:
+                    u = QuoteUnit(para, whole)
+            if u.text in seen or len(u.text) > limit or u.text.endswith(":"):
+                continue
+            seen.add(u.text)
+            out.append((r, s, u))
+        return out
 
     def _quoted_answer(
         self,
@@ -481,7 +539,7 @@ class AnswerService:
             not_found=False,
             warnings=self._source_warnings(arts, level),
             sentences=checks,
-            llm="alıntı (dil modeli kullanılmadı)",
+            llm="alıntı",
             timings=timings,
             retrieval_debug=res.debug,
         )

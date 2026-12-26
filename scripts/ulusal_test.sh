@@ -1,5 +1,5 @@
 #!/bin/bash
-# Ulusal mevzuat: cevabı model yazsın mı, kural aynen mi gösterilsin? (D-028) İndirme ve indeksleme yapmaz.
+# Ulusal mevzuat: model cevabı yazmaz, soruyu cevaplayan kuralı seçer. (D-028) İndirme ve indeksleme yapmaz.
 # Gerekli: Docker, Ollama (qwen2.5:7b). Kullanım (repo kökünden): bash scripts/ulusal_test.sh
 set -uo pipefail
 for p in /opt/homebrew/bin /usr/local/bin; do [ -d "$p" ] && PATH="$p:$PATH"; done
@@ -16,10 +16,10 @@ docker compose up -d postgres qdrant || hata "Docker Desktop açık mı?"
 for _ in $(seq 1 30); do curl -s -m 2 http://localhost:6333/ >/dev/null && break; sleep 2; done
 curl -s -m 5 http://localhost:11434/api/tags | grep -q 'qwen2.5:7b' || hata "Ollama kapalı ya da qwen2.5:7b yok"
 
-echo "=== [$(date '+%H:%M:%S')] 1/2 Bugünkü yöntem"
+echo "=== [$(date '+%H:%M:%S')] 1/2 Hiç denenmemiş sorular (40 + 10)"
+$UYANIK uv run mevzuatai smoke-answer --answerable $DS/ulusal_ayrilmis_40.jsonl \
+  --unanswerable $DS/ulusal_ayrilmis_cevapsiz_10.jsonl --quote-all --name ulusal_secim_ayrilmis || hata "yeni sorular"
+echo "=== [$(date '+%H:%M:%S')] 2/2 Önceki sorular (60 + 54)"
 $UYANIK uv run mevzuatai smoke-answer --answerable $DS/ulusal_60.jsonl \
-  --unanswerable $DS/ulusal_cevapsiz_54.jsonl --name ulusal_model || hata "bugünkü yöntem"
-echo "=== [$(date '+%H:%M:%S')] 2/2 Kuralı aynen gösteren yöntem"
-$UYANIK uv run mevzuatai smoke-answer --answerable $DS/ulusal_60.jsonl \
-  --unanswerable $DS/ulusal_cevapsiz_54.jsonl --quote-all --name ulusal_alinti || hata "alıntı"
+  --unanswerable $DS/ulusal_cevapsiz_54.jsonl --quote-all --name ulusal_secim || hata "önceki sorular"
 echo; echo ">>> ULUSAL TEST BİTTİ: $(date)"

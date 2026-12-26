@@ -170,7 +170,7 @@ def smoke_answer(
     no_verify: bool = typer.Option(False),
     name: str = typer.Option("smoke_answer", help="Sonuç klasörünün adı"),
     quote_all: bool = typer.Option(
-        False, help="Ulusal mevzuatta da kuralı aynen alıntıla (deneme)"
+        False, help="Ulusal mevzuatta kuralı modele seçtirip aynen göster (deneme)"
     ),
 ) -> None:
     """M5 duman testi: cevaplar kaynaklı mı, cevapsız sorularda 'bulunamadı' deniyor mu?"""
