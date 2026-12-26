@@ -1,8 +1,8 @@
 # İlerleme
 
 ## Son durum
-- **Aktif kilometre taşı:** M11 — Dokümantasyon ve rapor (M9 etiketleme ve AR-4 etiketleri ekipte bekliyor)
-- **Son güncelleme:** 2026-12-24
+- **Aktif kilometre taşı:** M11 — Dokümantasyon, rapor ve teslim
+- **Son güncelleme:** 2026-12-26
 
 ## Makine durumu (2026-12-03)
 | Bileşen | Durum |
@@ -34,8 +34,8 @@ Docker 29.10, Ollama + `qwen2.5:7b`. Temiz klondan `uv sync --extra ml` → inge
 | M6 | ✔ tamam | 2026-12-12 tarayıcıda uçtan uca doğrulandı: soru → akışlı taslak → doğrulanmış cevap + atıf → kart vurgusu → PDF sayfa+madde başlığı vurgusu (sayfa gezinme dahil) → mevzuat tarayıcıda madde çapası; belge arama filtresi. PDF görüntüleyicide StrictMode kaynaklı "PDF yüklenemedi" hatası düzeltildi |
 | M7 | ✔ tamam | 2026-12-12 arayüzden doğrulandı: giriş, panolar gerçek QueryLog'dan (soru/👍👎/düşük puanlı/kafa karıştıran madde anında güncelleniyor), geri bildirim düzelt → `feedback_candidates.jsonl` ve yok say, belge yeniden işleme (2923: aynı 5 madde, 809 kenar, 1033 parça). Düzeltilenler: konu etiketi belge+madde no içeriyor, işlem sonrası onay mesajı, belge tablosu. Yayından kaldırma ve yükleme arayüzden denenmedi (API testleri var; gerçek Katman 3 belgesi gelince) |
 | M8 | ✔ tamam | Geri bildirim + düzeltme → `feedback_candidates.jsonl`; `make eval-regression`: manifest sha256 parmak izi değişince parse→graph→index + duman/veri seti değerlendirmesi, önceki çalıştırmayla kıyas, gerilemede çıkış kodu 1. İlk temel çalıştırma: hit@5 1,00, MRR 0,85, kaynaklı 20/20, altın atıf 17/20, bulunamadı 5/5 → `eval/results/2026-12-07_regression/` |
-| M9 | taslak tamam, etiketleme bekliyor | 466 taslak, hepsi `dogrulandi: false`: tek madde 250, çok madde 60, tarihe bağlı 60, cevapsız 60, çelişkili 36 (korpustaki aday çiftin tamamı, D-017). Her tipte kaynak tekrarı yok, istem sızıntısı yok (D-018). `label`, `label-agree` (kappa), `label-finalize` testli |
-| M10 | ön sonuçlar hazır | AR-1..AR-5 + ablation 2026-12-21–24'te taslak + duman setiyle çalıştırıldı → `docs/rapor/sonuclar.md`, `eval/results/2026-12-2*`. Koşucu devam ettirilebilir (D-020). **Kesin sonuç için** M9 etiketleme sonrası yeniden çalıştırılmalı; AR-4 precision/recall için `ar4_conflict_pairs.jsonl` etiketleri gerekli |
+| M9 | yapay zekâ etiketli (327 soru), insan doğrulaması yok (D-022) | 466 taslak, hepsi `dogrulandi: false`: tek madde 250, çok madde 60, tarihe bağlı 60, cevapsız 60, çelişkili 36 (korpustaki aday çiftin tamamı, D-017). Her tipte kaynak tekrarı yok, istem sızıntısı yok (D-018). `label`, `label-agree` (kappa), `label-finalize` testli |
+| M10 | ✔ tamam (yapay zekâ etiketli set) | AR-1..AR-5 + ablation 2026-12-25/26 → `docs/rapor/sonuclar.md`. İnsan doğrulaması yok (D-022); insan etiketi eklenirse aynı komutla yeniden çalıştırılır |
 | M11 | bekliyor | README, ARCHITECTURE, rapor taslağı, demo senaryosu |
 
 ## Sıradaki adımlar (yeni oturum buradan devam etsin)
@@ -45,8 +45,12 @@ Docker 29.10, Ollama + `qwen2.5:7b`. Temiz klondan `uv sync --extra ml` → inge
    - Sürüm farkı düğmesi görünmez: tüm belgeler tek sürüm (beklenen).
    - Cevap dili zaman zaman bozuk ("46. maddeden yani …"); kaynağa sadık ama akıcı değil.
 2. **Yönetici parolası:** proje klasöründe terminalden `uv run mevzuatai create-admin --username admin` (parola gizli sorulur; `--password` ile komut satırına yazmayın).
-3. **M9 etiketleme (ekip):** iki etiketleyici ayrı ayrı `uv run mevzuatai label <ad>` → `uv run mevzuatai label-agree <ad1> <ad2>` (Cohen's kappa + uyuşmazlık listesi) → uyuşmazlıkları birlikte çöz → `uv run mevzuatai label-finalize <ad1> <ad2>`. Raporda doğrulanmış ve taslak alt kümeler ayrı gösterilir. Bozuk metinli taslaklar (ör. "haz)||(rlenir") etiketlemede elenir.
-4. **M10 (etiketleme sonrası):** (a) ekip `eval/datasets/ar4_conflict_pairs.jsonl` içinde 36 çiftin `etiket` alanını `true`/`false` doldurur → `uv run mevzuatai eval ar4`; (b) `label-finalize` sonrası `uv run mevzuatai eval all --n-gen 40` (~6–7 saat, Ctrl+C ile durdurulup devam ettirilebilir); `docs/rapor/sonuclar.md` doğrulanmış sayılarla güncellenir. Üretim deneylerinde tabakalı örnekleme eklenmeli: koşucu şu an ilk 40 cevaplanabilir soruyu alıyor, hepsi tek madde tipinde.
+3. **M9 etiketleme (ekip):** `uv run mevzuatai label-page` → `eval/etiketleme.html` iki etiketleyiciye gönderilir, tarayıcıda açılır; inen dosyalar `eval/datasets/labels/` klasörüne konur (terminal seçeneği: `uv run mevzuatai label <ad>`) → `uv run mevzuatai label-agree <ad1> <ad2>` (Cohen's kappa + uyuşmazlık listesi) → uyuşmazlıkları sayfanın “Uzlaşma” moduyla birlikte çöz (`adjudication.jsonl`) → `uv run mevzuatai label-finalize <ad1> <ad2>`. Raporda doğrulanmış ve taslak alt kümeler ayrı gösterilir. Bozuk metinli taslaklar (ör. "haz)||(rlenir") etiketlemede elenir.
+4. ~~M10 deneyleri~~ — 2026-12-26 tamamlandı. İsteğe bağlı: bir insan etiketleyicinin rastgele 30–40 soruyu kontrol etmesi.
+   - **Yapay zekâ ön etiketi (2026-12-25):** 36 çift tam madde metinleri okunarak etiketlendi → `eval/datasets/labels/ar4_yapay_zeka.jsonl`.
+     İnsan etiketi değildir ve `ar4_conflict_pairs.jsonl`'a işlenmedi. İnsan etiketleyiciler kendi kararlarını bitirmeden bu
+     dosyayı açmamalı. İkinci etiketleyici olarak kullanılırsa raporda "bir insan + yapay zekâ" diye açıkça yazılmalı.
+     q-0431–0433'te yerel modelin tahmini etiketlemeden önce görülmüştü; bu üç çift tam kör değildir.
 5. **M11:** dokümantasyon, rapor taslağı; README ve CONTRIBUTING'de kurulum komutu `uv sync --extra ml` olmalı (düz `uv sync` torch/sentence-transformers kurmaz, `index` hata verir). Docker `api` imajı CPU torch ile yeniden derlenip doğrulanmalı (a5b8cda).
 
 ## Bilinen sorunlar / engeller
@@ -59,6 +63,7 @@ Docker 29.10, Ollama + `qwen2.5:7b`. Temiz klondan `uv sync --extra ml` → inge
 - 1 belge (2025-26 katkı payı CB kararı, Resmî Gazete PDF'i) taranmış görüntü; OCR uygulandı (ortalama güven %93).
 - Docker `api` imajı: 2026-12-18'de torch Linux'ta CPU indeksinden kuruluyor (a5b8cda, derleme ~4 dk). Geliştirme ve demo host'ta (API 8000, web 5173, Metal GPU) yapılıyor.
 - **Qdrant sürüm farkı:** istemci 1.20 (Dependabot #15), sunucu imajı `qdrant/qdrant:v1.12.4`. Her bağlantıda uyumluluk uyarısı çıkıyor; M10'da sorun görülmedi. `docker-compose.yml`'deki imaj güncellenmeli ya da istemci `<1.13` ile sabitlenmeli.
-- **M10 ön bulguları:** hibrit arama ve eşanlamlılar duman setinde reranker'sız MRR'yi düşürüyor (0,94 → 0,53); `config/synonyms.yaml` gözden geçirilmeli. Doğrulama, sayı uydurmayı azaltırken altın atfı da düşürüyor (0,82 → 0,76).
+- **Cevapsız sorular (öncelikli):** sistem 10 cevapsız sorunun 4'ünde ilgisiz maddeyle cevap verdi; doğrulama katmanı yakalamıyor (`docs/rapor/sonuclar.md`, AR-5).
+- **Arama:** hibrit aramanın katkısı gösterilemedi; eşanlamlılar reranker'sız MRR'yi iki sette de düşürüyor. `config/synonyms.yaml` gözden geçirilmeli.
 - `data/manifest.jsonl` ham dosya yollarını mutlak tutuyor (`/Users/<kişi>/…`). Temiz klonda artık sahte yeni sürüm oluşmuyor (D-019), ama her makinede `ingest` yolları kendi diskine göre yeniden yazar; bu satırlar commit'lenmemeli. Kalıcı çözüm: yolları `data/` göreli tutmak.
 - Katman 3-4 URL'leri `config/sources.yaml` içinde `TODO`. Ekip dolduracak.
