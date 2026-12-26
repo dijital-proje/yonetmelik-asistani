@@ -130,6 +130,18 @@ Bu cevaplar bir kaynağa dayanıyor ama kaynak **soruyla ilgisiz**. Doğrulama "
 soruyu yanıtlıyor mu" diye bakmıyor. Öğrenciyi yanıltabileceği için öncelikli iyileştirme alanıdır. Dört sorudan biri
 (üniversite sıralamaları) tartışmalıdır: mevzuatta sıralama kuruluşlarına değinen bir hüküm var.
 
+**Sonradan denenen iyileştirme (D-024):** "bulunamadı" için gereken en düşük reranker puanı 0,02'den 0,20'ye çıkarıldı ve
+setlerdeki 54 cevapsız sorunun tamamı ölçüldü. Yukarıdaki AR-5 tablosu eski eşikle alınmıştır.
+
+| Sorular | Doğru ret, eski eşik | Doğru ret, yeni eşik | Eşik yüzünden yanlış ret |
+|---|---|---|---|
+| Eşik seçilirken görülen | 17/22 | 21/22 | 0/90 |
+| **Seçimde görülmemiş** | 28/32 | **28/32** | 0/208 |
+
+Asıl ölçü ikinci satırdır: yeni eşik cevaplanabilir soruları bozmadı, ama görülmemiş sorularda doğru reddi **artırmadı**. İlk
+satırdaki artış, eşik o sorulara göre seçildiği için kanıt sayılmaz. Kalan yanlış cevaplarda reranker puanı 0,26–0,65
+olduğundan sorun eşikle çözülmüyor.
+
 ## Genel değerlendirme
 
 1. Mevzuatın madde yapısına uyan bölütleme, sistemin en kritik bileşeni; bulgu iki sette de net.
