@@ -18,7 +18,7 @@ const EXAMPLES = [
   "Dört yıllık lisans programını en fazla kaç yılda bitirmem gerekiyor?",
   "Çift anadal programına başvurmanın şartları nelerdir?",
   "Tezli yüksek lisans en çok kaç dönem sürebilir?",
-  "Kınama cezası hangi davranışlarda verilir?",
+  "Yandal sertifikası diploma yerine geçer mi?",
 ];
 
 const YEARS = Array.from({ length: 12 }, (_, i) => new Date().getFullYear() - i);
