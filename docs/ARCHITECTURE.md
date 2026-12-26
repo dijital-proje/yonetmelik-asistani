@@ -126,7 +126,7 @@ Bileşenler `core/interfaces.py` içindeki protokollerin arkasındadır:
 | `GraphStore` | Bellek içi, PostgreSQL | `graph/pipeline.py` (ör. Neo4j) |
 
 Yeni belge eklemek için kod gerekmez: `config/sources.yaml` ya da `data/inbox/` + `make ingest && make index`, veya yönetici panelinden yükleme.
-Üniversite ve fakülte belgelerinin yerleri `sources.yaml` içinde `TODO` olarak hazırdır.
+Fırat Üniversitesi yönetmeliği `sources.yaml` içindedir; fakülte belgelerinin yerleri `TODO` olarak hazırdır.
 
 Olası sonraki adımlar: katman 3–4 belgeleri, "bu kaynak soruyu yanıtlıyor mu" denetimi, LLM destekli atıf çözümü, geçici maddelerin süre bilgisi.
 

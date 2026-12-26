@@ -283,3 +283,14 @@ kısmını görmez. Çoğu hatada doğru madde bulunmuş, model onu yanlış anl
 **Bedeli:** cevap resmî dildedir, sadeleştirilmez; bir kural başka fıkraya bağlıysa öğrenci kaynak kartını açmalıdır.
 Eski ayrılmış sorular artık görüldüğü için sonuç yeni 20 + 8 soruyla (`firat_ayrilmis2_*`) ölçülür: `bash scripts/firat_test.sh`.
 AR-5 tabloları eski eşikle alınmıştır, değiştirilmedi.
+
+## D-027 · Miktar ve liste soruları (2026-12-26)
+D-026 sürümünün sonucu (cevaplar yönetmelik metniyle karşılaştırılarak okundu): görülmemiş 20 sorunun **18'i doğru, 0 yanlış, 2 "bulunamadı"**,
+8/8 doğru ret. Görülmüş 40 soruda 36 doğru, 2 "bulunamadı", 2 kusurlu; 13/13 doğru ret. Kusurlar için:
+- **Miktar sorusu:** "vize notunun kaçı alınır" sorusuna içinde miktar olmayan fıkra (md. 25/4) alıntılandı. Soru miktar soruyor ve en iyi
+  kuralda miktar yoksa, aynı maddenin miktar içeren en iyi kuralı (puan ≥ 0,40) öne alınır.
+- **Liste sorusu:** "Büte kimler girebilir?" yalnızca not yükseltenleri gösterdi. "kimler, neler, hangi şartlar" sorularında aynı maddenin en
+  fazla üç uygun kuralı yönetmelikteki sırasıyla verilir.
+- **Eşanlamlılar:** bulunamayan 4 soru için "harcımı", "yatırmazsam", "iki yıllık", "geri vermem" gibi sözcükler eklendi. 352 eski sorunun
+  hiçbirinin sorgusu değişmiyor (karşılaştırıldı), bu yüzden eski ölçüm yinelenmedi.
+Bu düzeltmeler görülmüş sorulara bakılarak yapıldı; bağımsız sonuç olarak D-026 satırı geçerlidir. Denetim: `bash scripts/firat_test.sh`.
