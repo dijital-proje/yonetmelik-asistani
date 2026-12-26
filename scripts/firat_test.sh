@@ -17,13 +17,10 @@ for _ in $(seq 1 30); do curl -s -m 2 http://localhost:6333/ >/dev/null && break
 curl -s -m 5 http://localhost:11434/api/tags | grep -q 'qwen2.5:7b' || hata "Ollama kapalı ya da qwen2.5:7b yok"
 
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
-cat $DS/firat_20.jsonl $DS/firat_ayrilmis_20.jsonl > "$TMP/c.jsonl"
-cat $DS/firat_cevapsiz_5.jsonl $DS/firat_ayrilmis_cevapsiz_8.jsonl > "$TMP/n.jsonl"
+cat $DS/firat_20.jsonl $DS/firat_ayrilmis_20.jsonl $DS/firat_ayrilmis2_20.jsonl > "$TMP/c.jsonl"
+cat $DS/firat_cevapsiz_5.jsonl $DS/firat_ayrilmis_cevapsiz_8.jsonl $DS/firat_ayrilmis2_cevapsiz_8.jsonl > "$TMP/n.jsonl"
 
-echo "=== [$(date '+%H:%M:%S')] 1/2 Hiç görülmemiş sorular (20 + 8): asıl sonuç"
-$UYANIK uv run mevzuatai smoke-answer --answerable $DS/firat_ayrilmis2_20.jsonl \
-  --unanswerable $DS/firat_ayrilmis2_cevapsiz_8.jsonl --name firat_v3_ayrilmis || hata "ayrılmış sorular"
-echo "=== [$(date '+%H:%M:%S')] 2/2 Düzeltmelerde kullanılan sorular (40 + 13)"
+echo "=== [$(date '+%H:%M:%S')] 81 Fırat sorusu (60 cevaplanabilir + 21 cevapsız)"
 $UYANIK uv run mevzuatai smoke-answer --answerable "$TMP/c.jsonl" \
-  --unanswerable "$TMP/n.jsonl" --name firat_v3_gelistirme || hata "geliştirme soruları"
+  --unanswerable "$TMP/n.jsonl" --name firat_son || hata "Fırat soruları"
 echo; echo ">>> FIRAT SORULARI BİTTİ: $(date)"

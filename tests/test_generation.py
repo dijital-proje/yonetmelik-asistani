@@ -425,3 +425,27 @@ def test_repeated_sentence_is_said_once() -> None:
     svc = _svc(FakeLLM("x"))
     checks, _ = svc._check("Süre yedi yıldır [K1]. Süre yedi yıldır [K1, f.1].", [_ra("44")])
     assert len(checks) == 1
+
+
+def test_amount_question_gets_the_rule_with_the_amount() -> None:
+    missed, share = "Girilmeyen ara sınav notu sıfır sayılır.", "Katkısı % 40’tan az, % 60’tan fazla olamaz."  # fmt: skip
+    svc = _svc(FakeLLM("x"), arts=[_rule_hit(0.97, [(0.97, "4", missed), (0.7, "3", share)])])
+    answer = svc.answer("vize notunun kaçı alınır").answer
+    assert answer.index(share) < answer.index(missed)
+    assert share not in svc.answer("Vizeye girmezsem ne olur?").answer  # no amount asked
+    # "bir defa" is an amount: nothing to add. "ön lisans" is not.
+    once = _rule_hit(0.99, [(0.99, "2", "Ön lisansta bir defa yapılır."), (0.7, "3", "On gün.")])
+    assert "On gün" not in _svc(FakeLLM("x"), arts=[once]).answer("Kaç kez yapılır?").answer
+    vague = _rule_hit(0.99, [(0.99, "2", "Ön lisansta yapılır."), (0.7, "3", "On gün.")])
+    assert "On gün" in _svc(FakeLLM("x"), arts=[vague]).answer("Kaç gün sürer?").answer
+
+
+def test_list_question_gets_the_rules_together_in_order() -> None:
+    from mevzuatai.core.models import Paragraph
+
+    hit = _rule_hit(0.97, [(0.97, "3", "Not yükseltmek isteyen."), (0.8, "2", "FF alan."), (0.1, "5", "Mazeret yok.")])  # fmt: skip
+    hit.article.paragraphs = [Paragraph(number=n, text="x") for n in (1, 2, 3, 4, 5)]
+    svc = _svc(FakeLLM("x"), arts=[hit])
+    a = svc.answer("Büte kimler girebilir?").answer
+    assert a.index("FF alan") < a.index("Not yükseltmek") and "Mazeret yok" not in a
+    assert "FF alan" not in svc.answer("DD ile büte girebilir miyim?").answer

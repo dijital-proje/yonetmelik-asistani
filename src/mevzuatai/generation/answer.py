@@ -166,6 +166,17 @@ _NUM_WORDS = {
     "bir", "iki", "uc", "dort", "bes", "alti", "yedi", "sekiz", "dokuz", "on", "yirmi", "otuz",
     "kirk", "elli", "altmis", "yetmis", "seksen", "doksan", "yuz", "bin",
 }  # fmt: skip
+# Questions whose answer is an amount, and questions that ask for a list ("kimler girebilir").
+AMOUNT_Q_RE = re.compile(r"\b(kac|kaci|kaca|kacta|kacini|yuzde|ne kadar)\b")
+LIST_Q_RE = re.compile(
+    r"\b(kimler\w*|neler\w*|sartlar\w*|kosullar\w*|hangi (?:durum|hal|sart|kosul)\w*)\b"
+)
+# Not folded: "ön" (as in "ön lisans") must not read as "on".
+AMOUNT_RE = re.compile(
+    r"\d|\b(?:iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on|yirmi|otuz|kırk|elli|altmış|yetmiş|seksen|"
+    r"doksan|yüz|yarısı|bir (?:defa|kez|kere|gün|hafta|ay|yıl|yarıyıl|dönem))\b",
+    re.I,
+)
 ADVICE_RE = re.compile(r"(ogrenci islerine|ogrenci isleri ile|danis|ilgili birim)", re.I)
 # A sentence opening with a reference back to the previous one ("Bu süre içinde ...") means
 # nothing on its own; if that previous sentence was removed, it goes too (on folded text).
@@ -385,7 +396,9 @@ class AnswerService:
             return best_rerank_score(res) < self.config.min_rerank_score
         return False
 
-    def _quotes(self, res: RetrievalResult) -> list[tuple[RetrievedArticle, float, QuoteUnit]]:
+    def _quotes(
+        self, question: str, res: RetrievalResult
+    ) -> list[tuple[RetrievedArticle, float, QuoteUnit]]:
         """The rule(s) of the chosen university that answer the question by themselves."""
         search = [a for a in res.articles if a.via == "search"]
         if not self.config.quote or not res.debug.get("reranked") or not search:
@@ -397,6 +410,20 @@ class AnswerService:
         if not rules or rules[0][1] < max(self.config.min_quote_score, 0.8 * national):
             return []
         first = rules[0]
+        q = fold(question)
+        same = [
+            r
+            for r in rules
+            if r[0].article.id == first[0].article.id and r[1] >= self.config.min_rerank_score
+        ]
+        amount = next((r for r in same if AMOUNT_RE.search(r[2].text)), None)
+        if amount and AMOUNT_Q_RE.search(q) and not AMOUNT_RE.search(first[2].text):
+            # "Kaçı alınır?" answered by a rule without any amount: the amount is next to it.
+            return [amount, first]
+        if LIST_Q_RE.search(q) and len(same) > 1:
+            # Several rules of the article form the answer together; keep the regulation's order.
+            place = {p.label or str(p.number): i for i, p in enumerate(first[0].article.paragraphs)}
+            return sorted(same[:3], key=lambda r: place.get(r[2].para.split("/")[0], 99))
         # A second rule only if it is just as relevant and says something else.
         more = [
             r
@@ -615,7 +642,7 @@ class AnswerService:
             return self._not_found(question, sources, timings, res, reason="getirme boş/ilgisiz")
 
         if raw_answer is None:
-            if quotes := self._quotes(res):
+            if quotes := self._quotes(question, res):
                 return self._quoted_answer(question, res, quotes, level, timings)
             raw_answer = self.llm.complete(
                 self._messages(question, sources, profile, res.debug.get("official_terms")),
@@ -764,7 +791,7 @@ class AnswerService:
         sources = self._select_sources(res)
         yield {"type": "sources", "sources": [self._source_dict(r, False) for r in sources]}
         draft = ""
-        if not self._retrieval_empty(res) and not self._quotes(res):
+        if not self._retrieval_empty(res) and not self._quotes(question, res):
             for chunk in self.llm.stream(
                 self._messages(
                     question,
