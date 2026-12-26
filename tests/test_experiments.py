@@ -236,3 +236,49 @@ def test_law_numbers_and_numbers_in_words_are_not_fabrications() -> None:
     assert not has_unsupported_number("35 yaş", allowed)
     assert has_unsupported_number("30 gün içinde", allowed)
     assert has_unsupported_number("120 AKTS", allowed)
+
+
+def test_refusal_threshold_is_scored_on_held_out_questions(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    import gzip
+    from types import SimpleNamespace
+
+    from mevzuatai.eval import experiments as ex
+
+    for name in ex.DEV_RUNS:
+        d = tmp_path / "results" / name
+        d.mkdir(parents=True)
+        with gzip.open(d / "raw.jsonl.gz", "wt", encoding="utf-8") as f:
+            f.write('{"id": "dev"}\n')
+    scores = {"dev": 0.9, "ok": 0.9, "lost": 0.1, "weak": 0.1, "strong": 0.8}
+
+    def retrieve(q: str, filters: Any = None) -> Any:
+        return SimpleNamespace(articles=[SimpleNamespace(via="search", score=scores[q])])
+
+    class Svc:
+        def __init__(self, *a: Any) -> None: ...
+
+        def answer(self, q: str, *a: Any, **k: Any) -> Any:
+            return SimpleNamespace(not_found=False, answer="x")
+
+    monkeypatch.setattr(ex, "build_retriever", lambda *a: SimpleNamespace(retrieve=retrieve))
+    monkeypatch.setattr(ex, "_ensure_index", lambda *a: None)
+    monkeypatch.setattr("mevzuatai.generation.llm.build_llm", lambda *a, **k: None)
+    monkeypatch.setattr("mevzuatai.generation.answer.AnswerService", Svc)
+    items = [
+        {
+            "id": i,
+            "soru": i,
+            "alt_kume": "x",
+            "kaynak_maddeler": [] if i in ("weak", "strong") else ["a"],
+        }
+        for i in scores
+    ]
+    d = ex.refusal(Settings(_env_file=None, eval_dir=tmp_path), items, None, 0)  # type: ignore[arg-type]
+    rows = [x.split(",") for x in (d / "metrics.csv").read_text("utf-8").splitlines()[1:]]
+    got = {(r[0], r[1], r[2]): (r[3], r[4]) for r in rows}
+    assert got[("eşik 0.02", "ayrılmış", "cevapsız")] == ("2", "0")
+    assert got[("eşik 0.2", "ayrılmış", "cevapsız")] == ("2", "1")
+    assert got[("eşik 0.2", "ayrılmış", "cevaplanabilir")] == ("2", "1")
+    assert got[("eşik 0.2", "geliştirme", "cevaplanabilir")] == ("1", "0")

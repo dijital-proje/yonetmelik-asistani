@@ -131,6 +131,10 @@ def test_not_found_paths() -> None:
     llm = FakeLLM("x [K1].")
     a = _svc(llm, arts=[_ra("1", score=-9.0)]).answer("?")
     assert a.not_found and llm.calls == []
+    # 3b) weakly related article (score 0.09): refused, a clear match is not
+    llm = FakeLLM("Azami süre yedi yıldır [K1].")
+    assert _svc(llm, arts=[_ra("1", score=0.09)]).answer("?").not_found and llm.calls == []
+    assert not _svc(llm, arts=[_ra("1", score=0.3)]).answer("?").not_found
     # 4) every sentence rejected by the verifier
     llm = FakeLLM("Uydurma [K1].", judge={"sonuclar": [{"no": 1, "destekleniyor": False}]})
     assert _svc(llm).answer("?").not_found
