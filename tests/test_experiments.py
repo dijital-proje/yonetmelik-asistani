@@ -5,7 +5,13 @@ from typing import Any
 import pytest
 
 from mevzuatai.core.config import Settings
-from mevzuatai.eval.experiments import Run, load_eval_items, subsets
+from mevzuatai.eval.experiments import (
+    Run,
+    data_fingerprint,
+    load_eval_items,
+    stratified_sample,
+    subsets,
+)
 
 
 def test_run_writes_csv_md_and_plot(tmp_path: Path) -> None:
@@ -94,7 +100,7 @@ def test_ar4_creates_candidate_pairs_file_on_first_run(tmp_path: Path, monkeypat
         def complete(self, *a: Any, **k: Any) -> str:
             return '{"celiski": false, "gerekce": "-"}'
 
-    monkeypatch.setattr("mevzuatai.generation.llm.build_llm", lambda *a: FakeLLM())
+    monkeypatch.setattr("mevzuatai.generation.llm.build_llm", lambda *a, **k: FakeLLM())
     (tmp_path / "datasets").mkdir()
     s = Settings(_env_file=None, eval_dir=tmp_path)
     items = [{"id": "q1", "tip": "celiskili", "kaynak_maddeler": ["k:md1", "y:md5"]}]
@@ -104,3 +110,129 @@ def test_ar4_creates_candidate_pairs_file_on_first_run(tmp_path: Path, monkeypat
         for x in (tmp_path / "datasets" / "ar4_conflict_pairs.jsonl").read_text().splitlines()
     ]
     assert pairs == [{"id": "q1", "ust": "k:md1", "alt": "y:md5", "etiket": None}]
+
+
+def test_stratified_sample_is_proportional_and_reproducible() -> None:
+    counts = {"tek_madde": 250, "cok_madde": 60, "tarihe_bagli": 60, "celiskili": 36}
+    items = [{"id": f"{t}-{i}", "tip": t} for t, c in counts.items() for i in range(c)]
+    s = stratified_sample(items, 40)
+    got = {t: sum(i["tip"] == t for i in s) for t in counts}
+    assert got == {"tek_madde": 25, "cok_madde": 6, "tarihe_bagli": 6, "celiskili": 3}
+    assert s == stratified_sample(items[::-1], 40)  # independent of file order
+    assert len({i["id"] for i in s}) == 40
+    assert stratified_sample(items[:3], 40) == items[:3] and stratified_sample(items, 0) == []
+
+
+def test_fingerprint_changes_with_the_dataset() -> None:
+    q = {"id": "q1", "soru": "s", "kaynak_maddeler": ["a"], "alt_kume": "taslak"}
+    assert data_fingerprint([q]) == data_fingerprint([dict(q)])
+    assert data_fingerprint([q]) != data_fingerprint([q | {"alt_kume": "dogrulanmis"}])
+    assert data_fingerprint([q]) != data_fingerprint([q | {"soru": "başka"}])
+
+
+def test_reference_date_reaches_the_answer_service(tmp_path: Path) -> None:
+    from datetime import date
+    from types import SimpleNamespace
+
+    from mevzuatai.eval import experiments as ex
+
+    seen: list[Any] = []
+
+    class Svc:
+        def answer(self, q: str, filters: Any = None) -> Any:
+            seen.append(filters)
+            return SimpleNamespace(not_found=True, cited=[], sentences=[], to_dict=dict)
+
+    run = Run(Settings(_env_file=None, eval_dir=tmp_path), "x", {})
+    base = {"id": "q", "soru": "s", "kaynak_maddeler": ["a"]}
+    for it in (base | {"referans_tarihi": "2018-09-01"}, base):
+        ex._answer_metrics(Svc(), None, it, True, run, "v", "taslak")  # type: ignore[arg-type]
+    assert seen == [{"ref_date": date(2018, 9, 1)}, None]
+
+
+def test_ar4_sends_full_articles_and_scores_labels(tmp_path: Path, monkeypatch: Any) -> None:
+    from types import SimpleNamespace
+
+    from mevzuatai.eval import experiments as ex
+
+    prompts: list[str] = []
+    replies = iter(["true", "true", "false", "false"])
+
+    class FakeLLM:
+        name = "fake"
+
+        def complete(self, messages: Any, **k: Any) -> str:
+            prompts.append(messages[-1].content)
+            return f'{{"celiski": {next(replies)}}}'
+
+    monkeypatch.setattr("mevzuatai.generation.llm.build_llm", lambda *a, **k: FakeLLM())
+    (tmp_path / "datasets").mkdir()
+    labels = [True, False, True, False]
+    (tmp_path / "datasets" / "ar4_conflict_pairs.jsonl").write_text(
+        "".join(
+            json.dumps({"id": f"q{i}", "ust": "u", "alt": f"a{i}", "etiket": lb}) + "\n"
+            for i, lb in enumerate(labels)
+        )
+    )
+    doc = SimpleNamespace(short_name="D")
+    art = SimpleNamespace(display_number="1", text="x" * 9000 + "SON")
+    reg = SimpleNamespace(articles={k: (doc, art) for k in ("u", "a0", "a1", "a2", "a3")})
+    d = ex.ar4(Settings(_env_file=None, eval_dir=tmp_path), [], reg, 0)  # type: ignore[arg-type]
+    assert all(p.count("SON") == 2 for p in prompts)
+    header, row = (d / "metrics.csv").read_text().splitlines()
+    m = dict(zip(header.split(","), row.split(","), strict=True))
+    assert [m[k] for k in ("tp", "fp", "fn", "tn")] == ["1", "1", "1", "1"]
+    assert m["precision"] == m["recall"] == "0.5"
+
+
+def test_ai_checked_set_is_its_own_subset_and_humans_take_precedence(tmp_path: Path) -> None:
+    ds = tmp_path / "datasets"
+    ds.mkdir()
+    q = {"id": "q1", "soru": "s", "kaynak_maddeler": ["a"], "dogrulandi": False}
+    (ds / "tr_yokmevzuat_qa_draft.jsonl").write_text(json.dumps(q) + "\n")
+    (ds / "tr_yokmevzuat_qa_yz.jsonl").write_text(
+        json.dumps(q | {"etiketleyen": "yapay_zeka"}) + "\n"
+    )
+    s = Settings(_env_file=None, eval_dir=tmp_path)
+    assert set(subsets(load_eval_items(s))) == {"yapay_zeka"}
+    (ds / "tr_yokmevzuat_qa.jsonl").write_text(json.dumps(q | {"dogrulandi": True}) + "\n")
+    assert set(subsets(load_eval_items(s))) == {"dogrulanmis"}
+
+
+def test_ar4_uses_ai_labels_only_without_human_labels(tmp_path: Path, monkeypatch: Any) -> None:
+    from types import SimpleNamespace
+
+    from mevzuatai.eval import experiments as ex
+
+    fake = SimpleNamespace(name="fake", complete=lambda *a, **k: '{"celiski": true}')
+    monkeypatch.setattr("mevzuatai.generation.llm.build_llm", lambda *a, **k: fake)
+    ds = tmp_path / "datasets"
+    (ds / "labels").mkdir(parents=True)
+    pairs = ds / "ar4_conflict_pairs.jsonl"
+    (ds / "labels" / "ar4_yapay_zeka.jsonl").write_text('{"id": "q0", "etiket": true}\n')
+    x = (SimpleNamespace(short_name="D"), SimpleNamespace(display_number="1", text="t"))
+    reg = SimpleNamespace(articles={"u": x, "a": x})
+    for label, source, precision in ((None, "yapay zekâ", "1.0"), (False, "insan", "0.0")):
+        pairs.write_text(json.dumps({"id": "q0", "ust": "u", "alt": "a", "etiket": label}) + "\n")
+        d = ex.ar4(Settings(_env_file=None, eval_dir=tmp_path), [], reg, 0)  # type: ignore[arg-type]
+        header, row = (d / "metrics.csv").read_text("utf-8").splitlines()
+        m = dict(zip(header.split(","), row.split(","), strict=True))
+        assert (m["etiket_kaynagi"], m["precision"]) == (source, precision)
+
+
+def test_conflict_answer_is_read_with_ascii_or_turkish_key() -> None:
+    from mevzuatai.eval.experiments import parse_conflict
+
+    assert parse_conflict('{"celiski": true, "gerekce": "-"}') is True
+    assert parse_conflict('{\n "çelişki": false, "gerekce": "kesik') is False
+    assert parse_conflict('{"gerekce": "çelişki yok"}') is None
+
+
+def test_law_numbers_and_numbers_in_words_are_not_fabrications() -> None:
+    from mevzuatai.eval.experiments import has_unsupported_number
+
+    allowed = "2547 SK 44 on beş gün içinde, otuzbeş yaşını doldurmamış"
+    assert not has_unsupported_number("2547 md. 44'e göre 15 gün [K9]", allowed)
+    assert not has_unsupported_number("35 yaş", allowed)
+    assert has_unsupported_number("30 gün içinde", allowed)
+    assert has_unsupported_number("120 AKTS", allowed)

@@ -13,10 +13,12 @@ retrieval variant or the current answer.
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import logging
 import re
 import time
+from collections import Counter
 from dataclasses import asdict, replace
 from datetime import date, datetime
 from pathlib import Path
@@ -31,17 +33,23 @@ from mevzuatai.retrieval.retriever import ArticleRegistry, RetrievalConfig
 log = logging.getLogger(__name__)
 
 EXPERIMENTS = ("ar1", "ar2", "ar3", "ar4", "ar5", "ablation")
+SAMPLING = "tabakali-v1"  # part of the run config: changing the sampling must not resume old runs
+AR4_NUM_CTX = 16384  # both articles are sent in full; the longest pair is ~18,000 characters
 
 
 # ----------------------------------------------------------------------------- datasets
 def load_eval_items(settings: Settings, max_items: int | None = None) -> list[dict[str, Any]]:
-    """Final (labelled) set if present, else drafts; plus the developer-checked smoke set."""
+    """Human-labelled set if present, else the AI-checked set, else drafts; plus the smoke set."""
     ds = settings.eval_dir / "datasets"
     items: list[dict[str, Any]] = []
     final, draft = ds / "tr_yokmevzuat_qa.jsonl", ds / "tr_yokmevzuat_qa_draft.jsonl"
-    main = final if final.exists() else draft
+    ai = ds / "tr_yokmevzuat_qa_yz.jsonl"
+    main = next((p for p in (final, ai) if p.exists()), draft)
     for it in load_jsonl(main) if main.exists() else []:
-        it["alt_kume"] = "dogrulanmis" if it.get("dogrulandi") else "taslak"
+        if it.get("dogrulandi"):
+            it["alt_kume"] = "dogrulanmis"
+        else:
+            it["alt_kume"] = "yapay_zeka" if it.get("etiketleyen") == "yapay_zeka" else "taslak"
         items.append(it)
     for p in ("smoke_20.jsonl", "smoke_unanswerable_5.jsonl"):
         for it in load_jsonl(ds / p) if (ds / p).exists() else []:
@@ -55,6 +63,36 @@ def subsets(items: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
     for it in items:
         out.setdefault(it["alt_kume"], []).append(it)
     return out
+
+
+def _stable_order(it: dict[str, Any]) -> str:
+    return hashlib.sha256(str(it["id"]).encode()).hexdigest()
+
+
+def stratified_sample(items: list[dict[str, Any]], n: int) -> list[dict[str, Any]]:
+    """n items with question types ("tip") in proportion to their share (largest remainder).
+
+    Within a type, items are taken in the order of a hash of their id: reproducible, independent
+    of file order, and mostly the same questions after some drafts are rejected in labelling."""
+    if n >= len(items):
+        return list(items)
+    if n <= 0:
+        return []
+    strata: dict[str, list[dict[str, Any]]] = {}
+    for it in items:
+        strata.setdefault(str(it.get("tip")), []).append(it)
+    quota = {t: n * len(sub) / len(items) for t, sub in strata.items()}
+    take = {t: int(q) for t, q in quota.items()}
+    for t in sorted(strata, key=lambda t: (take[t] - quota[t], t))[: n - sum(take.values())]:
+        take[t] += 1
+    return [it for t in sorted(strata) for it in sorted(strata[t], key=_stable_order)[: take[t]]]
+
+
+def data_fingerprint(items: list[dict[str, Any]]) -> str:
+    """Identifies the evaluated questions, so that a run is never resumed on a changed dataset."""
+    keys = ("id", "soru", "kaynak_maddeler", "tip", "referans_tarihi", "alt_kume")
+    blob = json.dumps([[it.get(k) for k in keys] for it in items], ensure_ascii=False)
+    return hashlib.sha256(blob.encode()).hexdigest()[:16]
 
 
 # ----------------------------------------------------------------------------- output
@@ -209,7 +247,15 @@ def ar1(
 ) -> Path:
     base = _base_cfg(settings)
     run = Run(
-        settings, "ar1_chunking", {"deney": "AR-1 bölütleme", "base": asdict(base), "n_gen": n_gen}
+        settings,
+        "ar1_chunking",
+        {
+            "deney": "AR-1 bölütleme",
+            "base": asdict(base),
+            "n_gen": n_gen,
+            "ornekleme": SAMPLING,
+            "veri": data_fingerprint(items),
+        },
     )
     for strat in ("fixed", "paragraph", "article"):
         retrieval_rows(run, settings, registry, strat, replace(base, strategy=strat), items)
@@ -239,7 +285,12 @@ def ar2(
     run = Run(
         settings,
         "ar2_embedding_search_rerank",
-        {"deney": "AR-2", "embedders": embedders, "base": asdict(base)},
+        {
+            "deney": "AR-2",
+            "embedders": embedders,
+            "base": asdict(base),
+            "veri": data_fingerprint(items),
+        },
     )
     for emb in embedders:
         for search in ("dense", "hybrid"):
@@ -266,7 +317,11 @@ def ar3(
 ) -> Path:
     base = _base_cfg(settings)
     dated = [i for i in items if i.get("referans_tarihi") and i.get("kaynak_maddeler")]
-    run = Run(settings, "ar3_temporal", {"deney": "AR-3", "n": len(dated)})
+    run = Run(
+        settings,
+        "ar3_temporal",
+        {"deney": "AR-3", "n": len(dated), "veri": data_fingerprint(dated)},
+    )
     for on in (False, True):
         variant = f"tarih filtresi {'açık' if on else 'kapalı'}"
         if run.has_row(variant):
@@ -301,6 +356,12 @@ def ar3(
     return run.finish("AR-3 · Tarihe duyarlı getirme", notes, "degisiklik_uyarisi_orani")
 
 
+def parse_conflict(raw: str) -> bool | None:
+    """The model sometimes writes the key with Turkish letters ("çelişki"); accept both."""
+    m = re.search(r'"[cç]eli[sş]ki"\s*:\s*(true|false)', raw, re.IGNORECASE)
+    return m.group(1).lower() == "true" if m else None
+
+
 def ar4(
     settings: Settings, items: list[dict[str, Any]], registry: ArticleRegistry, n_gen: int
 ) -> Path:
@@ -309,7 +370,7 @@ def ar4(
     from mevzuatai.core.interfaces import ChatMessage
     from mevzuatai.generation.llm import build_llm
 
-    llm = build_llm(settings)
+    llm = build_llm(settings, num_ctx=AR4_NUM_CTX)
     pairs_path = settings.eval_dir / "datasets" / "ar4_conflict_pairs.jsonl"
     pairs = load_jsonl(pairs_path) if pairs_path.exists() else []
     if not pairs:  # first run: write the candidate pairs for the team to label ("etiket")
@@ -320,11 +381,27 @@ def ar4(
         pairs_path.write_text(
             "".join(json.dumps(p, ensure_ascii=False) + "\n" for p in pairs), "utf-8"
         )
+    source = "insan"
+    ai_path = settings.eval_dir / "datasets" / "labels" / "ar4_yapay_zeka.jsonl"
+    if all(p.get("etiket") is None for p in pairs) and ai_path.exists():
+        ai = {r["id"]: r.get("etiket") for r in load_jsonl(ai_path)}
+        pairs, source = [p | {"etiket": ai.get(p["id"])} for p in pairs], "yapay zekâ"
     system = (
         "İki mevzuat maddesini karşılaştır. Aynı konuda birbiriyle bağdaşmayan (birini uygulamak diğerini ihlal "
         'etmeyi gerektiren) hükümler varsa çelişki vardır. Sadece JSON: {"celiski": true/false, "gerekce": "..."}'
     )
-    run = Run(settings, "ar4_conflict", {"deney": "AR-4", "n": len(pairs), "llm": llm.name})
+    run = Run(
+        settings,
+        "ar4_conflict",
+        {
+            "deney": "AR-4",
+            "n": len(pairs),
+            "llm": llm.name,
+            "metin": "tam madde",
+            # labels are left out on purpose: they may be added while a run is unfinished
+            "ciftler": [[p["id"], p["ust"], p["alt"]] for p in pairs],
+        },
+    )
     preds = []
     for p in pairs:
         u, a = registry.articles.get(p["ust"]), registry.articles.get(p["alt"])
@@ -334,14 +411,13 @@ def ar4(
         if (hit := run.cached(key)) is not None:
             preds.append((hit["tahmin"], p.get("etiket")))  # label read fresh: may be added later
             continue
-        txt = f"ÜST NORM ({u[0].short_name}, md. {u[1].display_number}):\n{u[1].text[:1500]}\n\nALT NORM ({a[0].short_name}, md. {a[1].display_number}):\n{a[1].text[:1500]}"
+        txt = f"ÜST NORM ({u[0].short_name}, md. {u[1].display_number}):\n{u[1].text}\n\nALT NORM ({a[0].short_name}, md. {a[1].display_number}):\n{a[1].text}"
         raw = llm.complete(
             [ChatMessage("system", system), ChatMessage("user", txt)],
             max_tokens=200,
             json_mode=True,
         )
-        m = re.search(r'"celiski"\s*:\s*(true|false)', raw)
-        pred = (m.group(1) == "true") if m else None
+        pred = parse_conflict(raw)
         preds.append((pred, p.get("etiket")))
         run.cache(key, {"tahmin": pred})
         run.raw({**p, "tahmin": pred, "ham": raw})
@@ -350,6 +426,7 @@ def ar4(
         "varyant": llm.name,
         "n_cift": len(preds),
         "tahmin_celiski": sum(1 for pr, _ in preds if pr),
+        "n_gecersiz": sum(1 for pr, _ in preds if pr is None),
         "n_etiketli": len(labelled),
     }
     if labelled:
@@ -357,6 +434,11 @@ def ar4(
         fp = sum(1 for pr, lb in labelled if pr and not lb)
         fn = sum(1 for pr, lb in labelled if not pr and lb)
         row |= {
+            "etiket_kaynagi": source,
+            "tp": tp,
+            "fp": fp,
+            "fn": fn,
+            "tn": len(labelled) - tp - fp - fn,
             "precision": tp / (tp + fp) if tp + fp else None,
             "recall": tp / (tp + fn) if tp + fn else None,
         }
@@ -366,9 +448,34 @@ def ar4(
         "Etiketli çift yok: precision/recall hesaplanamadı. `ar4_conflict_pairs.jsonl` içindeki `etiket` alanını "
         "ekip doldurduktan sonra deneyi yeniden çalıştırın."
         if not labelled
-        else f"{len(labelled)} etiketli çift üzerinde."
+        else f"{len(labelled)} etiketli çift üzerinde (etiket kaynağı: {source})."
     )
     return run.finish("AR-4 · Çelişki tespiti", notes)
+
+
+_ONES = ["bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"]
+_TENS = ["on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"]
+_NUMBER_WORDS = re.compile(rf"\b({'|'.join(_TENS)})?\s*({'|'.join(_ONES)})?\b")
+
+
+def numbers_in(text: str) -> set[int]:
+    """Numbers written in digits, plus 1..99 written in words ("on beş", "onbeş")."""
+    found = {int(n) for n in re.findall(r"\d+", text)}
+    for m in _NUMBER_WORDS.finditer(text.replace("İ", "i").lower()):
+        tens, ones = m.groups()
+        if tens or ones:
+            found.add(
+                (10 * (_TENS.index(tens) + 1) if tens else 0)
+                + (_ONES.index(ones) + 1 if ones else 0)
+            )
+    return found
+
+
+def has_unsupported_number(sentence: str, allowed: str) -> bool:
+    """True if a number in digits in the sentence is found neither in digits nor in words in
+    `allowed` (cited articles with their document and article numbers, plus the question)."""
+    digits = re.findall(r"\d+", re.sub(r"\[[^\]]*\]", "", sentence))
+    return not {int(n) for n in digits} <= numbers_in(allowed)
 
 
 def _answer_metrics(
@@ -377,7 +484,8 @@ def _answer_metrics(
 ) -> dict[str, float]:  # fmt: skip
     """Answer one question and return its contributions to the generation metrics."""
     t0 = time.time()
-    a = svc.answer(it["soru"])
+    ref = it.get("referans_tarihi")
+    a = svc.answer(it["soru"], {"ref_date": date.fromisoformat(ref)} if ref else None)
     m: dict[str, float] = {"sure": time.time() - t0}
     run.raw({"varyant": variant, "alt_kume": subset, "id": it["id"], "soru": it["soru"],
              "gold": it.get("kaynak_maddeler"), **a.to_dict()})  # fmt: skip
@@ -403,6 +511,14 @@ def _answer_metrics(
             for s in sents
         )
         m["sayi_uydurma"] = bad / len(sents) if sents else 0.0
+        # The raw proxy above also counts law numbers and "15" for "on beş" (D-023).
+        cited = [registry.articles[aid] for aid in a.cited if aid in registry.articles]
+        allowed = " ".join(
+            [it["soru"], src]
+            + [f"{d.title} {d.short_name} {d.law_number} {x.display_number}" for d, x in cited]
+        )
+        net = sum(has_unsupported_number(s.text, allowed) for s in sents)
+        m["sayi_uydurma_net"] = net / len(sents) if sents else 0.0
     return m
 
 
@@ -429,11 +545,20 @@ def generation_rows(
     for name, sub in subsets(items).items():
         if run.has_row(variant, name):
             continue
-        ans = [i for i in sub if i.get("kaynak_maddeler")][:n]
-        una = [i for i in sub if not i.get("kaynak_maddeler")][: max(5, n // 4)]
+        ans = stratified_sample([i for i in sub if i.get("kaynak_maddeler")], n)
+        una = stratified_sample([i for i in sub if not i.get("kaynak_maddeler")], max(5, n // 4))
+        types = Counter(str(i.get("tip")) for i in ans)
         stats: dict[str, list[float]] = {
             k: []
-            for k in ("cevap", "altin_atif", "atif_kesinligi", "sayi_uydurma", "dogru_ret", "sure")
+            for k in (
+                "cevap",
+                "altin_atif",
+                "atif_kesinligi",
+                "sayi_uydurma",
+                "sayi_uydurma_net",
+                "dogru_ret",
+                "sure",
+            )
         }
         for it in ans + una:
             key = f"uretim|{variant}|{name}|{it['id']}"
@@ -444,6 +569,7 @@ def generation_rows(
             for k, v in m.items():
                 stats[k].append(v)
         run.add({"varyant": variant, "alt_kume": name, "n_cevaplanabilir": len(ans), "n_cevapsiz": len(una),
+                 "tip_dagilimi": ", ".join(f"{t}: {c}" for t, c in sorted(types.items())),
                  **{k: (mean(v) if v else None) for k, v in stats.items()}})  # fmt: skip
 
 
@@ -451,7 +577,17 @@ def ar5(
     settings: Settings, items: list[dict[str, Any]], registry: ArticleRegistry, n_gen: int
 ) -> Path:
     base = _base_cfg(settings)
-    run = Run(settings, "ar5_verification", {"deney": "AR-5", "n_gen": n_gen, "base": asdict(base)})
+    run = Run(
+        settings,
+        "ar5_verification",
+        {
+            "deney": "AR-5",
+            "n_gen": n_gen,
+            "base": asdict(base),
+            "ornekleme": SAMPLING,
+            "veri": data_fingerprint(items),
+        },
+    )
     for label, verify, verifier in (
         ("doğrulama yok", False, "none"),
         ("kural", True, "rule"),
@@ -465,6 +601,7 @@ def ar5(
         "\n\nMetrikler: `cevap` = cevaplanabilir sorularda cevap verme oranı; `altin_atif` = cevapların altın "
         "maddeye atıf yapma oranı; `atif_kesinligi` = atıfların altın kümede olma oranı; `sayi_uydurma` = "
         "atıf yapılan maddede geçmeyen bir sayı içeren cümle oranı (uydurma için deterministik vekil ölçü); "
+        "`sayi_uydurma_net` = aynı ölçü, soruda ya da kanun/madde numarasında geçen ve yazıyla yazılmış sayılar hariç; "
         "`dogru_ret` = cevapsız sorularda 'bulunamadı' deme oranı; `sure` = soru başına saniye."
     )
     return run.finish("AR-5 · Doğrulama katmanı", notes, "dogru_ret")
@@ -485,7 +622,13 @@ def ablation(
     run = Run(
         settings,
         "ablation",
-        {"deney": "Ablation", "adimlar": [s for s, _ in steps], "n_gen": n_gen},
+        {
+            "deney": "Ablation",
+            "adimlar": [s for s, _ in steps],
+            "n_gen": n_gen,
+            "ornekleme": SAMPLING,
+            "veri": data_fingerprint(items),
+        },
     )
     for label, cfg in steps:
         retrieval_rows(run, settings, registry, label, cfg, items)
@@ -514,6 +657,7 @@ def _notes(items: list[dict[str, Any]]) -> str:
     return (
         f"Veri: {sub}. **taslak** = LLM ile üretilmiş, henüz iki etiketleyiciyle doğrulanmamış sorular "
         "(gerçek sonuç olarak raporlanmamalı); **duman** = geliştirici tarafından tek kişi kontrol edilen 25 soru; "
+        "**yapay_zeka** = yapay zekâ etiketleyicinin maddelerle karşılaştırıp eleyip düzelttiği sorular (insan doğrulaması değildir); "
         "**dogrulanmis** = iki etiketleyicinin onayladığı sorular."
     )
 
