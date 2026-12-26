@@ -61,12 +61,14 @@ if not all(checks.values()):
 PY
 echo ">>> FIRAT EKLENDİ. Kalan adımlar yalnızca ölçüm."
 
-adim "4/5 Fırat soruları (20 + 5)"
+adim "4/5 Fırat soruları: düzeltmelerde kullanılan 20 + 5, sonra hiç görülmemiş 20 + 8"
 $UYANIK uv run mevzuatai smoke-answer --answerable eval/datasets/firat_20.jsonl \
-  --unanswerable eval/datasets/firat_cevapsiz_5.jsonl --name firat_cevap || hata "Fırat soruları"
+  --unanswerable eval/datasets/firat_cevapsiz_5.jsonl --name firat_gelistirme || hata "Fırat soruları"
+$UYANIK uv run mevzuatai smoke-answer --answerable eval/datasets/firat_ayrilmis_20.jsonl \
+  --unanswerable eval/datasets/firat_ayrilmis_cevapsiz_8.jsonl --name firat_ayrilmis || hata "ayrılmış Fırat soruları"
+echo ">>> FIRAT SORULARI BİTTİ. Son adım eski soruları denetler (~25 dk)."
 
 adim "5/5 Eski sorular bozuldu mu? (352 soru)"
-uv run mevzuatai smoke-retrieval | tail -1
 $UYANIK uv run mevzuatai eval ret || hata "eski sorular"
 cat "$(ls -td eval/results/*_ret_esigi_universiteli | head -1)/metrics.md"
 

@@ -74,6 +74,32 @@ def test_synonym_expansion_word_boundaries() -> None:
     assert exp.expand("kapsamı nedir, ifade et")[1] == []  # no substring matches
 
 
+def test_colloquial_words_are_replaced_by_the_official_term() -> None:
+    from pathlib import Path
+
+    exp = SynonymExpander.from_yaml(Path(__file__).resolve().parents[1] / "config/synonyms.yaml")
+    assert exp.standardize("vize notu nun kaçı alınır") == (
+        "ara sınav notu nun kaçı alınır",
+        {"vize": "ara sınav"},
+    )
+    assert exp.standardize("Vizeye girmezsem finale girebilir miyim?")[0] == (
+        "ara sınava girmezsem genel sınava girebilir miyim?"
+    )
+    assert exp.standardize("Final sınavı ne zaman?")[0] == "genel sınav ne zaman?"
+    same = "Bütün dersler, bütçe ve finansman için revize edildi mi?"
+    assert exp.standardize(same) == (same, {})
+    assert exp.expand("Büte kimler girebilir?")[0].startswith("bütünleme sınavına kimler")
+
+
+def test_university_articles_are_also_indexed_by_paragraph() -> None:
+    d = _doc()
+    before = [c.id for c in chunk_document(d, "article")]
+    d.document.layer = 3
+    ids = [c.id for c in chunk_document(d, "article")]
+    assert ids[: len(before)] == before and len(ids) == len(set(ids))
+    assert ids[len(before) :] == [f"d:md2#p{i}" for i in range(1, 5)]  # md1 has one paragraph
+
+
 def test_qdrant_filter_building() -> None:
     f = build_filter(
         {

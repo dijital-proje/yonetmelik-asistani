@@ -38,7 +38,14 @@ export default function SourceCard({ source: s, index, highlighted, onOpenPdf }:
         {s.short_name}, md. {s.display_number}
         {s.title ? ` – ${s.title}` : ""}
       </h3>
-      <p className="mt-1 whitespace-pre-line text-sm text-slate-700">{excerpt}</p>
+      {s.cited && s.cited_text && s.cited_text.length <= 900 && !open ? (
+        <blockquote className="mt-2 whitespace-pre-line border-l-4 border-indigo-400 bg-indigo-50 px-3 py-2 text-sm text-slate-800">
+          <span className="block text-xs font-medium text-indigo-900">Cevabın dayandığı hüküm</span>
+          {s.cited_text}
+        </blockquote>
+      ) : (
+        <p className="mt-1 whitespace-pre-line text-sm text-slate-700">{excerpt}</p>
+      )}
       <div className="mt-2 flex flex-wrap gap-2">
         {s.text.length > 320 && (
           <button className="btn" onClick={() => setOpen((o) => !o)} aria-expanded={open}>

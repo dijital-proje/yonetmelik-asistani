@@ -7,6 +7,8 @@ export interface Source {
   display_number: string;
   title: string | null;
   text: string;
+  /** Paragraphs the answer cites, verbatim. */
+  cited_text?: string | null;
   layer: number;
   doc_type: string;
   institution: string;

@@ -252,3 +252,15 @@ belgesi olarak Fırat Üniversitesi Ön Lisans ve Lisans Eğitim-Öğretim Yöne
   (`…_ret_esigi_universiteli`). Yalnızca `article/bge-m3` indeksi güncellenir; diğer deney indeksleri 35 belgeyle kalır.
 - **Kapsam dışı:** Senato Esasları ve yönergeler. "Tek ders" gibi Senato'ya bırakılan konularda sistem hâlâ cevap veremez.
 Alternatif: bütün üniversiteleri eklemek. Her birinin güncel metnini bulup doğrulamak gerektiği için ertelendi.
+
+### D-025 eki · İlk ölçümden sonraki düzeltmeler (2026-12-26)
+İlk çalıştırmada (`eval/results/2026-12-26_firat_cevap/`) cevaplar tek tek okundu: 20 sorunun 14'ü doğru, 4'ü yanlış yere
+"bulunamadı", 2'si yanıltıcıydı; 5 cevapsız sorunun 5'i reddedildi. Düzeltmeler:
+1. **Fıkra parçaları:** üniversite belgelerinde madde parçalarının yanına fıkra parçaları da indekslenir. Bir maddede birçok
+   ayrı kural bulunduğundan reranker doğru maddeye düşük puan veriyordu ("vize notu" sorusu: 0,199, eşik 0,20). Eşik değiştirilmedi.
+2. **Resmî terim:** "vize", "final", "büt" sorguya eklenmek yerine "ara sınav", "genel sınav", "bütünleme sınavı" ile değiştirilir.
+3. **Yarım anlatılan sınır:** kaynakta "% 40'tan az, % 60'tan fazla olamaz" varken model "%40 ile sınırlıdır" dedi ve sayı denetiminden
+   geçti. İki sınırlı kuralın yalnız birini söyleyen cümle, kuralın kendi metniyle değiştirilir.
+4. **Dayanaksız kalan cümle:** önceki cümlesi silinen "… için de aynı miktar geçerlidir" türü cümleler de silinir.
+5. **Arayüz:** kaynak kartı, cevabın dayandığı fıkrayı aynen gösterir.
+Düzeltmeler bu 20 soruya bakılarak yapıldığı için sonuç, önceden görülmemiş 20 + 8 yeni soruyla (`firat_ayrilmis_*`) ölçülür.

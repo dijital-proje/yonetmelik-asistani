@@ -318,3 +318,50 @@ def test_search_is_widened_when_the_chosen_level_hides_the_answer() -> None:
     # Nothing anywhere: still refused, and a question without a profile is searched only once.
     low = FakeRetriever([_ra("1", score=0.01)])
     assert AnswerService(low, FakeLLM("x")).answer("?", None, profile).not_found  # type: ignore[arg-type]
+
+
+def _midterm() -> RetrievedArticle:
+    r = _ra("25", score=0.9)
+    r.article.paragraphs = [
+        Paragraph(number=1, text="(1) Her ders için en az bir ara sınav yapılır."),
+        Paragraph(number=3, text="(3) Ara sınavların başarı notuna katkısı % 40’tan az, % 60’tan fazla olamaz."),
+    ]  # fmt: skip
+    r.article.text = "\n".join(p.text for p in r.article.paragraphs)
+    return r
+
+
+def test_half_told_range_is_replaced_by_the_rule_itself() -> None:
+    # Seen on 2026-12-26 with qwen2.5:7b.
+    llm = FakeLLM("Ara sınav notunun bir dersin ortalamasına etkisi %40 ile sınırlıdır [K1, f.3].")
+    a = _svc(llm, arts=[_midterm()]).answer("vize kaçı alınır")
+    assert a.answer == (
+        "Ara sınavların başarı notuna katkısı % 40’tan az, % 60’tan fazla olamaz [Örnek Yön., md. 25/f. 3]."
+    )
+    assert a.sources[0]["cited_text"] == _midterm().article.paragraphs[1].text
+    # Both bounds told, or a number that is no bound: the sentence stays.
+    for text in (
+        "Katkısı %40 ile %60 arasında olabilir",
+        "Her ders için en az 1 ara sınav yapılır",
+    ):
+        llm = FakeLLM(f"{text} [K1].", judge={"sonuclar": [{"no": 1, "destekleniyor": True}]})
+        assert _svc(llm, arts=[_midterm()]).answer("?").answer.startswith(text)
+
+
+def test_sentence_leaning_on_a_removed_one_is_removed_too() -> None:
+    llm = FakeLLM(
+        "Lisans için 300 kredi gerekir [K1]. Sanatta yeterlik programı için de aynı kredi miktarı geçerlidir [K1].",
+        judge={"sonuclar": [{"no": 1, "destekleniyor": False}, {"no": 2, "destekleniyor": True}]},
+    )  # fmt: skip
+    assert _svc(llm, arts=[_ra("24", score=0.9)], repair=False).answer("Kaç kredi?").not_found
+
+
+def test_official_term_is_explained_to_the_model() -> None:
+    class Retr(FakeRetriever):
+        def retrieve(self, q: str, filters: dict[str, Any] | None = None) -> RetrievalResult:
+            res = super().retrieve(q, filters)
+            res.debug["official_terms"] = {"vize": "ara sınav"}
+            return res
+
+    llm = FakeLLM("Her ders için en az bir ara sınav yapılır [K1].")
+    AnswerService(Retr([_midterm()]), llm).answer("vize sayısı?")  # type: ignore[arg-type]
+    assert "SORU: vize sayısı? (vize = ara sınav)" in llm.calls[0][1].content

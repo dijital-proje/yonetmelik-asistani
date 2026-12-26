@@ -170,6 +170,42 @@ ANAPHOR_RE = re.compile(
 
 
 DANGLING = "dayandığı cümle çıkarıldı"
+# "% 40'tan az, % 60'tan fazla olamaz": a rule with two bounds (on folded text).
+_BOUND = r"(\d+(?:[.,]\d+)?)\W{0,3}[td][ae]n"
+RANGE_RE = re.compile(rf"{_BOUND} (?:az|dusuk)\b[^.;]{{0,40}}?{_BOUND} (?:fazla|cok|yuksek)\b")
+MAX_QUOTE = 400
+
+
+def quote_half_told_range(s: SentenceCheck, sources: list[RetrievedArticle]) -> bool:
+    """Small models tell one bound of a two-sided rule ("limited to 40%"), which misleads and still
+    passes a number check. Such a sentence is replaced by the rule's own wording."""
+    nums = set(re.findall(r"\d+(?:[.,]\d+)?", TAG_RE.sub(" ", s.text)))
+    for k in s.sources:
+        for p in sources[k - 1].article.paragraphs or []:
+            m = RANGE_RE.search(fold(p.text))
+            if m is None or len(p.text) > MAX_QUOTE or len(nums & set(m.groups())) != 1:
+                continue
+            rule = re.sub(r"^\(\d+\)\s*", "", " ".join(p.text.split())).rstrip(". ")
+            para = p.label or str(p.number)
+            s.text, s.sources, s.para = f"{rule} [K{k}, f.{para}].", [k], para
+            s.supported, s.reason = True, "alıntı"
+            return True
+    return False
+
+
+def refers_back(text: str) -> bool:
+    """Leans on the previous sentence: "Bu süre ...", "... için de aynı miktar geçerlidir"."""
+    t = fold(TAG_RE.sub(" ", text))
+    return bool(ANAPHOR_RE.match(t) or re.search(r"\bayni\b", t))
+
+
+def _cited_paragraphs(kept: list[SentenceCheck], k: int, r: RetrievedArticle) -> str | None:
+    """Exact text of the paragraphs the answer rests on, so the reader can check the wording."""
+    want = {
+        (m.group(2) or "").lower() for s in kept for m in TAG_RE.finditer(s.text) if int(m[1]) == k
+    }
+    texts = [p.text for p in r.article.paragraphs or [] if {str(p.number), (p.label or "-")} & want]
+    return "\n".join(texts) or None
 
 
 def is_advice(text: str) -> bool:
@@ -330,9 +366,15 @@ class AnswerService:
 
     # --------------------------------------------------------------- prompting
     def _messages(
-        self, question: str, sources: list[RetrievedArticle], profile: dict[str, Any]
+        self,
+        question: str,
+        sources: list[RetrievedArticle],
+        profile: dict[str, Any],
+        terms: dict[str, str] | None = None,
     ) -> list[ChatMessage]:
         prof = ""
+        if terms:
+            question += f" ({'; '.join(f'{k} = {v}' for k, v in terms.items())})"
         if profile.get("entry_year") or profile.get("level"):
             bits = []
             if profile.get("level"):
@@ -369,12 +411,14 @@ class AnswerService:
                 conflict = self.verify(sentences, sources)
             except Exception as e:  # verification must never break answering
                 log.warning("Doğrulama başarısız: %s", e)
+            for st in sentences:
+                quote_half_told_range(st, sources)
             for prev, cur in pairwise(sentences):
                 if (
                     prev.supported is False
                     and prev.sources
                     and cur.supported is not False
-                    and ANAPHOR_RE.match(fold(cur.text))
+                    and refers_back(cur.text)
                 ):
                     cur.supported, cur.reason = False, DANGLING
 
@@ -468,7 +512,7 @@ class AnswerService:
 
         if raw_answer is None:
             raw_answer = self.llm.complete(
-                self._messages(question, sources, profile),
+                self._messages(question, sources, profile, res.debug.get("official_terms")),
                 temperature=0.0,
                 max_tokens=self.config.max_tokens,
             )
@@ -493,7 +537,7 @@ class AnswerService:
             reduced = [r for k, r in enumerate(sources, 1) if k not in misused]
             try:
                 retry = self.llm.complete(
-                    self._messages(question, reduced, profile),
+                    self._messages(question, reduced, profile, res.debug.get("official_terms")),
                     temperature=0.0,
                     max_tokens=self.config.max_tokens,
                 )
@@ -567,7 +611,10 @@ class AnswerService:
             question=question,
             answer=text,
             raw_answer=raw_answer,
-            sources=[self._source_dict(r, i + 1 in used) for i, r in enumerate(sources)],
+            sources=[
+                self._source_dict(r, k in used, _cited_paragraphs(kept, k, r))
+                for k, r in enumerate(sources, 1)
+            ],
             cited=[r.article.id for r in cited_sources],
             confidence=confidence,
             not_found=False,
@@ -579,8 +626,11 @@ class AnswerService:
             retrieval_debug=res.debug,
         )
 
-    def _source_dict(self, r: RetrievedArticle, cited: bool) -> dict[str, Any]:
+    def _source_dict(
+        self, r: RetrievedArticle, cited: bool, cited_text: str | None = None
+    ) -> dict[str, Any]:
         d = r.to_dict()
+        d["cited_text"] = cited_text
         d["cited"] = cited
         d["label"] = citation_label(r)
         return d
@@ -627,7 +677,12 @@ class AnswerService:
         draft = ""
         if not self._retrieval_empty(res):
             for chunk in self.llm.stream(
-                self._messages(question, sources, self._prompt_profile(profile, res)),
+                self._messages(
+                    question,
+                    sources,
+                    self._prompt_profile(profile, res),
+                    res.debug.get("official_terms"),
+                ),
                 max_tokens=self.config.max_tokens,
             ):
                 draft += chunk

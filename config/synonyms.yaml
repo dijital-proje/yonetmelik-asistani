@@ -57,21 +57,44 @@ engelli öğrenci: [engelli öğrenciler, engelliler danışma ve koordinasyon]
 öğrenci konseyi: [öğrenci konseyi, öğrenci temsilcisi]
 mezun olamadım: [süresinde mezun olamayan, azami süre, ek süre]
 ikinci öğretim: [ikinci öğretim, ikili öğretim, gece öğretimi]
-# Üniversite sınav yönetmelikleri (Fırat, D-025)
-vize: [ara sınav]
-vizeler: [ara sınav]
-vizenin: [ara sınav]
-vizeye: [ara sınav]
-vizeden: [ara sınav]
-final: [genel sınav, yarıyıl sonu sınavı]
-finale: [genel sınav, yarıyıl sonu sınavı]
-finali: [genel sınav, yarıyıl sonu sınavı]
-finalin: [genel sınav, yarıyıl sonu sınavı]
-finalden: [genel sınav, yarıyıl sonu sınavı]
-büt: [bütünleme sınavı]
-büte: [bütünleme sınavı]
+# Üniversite sınav yönetmelikleri (Fırat, D-025). Köşeli parantezsiz değer: aynı anlama gelir, sorudaki sözcüğün yerine geçer.
+vize: ara sınav
+vize sınavı: ara sınav
+vize sınavları: ara sınavlar
+vize sınavına: ara sınava
+vizeler: ara sınavlar
+vizenin: ara sınavın
+vizelerin: ara sınavların
+vizeye: ara sınava
+vizelere: ara sınavlara
+vizeden: ara sınavdan
+vizede: ara sınavda
+vizeyi: ara sınavı
+final: genel sınav
+final sınavı: genel sınav
+final sınavları: genel sınavlar
+final sınavına: genel sınava
+finaller: genel sınavlar
+finalin: genel sınavın
+finallerin: genel sınavların
+finale: genel sınava
+finallere: genel sınavlara
+finalden: genel sınavdan
+finalde: genel sınavda
+finali: genel sınavı
+büt: bütünleme sınavı
+büt sınavı: bütünleme sınavı
+büt sınavına: bütünleme sınavına
+büte: bütünleme sınavına
+bütte: bütünleme sınavında
+bütten: bütünleme sınavından
+bütler: bütünleme sınavları
+genel sınav: [yarıyıl sonu sınavı]
+genel sınava: [yarıyıl sonu sınavı]
 devamsızlık: [devam mecburiyeti]
 devamsızlıktan: [devam mecburiyeti]
+üst dönemden: [üst yarıyıldan]
+üst sınıftan: [üst yarıyıldan]
 kayıt dondurma: [izinli sayılma]
 kaydımı dondurmak: [izinli sayılma, kayıt dondurma]
 kaydımı dondurabilirim: [izinli sayılma, kayıt dondurma]

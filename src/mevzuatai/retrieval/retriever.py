@@ -114,18 +114,44 @@ class RetrievalResult:
 
 
 class SynonymExpander:
-    def __init__(self, mapping: dict[str, list[str]]) -> None:
-        self.rules = [
-            (re.compile(rf"(?<![a-z0-9]){re.escape(fold(k))}(?![a-z0-9])"), v)
-            for k, v in mapping.items()
-        ]
+    """Adds legal terms to student wording. A plain string value (instead of a list) means the
+    two are the same thing ("vize" = "ara sınav"): the word is then replaced, because the
+    reranker does not know the colloquial word and scores the right rule too low with it."""
+
+    def __init__(self, mapping: dict[str, list[str] | str]) -> None:
+        def pattern(k: str) -> re.Pattern[str]:
+            return re.compile(rf"(?<![a-z0-9]){re.escape(fold(k))}(?![a-z0-9])")
+
+        self.rules = [(pattern(k), v) for k, v in mapping.items() if isinstance(v, list)]
+        self.same = {fold(k): v for k, v in mapping.items() if isinstance(v, str)}
 
     @classmethod
     def from_yaml(cls, path: Path) -> SynonymExpander:
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-        return cls({str(k): [str(x) for x in v] for k, v in data.items()})
+        return cls(
+            {str(k): v if isinstance(v, str) else [str(x) for x in v] for k, v in data.items()}
+        )
+
+    def standardize(self, query: str) -> tuple[str, dict[str, str]]:
+        """Replace colloquial words by the official term; returns the replacements made."""
+        parts = re.split(r"(\w+)", query)  # odd positions are words
+        out, used, i = "", {}, 0
+        while i < len(parts):
+            for width in (3, 1):  # "vize sınavı" before "vize"
+                phrase = "".join(parts[i : i + width])
+                term = self.same.get(fold(phrase)) if i % 2 else None
+                if term and i + width <= len(parts):
+                    used[phrase] = term
+                    out += term
+                    i += width
+                    break
+            else:
+                out += parts[i]
+                i += 1
+        return out, used
 
     def expand(self, query: str) -> tuple[str, list[str]]:
+        query, _ = self.standardize(query)
         q = fold(query)
         added: list[str] = []
         for pat, terms in self.rules:
@@ -207,6 +233,8 @@ class Retriever:
         )
         f = self._filters(filters)
         debug: dict[str, Any] = {"synonyms": added, "filters": f}
+        if cfg.synonyms and self.synonyms and (same := self.synonyms.standardize(query)[1]):
+            debug["official_terms"] = same
 
         rankings: list[list[str]] = []
         payloads: dict[str, dict[str, Any]] = {}

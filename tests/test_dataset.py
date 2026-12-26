@@ -302,5 +302,12 @@ def test_firat_questions_point_at_the_configured_source() -> None:
         for x in (root / "eval/datasets/firat_20.jsonl").read_text("utf-8").splitlines()
     ]
     assert len(items) == 20 and all(i["beklenen_ifadeler"] for i in items)
+    held_out = [
+        json.loads(x)
+        for x in (root / "eval/datasets/firat_ayrilmis_20.jsonl").read_text("utf-8").splitlines()
+    ]
+    assert len(held_out) == 20
+    assert not {i["soru"] for i in items} & {i["soru"] for i in held_out}
+    items += held_out
     golds = {g for i in items for g in i["kaynak_maddeler"] if not g.startswith("mvz-")}
     assert {g.split(":")[0] for g in golds} == {cand.doc_id}
