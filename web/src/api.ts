@@ -67,9 +67,9 @@ export const LAYER_TR: Record<number, string> = {
 /** Badge tone and stripe colour per norm layer (1 = law … 4 = faculty). */
 export const LAYER_TONE: Record<number, { badge: string; stripe: string }> = {
   1: { badge: "tone-gold", stripe: "bg-accent" },
-  2: { badge: "tone-blue", stripe: "bg-brand" },
-  3: { badge: "tone-green", stripe: "bg-ok" },
-  4: { badge: "tone-plum", stripe: "bg-plum" },
+  2: { badge: "tone-blue", stripe: "bg-sky" },
+  3: { badge: "tone-plum", stripe: "bg-plum" },
+  4: { badge: "tone-green", stripe: "bg-ok" },
 };
 
 export const FALLBACK_TONE = { badge: "tone-gray", stripe: "bg-line" };

@@ -11,6 +11,7 @@ const DEFAULT_DISCLAIMER =
   "Bu yanıt bilgilendirme amaçlıdır, resmî görüş değildir. Kesin bilgi için öğrenci işleri ile iletişime geçin.";
 
 const NO_UNIVERSITIES: string[] = [];
+const THEME_KEY = "mevzuatai-tema";
 
 interface AppConfig {
   disclaimer: string;
@@ -26,12 +27,12 @@ function NavItem({ to, icon, children }: { to: string; icon: IconName; children:
       to={to}
       end={to === "/"}
       className={({ isActive }) =>
-        `inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition duration-200 ${
-          isActive ? "bg-brand text-brand-on shadow-sm" : "text-muted hover:bg-sunken hover:text-ink"
+        `flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150 ${
+          isActive ? "bg-brand-soft text-brand" : "text-muted hover:bg-sunken hover:text-ink"
         }`
       }
     >
-      <Icon name={icon} />
+      <Icon name={icon} className="size-[1.125rem]" />
       {children}
     </NavLink>
   );
@@ -39,57 +40,67 @@ function NavItem({ to, icon, children }: { to: string; icon: IconName; children:
 
 export default function App() {
   const [cfg, setCfg] = useState<AppConfig | null>(null);
+  const [dark, setDark] = useState(() => localStorage.getItem(THEME_KEY) === "dark");
   const location = useLocation();
   useEffect(() => {
     api<AppConfig>("/api/config").then(setCfg).catch(() => setCfg(null));
   }, []);
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+  }, [dark]);
 
   return (
-    <div className="relative flex min-h-screen flex-col">
-      {/* Soft tint behind the header and hero. */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[26rem] bg-gradient-to-b from-brand/[0.06] to-transparent" />
-      <a href="#icerik" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded-lg focus:bg-surface focus:p-2">
+    <div className="min-h-screen lg:flex">
+      <a href="#icerik" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded-md focus:bg-surface focus:p-2">
         İçeriğe geç
       </a>
-      <header className="sticky top-0 z-30 border-b border-line/70 bg-paper/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
-          <Link to="/" className="flex items-center gap-2.5 rounded-lg" aria-label="MevzuatAI ana sayfa">
-            <span aria-hidden className="grid size-9 place-items-center rounded-xl bg-brand font-display text-xl font-semibold text-brand-on shadow-sm">
-              §
-            </span>
-            <span className="font-display text-xl font-semibold tracking-tight">MevzuatAI</span>
-          </Link>
-          <nav aria-label="Ana menü" className="flex flex-wrap gap-1">
-            <NavItem to="/" icon="chat">Soru sor</NavItem>
-            <NavItem to="/mevzuat" icon="book">Mevzuat</NavItem>
-            <NavItem to="/yonetici" icon="shield">Yönetici</NavItem>
-          </nav>
+      {/* Side bar on wide screens, top bar on narrow ones. */}
+      <header className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface px-4 py-3 lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-0 lg:border-b-0 lg:border-r lg:px-3 lg:py-4">
+        <Link to="/" className="flex items-center gap-2.5 rounded-md lg:px-2" aria-label="MevzuatAI ana sayfa">
+          <span aria-hidden className="grid size-8 place-items-center rounded-md bg-brand text-lg font-bold text-brand-on">§</span>
+          <span className="leading-tight">
+            <span className="block font-semibold">MevzuatAI</span>
+            <span className="hidden text-xs text-muted lg:block">Yönetmelik asistanı</span>
+          </span>
+        </Link>
+        <nav aria-label="Ana menü" className="flex flex-wrap gap-1 lg:mt-6 lg:flex-col">
+          <NavItem to="/" icon="chat">Soru sor</NavItem>
+          <NavItem to="/mevzuat" icon="book">Mevzuat</NavItem>
+          <NavItem to="/yonetici" icon="shield">Yönetici</NavItem>
+        </nav>
+        <div className="ml-auto flex items-center gap-2 lg:ml-0 lg:mt-auto lg:flex-col lg:items-stretch lg:gap-3">
           {cfg && (
-            <span className="badge tone-gray ml-auto hidden animate-fade-in sm:inline-flex" title="Cevapları üreten dil modeli">
-              <span aria-hidden className={`size-1.5 rounded-full ${cfg.external_llm ? "bg-warn" : "bg-ok"}`} />
-              {cfg.llm_model}
-              {cfg.external_llm ? " · harici API" : " · yerel"}
-            </span>
+            <p className="hidden rounded-md bg-sunken px-3 py-2 text-xs text-muted lg:block" title="Cevapları üreten dil modeli">
+              <span className="block font-medium text-ink">Dil modeli</span>
+              {cfg.llm_model} · {cfg.external_llm ? "harici API" : "yerel"}
+            </p>
           )}
+          <button className="btn-ghost justify-start" onClick={() => setDark((d) => !d)} aria-pressed={dark}>
+            <Icon name={dark ? "sun" : "moon"} />
+            <span className="hidden sm:inline">{dark ? "Açık tema" : "Koyu tema"}</span>
+          </button>
         </div>
       </header>
-      <main id="icerik" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-        {/* Re-keyed per page so each navigation plays the enter animation. */}
-        <div key={location.pathname} className="animate-page">
-          <Routes location={location}>
-            <Route path="/" element={<ChatPage universities={cfg?.universities ?? NO_UNIVERSITIES} />} />
-            <Route path="/mevzuat" element={<BrowserPage />} />
-            <Route path="/mevzuat/:docId" element={<DocumentPage />} />
-            <Route path="/yonetici" element={<AdminPage />} />
-          </Routes>
-        </div>
-      </main>
-      <footer role="note" className="border-t border-line bg-warn-soft/60 px-4 py-3 text-sm text-warn">
-        <p className="mx-auto flex max-w-6xl items-start justify-center gap-2 text-center">
-          <Icon name="alert" className="mt-0.5 size-4" />
-          <span>{cfg?.disclaimer ?? DEFAULT_DISCLAIMER}</span>
-        </p>
-      </footer>
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+        <main id="icerik" className="mx-auto w-full max-w-[1500px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          {/* Re-keyed per page so each navigation plays the enter animation. */}
+          <div key={location.pathname} className="animate-page">
+            <Routes location={location}>
+              <Route path="/" element={<ChatPage universities={cfg?.universities ?? NO_UNIVERSITIES} />} />
+              <Route path="/mevzuat" element={<BrowserPage />} />
+              <Route path="/mevzuat/:docId" element={<DocumentPage />} />
+              <Route path="/yonetici" element={<AdminPage />} />
+            </Routes>
+          </div>
+        </main>
+        <footer role="note" className="border-t border-line px-4 py-3 text-xs text-muted sm:px-6 lg:px-8">
+          <p className="flex items-start gap-2">
+            <Icon name="info" className="mt-px size-3.5" />
+            <span>{cfg?.disclaimer ?? DEFAULT_DISCLAIMER}</span>
+          </p>
+        </footer>
+      </div>
     </div>
   );
 }

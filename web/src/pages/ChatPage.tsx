@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { api, askStream, type AnswerResult, type Source } from "../api";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { api, askStream, FALLBACK_TONE, LAYER_TONE, LAYER_TR, type AnswerResult, type Source } from "../api";
 import AnswerText from "../components/AnswerText";
 import Icon from "../components/Icon";
 import SourceCard from "../components/SourceCard";
@@ -15,11 +16,45 @@ interface Turn {
   feedback: "up" | "down" | "wrong" | null;
 }
 
-const EXAMPLES = [
-  "Dört yıllık lisans programını en fazla kaç yılda bitirmem gerekiyor?",
-  "Çift anadal programına başvurmanın şartları nelerdir?",
-  "Tezli yüksek lisans en çok kaç dönem sürebilir?",
-  "Yandal sertifikası diploma yerine geçer mi?",
+interface DocCount {
+  layer: number;
+  articles: number;
+}
+
+const TOPICS: { title: string; questions: string[] }[] = [
+  {
+    title: "Öğrenim süresi ve kayıt",
+    questions: [
+      "Dört yıllık lisans programını en fazla kaç yılda bitirmem gerekiyor?",
+      "Azami öğrenim süremi aşarsam kaydım silinir mi?",
+    ],
+  },
+  {
+    title: "Çift anadal ve yandal",
+    questions: ["Çift anadal programına başvurmanın şartları nelerdir?", "Yandal sertifikası diploma yerine geçer mi?"],
+  },
+  {
+    title: "Lisansüstü",
+    questions: ["Tezli yüksek lisans en çok kaç dönem sürebilir?", "Tez izleme komitesi kaç öğretim üyesinden oluşur?"],
+  },
+  {
+    title: "Sınavlar ve notlar",
+    questions: ["Vize notu dersin başarı notunu yüzde kaç etkiler?", "Bütünleme sınavına kimler girebilir?"],
+  },
+  {
+    title: "Yatay geçiş ve yaz okulu",
+    questions: ["Kurumlar arası yatay geçiş için hangi şartlar aranır?", "Yaz okulunda en fazla kaç ders alabilirim?"],
+  },
+  {
+    title: "Disiplin",
+    questions: ["Kınama cezası hangi durumlarda verilir?", "Disiplin cezasına nasıl itiraz edilir?"],
+  },
+];
+
+const HOW_IT_WORKS = [
+  "Sorunuzu günlük dille yazın; isterseniz giriş yılı ve program türü seçin.",
+  "Sistem, mevzuat içinden soruyla ilgili maddeleri bulur.",
+  "Cevap, dayandığı maddelerle birlikte gösterilir. Uygun madde yoksa “bulunamadı” denir.",
 ];
 
 const YEARS = Array.from({ length: 12 }, (_, i) => new Date().getFullYear() - i);
@@ -28,7 +63,7 @@ const STOPPED = "Yanıt durduruldu.";
 
 function Confidence({ value }: { value: number }) {
   const pct = Math.round(value * 100);
-  const level = value >= 0.7 ? { bar: "bg-ok", text: "Yüksek güven" } : value >= 0.4 ? { bar: "bg-warn", text: "Orta güven" } : { bar: "bg-danger", text: "Düşük güven" };
+  const level = value >= 0.7 ? { bar: "bg-ok", text: "Yüksek güven" } : value >= 0.4 ? { bar: "bg-accent", text: "Orta güven" } : { bar: "bg-danger", text: "Düşük güven" };
   return (
     <div className="flex items-center gap-2 text-xs text-muted" aria-label={`Güven skoru yüzde ${pct}`}>
       <span className="font-medium text-ink">{level.text}</span>
@@ -40,16 +75,11 @@ function Confidence({ value }: { value: number }) {
   );
 }
 
-/** Small pill-shaped select used for the optional question filters. */
 function FilterSelect({ label, value, onChange, children }: { label: string; value: string; onChange: (v: string) => void; children: React.ReactNode }) {
   return (
-    <label className="flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-paper py-1 pl-3 pr-1 text-xs text-muted transition duration-150 focus-within:border-brand hover:border-brand/40">
+    <label className="flex shrink-0 flex-col gap-1 text-xs font-medium text-muted">
       {label}
-      <select
-        className="max-w-[11rem] cursor-pointer truncate rounded-full bg-transparent py-0.5 pr-1 text-sm font-medium text-ink focus:outline-none"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      >
+      <select className="input max-w-[14rem] py-1.5" value={value} onChange={(e) => onChange(e.target.value)}>
         {children}
       </select>
     </label>
@@ -91,6 +121,66 @@ function Pending({ searching, draft }: { searching: boolean; draft: string }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** Home-page side panel: what the corpus covers, from the live document list. */
+function Coverage() {
+  const [docs, setDocs] = useState<DocCount[] | null>(null);
+  useEffect(() => {
+    api<DocCount[]>("/api/documents").then(setDocs).catch(() => setDocs([]));
+  }, []);
+  const rows = useMemo(() => {
+    const byLayer = new Map<number, number>();
+    (docs ?? []).forEach((d) => byLayer.set(d.layer, (byLayer.get(d.layer) ?? 0) + 1));
+    return [...byLayer.entries()].sort((a, b) => a[0] - b[0]);
+  }, [docs]);
+  const articles = (docs ?? []).reduce((n, d) => n + d.articles, 0);
+  const max = Math.max(1, ...rows.map(([, n]) => n));
+
+  return (
+    <section className="card p-5" aria-label="Kapsamdaki mevzuat">
+      <h2 className="font-semibold">Kapsamdaki mevzuat</h2>
+      {!docs ? (
+        <div className="mt-4 space-y-3" role="status" aria-label="Yükleniyor">
+          <div className="skeleton h-8 w-2/3" />
+          <div className="skeleton h-4 w-full" />
+          <div className="skeleton h-4 w-full" />
+        </div>
+      ) : docs.length === 0 ? (
+        <p className="mt-2 text-sm text-muted">Belge listesi alınamadı.</p>
+      ) : (
+        <>
+          <dl className="mt-3 grid grid-cols-2 gap-3">
+            <div className="rounded-md bg-sunken px-3 py-2">
+              <dt className="text-xs text-muted">Belge</dt>
+              <dd className="text-2xl font-semibold tabular-nums">{docs.length}</dd>
+            </div>
+            <div className="rounded-md bg-sunken px-3 py-2">
+              <dt className="text-xs text-muted">Madde</dt>
+              <dd className="text-2xl font-semibold tabular-nums">{articles.toLocaleString("tr")}</dd>
+            </div>
+          </dl>
+          <ul className="mt-4 space-y-3 text-sm">
+            {rows.map(([layer, n]) => (
+              <li key={layer}>
+                <div className="flex justify-between gap-2">
+                  <span>{(LAYER_TR[layer] ?? `Katman ${layer}`).split(" · ")[1] ?? `Katman ${layer}`}</span>
+                  <span className="tabular-nums text-muted">{n}</span>
+                </div>
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-sunken" aria-hidden>
+                  <div className={`h-full origin-left animate-grow rounded-full ${(LAYER_TONE[layer] ?? FALLBACK_TONE).stripe}`} style={{ width: `${(n / max) * 100}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+          <Link to="/mevzuat" className="link mt-4 inline-flex items-center gap-1 text-sm">
+            Tüm belgelere göz at
+            <Icon name="arrowRight" />
+          </Link>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -175,35 +265,136 @@ export default function ChatPage({ universities }: { universities: string[] }) {
 
   const feedbackClass = (active: boolean) => `btn ${active ? "border-brand bg-brand-soft text-brand disabled:opacity-100" : ""}`;
 
+  const composer = (
+    <form
+      className={`card p-3 transition duration-150 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 ${empty ? "" : "shadow-lift"}`}
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit(question);
+      }}
+    >
+      <label htmlFor="soru" className="sr-only">Sorunuz</label>
+      <textarea
+        id="soru"
+        ref={inputRef}
+        className="block w-full resize-none bg-transparent px-1 py-1 text-base placeholder:text-muted/70 focus:outline-none"
+        rows={empty ? 3 : 1}
+        maxLength={1000}
+        placeholder={empty ? "Örn. Azami öğrenim süremi aşarsam kaydım silinir mi?" : "Yeni bir soru sorun…"}
+        value={question}
+        onChange={(e) => setQuestion(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            submit(question);
+          }
+        }}
+      />
+      <div className="mt-2 flex flex-wrap items-end gap-3 border-t border-line pt-3">
+        {universities.length > 0 && (
+          <FilterSelect label="Üniversite" value={university} onChange={setUniversity}>
+            <option value="">Başka bir üniversite</option>
+            {universities.map((u) => (
+              <option key={u} value={u}>{u}</option>
+            ))}
+          </FilterSelect>
+        )}
+        <FilterSelect label="Giriş yılı" value={entryYear} onChange={setEntryYear}>
+          <option value="">Belirtilmedi</option>
+          {YEARS.map((y) => (
+            <option key={y} value={y}>{y}</option>
+          ))}
+        </FilterSelect>
+        <FilterSelect label="Program türü" value={level} onChange={setLevel}>
+          <option value="">Tümü</option>
+          <option value="onlisans">Önlisans</option>
+          <option value="lisans">Lisans</option>
+          <option value="lisansustu">Lisansüstü</option>
+        </FilterSelect>
+        <div className="ml-auto flex shrink-0 items-center gap-3">
+          {empty && <span className="hidden text-xs text-muted xl:block">Enter ile gönder · Shift+Enter yeni satır</span>}
+          {busy ? (
+            <button type="button" className="btn py-2" onClick={() => abortRef.current?.abort()}>
+              <Icon name="stop" />
+              Durdur
+            </button>
+          ) : (
+            <button type="submit" className="btn-primary" disabled={question.trim().length < 3}>
+              Sor
+              <Icon name="arrowRight" />
+            </button>
+          )}
+        </div>
+      </div>
+    </form>
+  );
+
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       {empty && (
-        <header className="mx-auto max-w-2xl pt-6 text-center sm:pt-12">
-          <p className="eyebrow animate-fade-up">Kaynak gösteren mevzuat asistanı</p>
-          <h1 className="mt-3 animate-fade-up text-balance font-display text-4xl font-semibold leading-tight tracking-tight sm:text-5xl" style={{ animationDelay: "60ms" }}>
-            Yükseköğretim mevzuatına soru sorun
-          </h1>
-          <p className="mx-auto mt-4 max-w-xl animate-fade-up text-pretty text-muted" style={{ animationDelay: "120ms" }}>
-            Cevaplar yalnızca 2547 sayılı Kanun, YÖK yönetmelikleri ve seçtiğiniz üniversitenin yönetmeliğine dayanır; her cümle madde düzeyinde kaynak gösterir.
-          </p>
-        </header>
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="min-w-0 space-y-6">
+            <header className="animate-fade-up">
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Yönetmelikle ilgili sorunuzu yazın</h1>
+              <p className="mt-2 max-w-3xl text-muted">
+                Cevaplar yalnızca 2547 sayılı Kanun, YÖK yönetmelikleri ve seçtiğiniz üniversitenin yönetmeliğine dayanır; her cümle madde düzeyinde kaynak gösterir.
+              </p>
+            </header>
+            <div className="animate-fade-up" style={{ animationDelay: "60ms" }}>{composer}</div>
+            <section aria-label="Örnek sorular">
+              <h2 className="animate-fade-up font-semibold" style={{ animationDelay: "100ms" }}>Konulara göre örnek sorular</h2>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+                {TOPICS.map((topic, k) => (
+                  <div key={topic.title} className="card animate-fade-up p-4" style={{ animationDelay: `${140 + k * 40}ms` }}>
+                    <h3 className="text-sm font-semibold">{topic.title}</h3>
+                    <ul className="-mx-2 mt-2">
+                      {topic.questions.map((q) => (
+                        <li key={q}>
+                          <button
+                            className="group flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm text-muted transition-colors duration-150 hover:bg-brand-soft hover:text-brand"
+                            onClick={() => submit(q)}
+                          >
+                            <span className="flex-1 leading-relaxed">{q}</span>
+                            <Icon name="arrowRight" className="mt-1 size-3.5 opacity-0 transition duration-150 group-hover:translate-x-0.5 group-hover:opacity-100" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+          <aside className="animate-fade-up space-y-4" style={{ animationDelay: "120ms" }}>
+            <Coverage />
+            <section className="card p-5" aria-label="Nasıl çalışır">
+              <h2 className="font-semibold">Nasıl çalışır?</h2>
+              <ol className="mt-3 space-y-3 text-sm">
+                {HOW_IT_WORKS.map((step, k) => (
+                  <li key={step} className="flex gap-3">
+                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-brand">{k + 1}</span>
+                    <span className="leading-relaxed text-muted">{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </aside>
+        </div>
       )}
 
       {turns.map((t, i) => (
         <section
           key={i}
           ref={i === turns.length - 1 ? lastTurnRef : undefined}
-          className="grid scroll-mt-28 gap-5 sm:scroll-mt-20 lg:grid-cols-5"
+          className="grid scroll-mt-4 grid-cols-1 gap-5 lg:grid-cols-5"
           aria-label={`Soru ${i + 1}`}
         >
-          <div className="space-y-3 lg:col-span-3">
-            <div className="flex justify-end">
-              <p className="max-w-[85%] animate-fade-up whitespace-pre-line rounded-2xl rounded-br-md bg-brand px-4 py-2.5 text-brand-on shadow-sm">
-                <span className="sr-only">Soru: </span>
-                {t.question}
-              </p>
-            </div>
-            <div className="card animate-fade-up p-5" style={{ animationDelay: "80ms" }} aria-live="polite" aria-busy={!t.result && !t.error}>
+          <div className="min-w-0 space-y-3 lg:col-span-3">
+            <p className="animate-fade-up whitespace-pre-line rounded-lg border border-brand/20 bg-brand-soft px-4 py-3 font-medium">
+              <span className="mb-0.5 block text-xs font-semibold text-brand">Soru</span>
+              {t.question}
+            </p>
+            <div className="card animate-fade-up p-5" style={{ animationDelay: "60ms" }} aria-live="polite" aria-busy={!t.result && !t.error}>
               {t.error && (
                 <p className={`flex items-start gap-2 ${t.error === STOPPED ? "text-muted" : "text-danger"}`}>
                   <Icon name={t.error === STOPPED ? "info" : "alert"} className="mt-0.5 size-5" />
@@ -224,10 +415,10 @@ export default function ChatPage({ universities }: { universities: string[] }) {
                     <AnswerText text={t.result.answer} sources={t.sources} onCite={(idx) => focusSource(i, idx)} />
                   )}
                   {t.result.warnings.length > 0 && (
-                    <ul className="space-y-1.5 rounded-xl bg-warn-soft p-3 text-sm text-warn">
+                    <ul className="space-y-1.5 rounded-md bg-warn-soft p-3 text-sm text-warn">
                       {t.result.warnings.map((w) => (
                         <li key={w} className="flex items-start gap-2">
-                          <Icon name="alert" className="mt-0.5 size-4" />
+                          <Icon name="alert" className="mt-0.5" />
                           {w}
                         </li>
                       ))}
@@ -261,10 +452,10 @@ export default function ChatPage({ universities }: { universities: string[] }) {
               )}
             </div>
           </div>
-          <aside className="space-y-3 lg:col-span-2" aria-label="Kaynak maddeler">
-            <h2 className="eyebrow flex items-center gap-2 pt-1">
+          <aside className="min-w-0 space-y-3 lg:col-span-2" aria-label="Kaynak maddeler">
+            <h2 className="flex items-center gap-2 font-semibold">
               Kaynak maddeler
-              {t.sources.length > 0 && <span className="badge tone-gray animate-fade-in normal-case tracking-normal">{t.sources.length}</span>}
+              {t.sources.length > 0 && <span className="badge tone-gray animate-fade-in">{t.sources.length}</span>}
             </h2>
             {t.sources.length === 0 && !t.result && !t.error && (
               <div className="space-y-3" aria-hidden>
@@ -283,7 +474,7 @@ export default function ChatPage({ universities }: { universities: string[] }) {
               .map((s, idx) => ({ s, idx }))
               .sort((a, b) => Number(b.s.cited) - Number(a.s.cited))
               .map(({ s, idx }, order) => (
-                <div key={s.article_id} id={`t${i}-kaynak-${idx}`} className="animate-slide-in" style={{ animationDelay: `${Math.min(order, 8) * 60}ms` }}>
+                <div key={s.article_id} id={`t${i}-kaynak-${idx}`} className="animate-slide-in" style={{ animationDelay: `${Math.min(order, 8) * 50}ms` }}>
                   <SourceCard source={s} index={idx} highlighted={focused?.turn === i && focused.idx === idx} onOpenPdf={setPdf} />
                 </div>
               ))}
@@ -291,89 +482,7 @@ export default function ChatPage({ universities }: { universities: string[] }) {
         </section>
       ))}
 
-      <div className={empty ? "mx-auto w-full max-w-2xl animate-fade-up" : "sticky bottom-4 z-20 mx-auto w-full max-w-3xl"} style={empty ? { animationDelay: "180ms" } : undefined}>
-        <form
-          className="card p-2 shadow-lift transition duration-200 focus-within:border-brand/60 focus-within:ring-4 focus-within:ring-brand/10"
-          onSubmit={(e) => {
-            e.preventDefault();
-            submit(question);
-          }}
-        >
-          <label htmlFor="soru" className="sr-only">Sorunuz</label>
-          <div className="flex items-end gap-2">
-            <textarea
-              id="soru"
-              ref={inputRef}
-              className="min-h-[2.75rem] flex-1 resize-none bg-transparent px-3 py-2.5 text-base placeholder:text-muted/70 focus:outline-none"
-              rows={empty ? 2 : 1}
-              maxLength={1000}
-              placeholder={empty ? "Örn. Azami öğrenim süremi aşarsam kaydım silinir mi?" : "Yeni bir soru sorun…"}
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  submit(question);
-                }
-              }}
-            />
-            {busy ? (
-              <button type="button" className="btn mb-1 mr-1" onClick={() => abortRef.current?.abort()}>
-                <Icon name="stop" />
-                Durdur
-              </button>
-            ) : (
-              <button type="submit" className="btn-primary mb-1 mr-1" disabled={question.trim().length < 3}>
-                Sor
-                <Icon name="arrowUp" />
-              </button>
-            )}
-          </div>
-          {/* One scrollable row on phones so the docked composer stays short. */}
-          <div className="flex items-center gap-2 overflow-x-auto border-t border-line px-2 pb-1 pt-2 sm:flex-wrap sm:overflow-visible">
-            {universities.length > 0 && (
-              <FilterSelect label="Üniversite" value={university} onChange={setUniversity}>
-                <option value="">Başka bir üniversite</option>
-                {universities.map((u) => (
-                  <option key={u} value={u}>{u}</option>
-                ))}
-              </FilterSelect>
-            )}
-            <FilterSelect label="Giriş yılı" value={entryYear} onChange={setEntryYear}>
-              <option value="">Belirtilmedi</option>
-              {YEARS.map((y) => (
-                <option key={y} value={y}>{y}</option>
-              ))}
-            </FilterSelect>
-            <FilterSelect label="Program" value={level} onChange={setLevel}>
-              <option value="">Tümü</option>
-              <option value="onlisans">Önlisans</option>
-              <option value="lisans">Lisans</option>
-              <option value="lisansustu">Lisansüstü</option>
-            </FilterSelect>
-            {empty && <span className="ml-auto hidden text-xs text-muted md:block">Enter ile gönder · Shift+Enter yeni satır</span>}
-          </div>
-        </form>
-      </div>
-
-      {empty && (
-        <section className="mx-auto w-full max-w-2xl" aria-label="Örnek sorular">
-          <h2 className="eyebrow animate-fade-up" style={{ animationDelay: "240ms" }}>Örnek sorular</h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            {EXAMPLES.map((e, k) => (
-              <button
-                key={e}
-                className="card group flex animate-fade-up items-start gap-3 p-4 text-left text-sm transition duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lift"
-                style={{ animationDelay: `${280 + k * 60}ms` }}
-                onClick={() => submit(e)}
-              >
-                <span className="flex-1 leading-relaxed">{e}</span>
-                <Icon name="arrowRight" className="mt-0.5 size-4 text-muted transition duration-200 group-hover:translate-x-0.5 group-hover:text-brand" />
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
+      {!empty && <div className="sticky bottom-4 z-20 lg:w-3/5 lg:pr-3">{composer}</div>}
 
       {pdf && pdf.page && (
         <Suspense fallback={null}>

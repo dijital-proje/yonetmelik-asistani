@@ -347,14 +347,17 @@ Cevapsız 21 sorunun 19'u reddedildi; kalan ikisi vize tarihini soruyor ve yeni 
 
 ## D-032 · Arayüz yenileme (2026-12-27)
 Arayüz işlevsel ama düzdü; öğrencinin rahat kullanacağı kartlı ve animasyonlu bir tasarıma geçildi. Uç noktalar ve veri akışı değişmedi.
-- **Renkler:** anlamsal değişkenler (`web/src/index.css`: kâğıt, yüzey, marka, vurgu, uyarı …) Tailwind'e `tailwind.config.js` üzerinden bağlandı.
-  Açık ve koyu tema aynı sınıfları kullanır; koyu tema işletim sistemi tercihine göre açılır. Katman renkleri: 1 altın, 2 lacivert, 3 yeşil, 4 mor.
-- **Yazı tipi ve simgeler:** başlıklarda sistemdeki serif, metinde sistem yazı tipi; simgeler satır içi SVG (`components/Icon.tsx`). Yeni bağımlılık
-  ve dış istek yok (yazı tipi için de).
+- **İlk sürüm geri bildirimi:** ortalanmış dar sütun, serif başlık, hap biçimli düğmeler ve işletim sistemine göre açılan koyu tema beğenilmedi
+  (kenarlar boş, fazla koyu, kalıp görünüm). Aynı gün aşağıdaki düzene geçildi.
+- **Düzen:** geniş ekranda solda sabit menü, içerik tam genişlikte. Ana sayfada soru kutusu ve konulara göre örnek sorular; yanda belge listesinden
+  hesaplanan kapsam özeti (belge ve madde sayısı, katman dağılımı) ve "Nasıl çalışır?" kutusu.
+- **Renkler:** anlamsal değişkenler (`web/src/index.css`) Tailwind'e `tailwind.config.js` üzerinden bağlandı. Açık tema varsayılandır; koyu tema
+  menüdeki düğmeyle açılır ve tarayıcıda saklanır, işletim sistemi ayarı izlenmez. Katman renkleri: 1 turuncu, 2 mavi, 3 mor, 4 yeşil.
+- **Yazı tipi ve simgeler:** sistem yazı tipi; simgeler satır içi SVG (`components/Icon.tsx`). Yeni bağımlılık ve dış istek yok.
 - **Animasyon:** yalnızca CSS (sayfa geçişi, kartların sırayla girişi, iskelet yükleme, atıf tıklanınca kaynak kartı vurgusu).
   `prefers-reduced-motion` açıkken kapanır.
 - **Davranış eklemeleri:** soru kutusu ilk sorudan sonra alta sabitlenir, yanıt üretilirken "Durdur" düğmesi isteği iptal eder, belge sayfasında
-  madde listesi (arama ile), mevzuat tarayıcıda katman filtreleri düğme olarak.
-- **Doğrulama:** `npm run build` ve `npm run lint` geçti. Ekranlar geçici bir sahte API ile (yer tutucu metin, depoya girmedi) açık, koyu ve mobil
-  genişlikte gözle kontrol edildi. Gerçek API ve gerçek modelle denenmedi; PDF görüntüleyici tarayıcıda açılmadı. `docs/img/` ekran görüntüleri eski
-  arayüze aittir, gerçek veriyle yeniden alınmalı.
+  madde listesi (arama ile), mevzuat tarayıcıda katman filtreleri düğme olarak. Örnek sorular altı konuya çıkarıldı; bunlar ölçülmüş soru değildir.
+- **Doğrulama:** `npm run build` ve `npm run lint` geçti. Ana sayfa, mevzuat tarayıcı ve belge sayfası gerçek API ve gerçek belgelerle (36 belge)
+  açılıp gözle kontrol edildi. Cevap ekranı yalnızca geçici bir sahte API ile (yer tutucu metin, depoya girmedi) görüldü; gerçek modelle denenmedi.
+  `docs/img/` ekran görüntüleri eski arayüze aittir, gerçek veriyle yeniden alınmalı.
