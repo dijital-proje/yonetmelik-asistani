@@ -454,10 +454,15 @@ class AnswerService:
             for r in rules
             if r[0].article.id == first[0].article.id and r[1] >= self.config.min_rerank_score
         ]
-        amount = next((r for r in same if AMOUNT_RE.search(r[2].text)), None)
-        if amount and AMOUNT_Q_RE.search(q) and not AMOUNT_RE.search(first[2].text):
-            # "Kaçı alınır?" answered by a rule without any amount: the amount is next to it.
-            return [amount, first]
+        if AMOUNT_Q_RE.search(q) and not AMOUNT_RE.search(first[2].text):
+            # "Kaçı alınır?" and the best rule has no amount in it: the rule with the amount is
+            # next to it, or in another article that fits about as well.
+            if amount := next((r for r in same if AMOUNT_RE.search(r[2].text)), None):
+                return [amount, first]
+            near = [r for r in rules if r[1] >= max(self.config.min_quote_score, 0.8 * first[1])]
+            if amount := next((r for r in near if AMOUNT_RE.search(r[2].text)), None):
+                return [amount]
+            return []  # quoting a rule without the amount would answer another question
         if LIST_Q_RE.search(q) and len(same) > 1:
             # Several rules of the article form the answer together; keep the regulation's order.
             place = {p.label or str(p.number): i for i, p in enumerate(first[0].article.paragraphs)}

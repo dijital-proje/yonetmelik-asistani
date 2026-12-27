@@ -505,3 +505,21 @@ def test_temporary_article_and_university_say() -> None:
     uni = _rule_hit(0.7, [(0.3, "1", "Üniversite kuralı.")])
     uni.article.id = "uni:md11"
     assert "kural:" not in _svc(llm, arts=[old, uni]).answer("Süre?").answer
+
+
+def test_amount_question_never_quotes_a_rule_without_the_amount() -> None:
+    makeup = _rule_hit(0.7, [(0.7, "4", "Ara sınav notu, bütünleme sınavında da geçerlidir.")])
+    makeup.article.id = "firat:md28"
+    share = "Ara sınavların katkısı % 40’tan az, % 60’tan fazla olamaz."
+    q = "vize notu o dersin notunu yüzden kaç etkiler"
+    llm = FakeLLM("Katkısı % 40’tan az olamaz [K1].")
+    near = _rule_hit(0.6, [(0.6, "3", share)])
+    assert (
+        _svc(llm, arts=[makeup, near])
+        .answer(q)
+        .answer.startswith(f"Yönetmelikteki kural: “{share}”")
+    )
+    assert llm.calls == []
+    weak = _rule_hit(0.5, [(0.3, "3", share)])
+    _svc(llm, arts=[makeup, weak]).answer(q)
+    assert llm.calls  # nothing fits closely enough: the model reads both articles

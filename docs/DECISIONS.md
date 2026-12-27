@@ -317,3 +317,9 @@ D-026'daki alıntı yöntemi ulusal mevzuatta üç biçimde denendi. Aynı 60 ce
 yanlış yere "bulunamadı" yok; 10 cevapsız sorunun 10'u reddedildi. Cevaplar yapay zekâyla tek tek okundu: 35'i tam doğru, 4'ü eksik ya da kısmen
 ilgili, 1'i yanlış ("dikey geçişte not ortalaması etkiler mi" sorusunda modelin yazdığı cevap). Fırat soruları bozulmadı: 60/60 ve 21/21.
 Ana setin soruları maddelerden üretildiği için gerçek öğrenci sorularında oran daha düşük olabilir.
+
+## D-029 · Miktar sorusuna miktarsız kural gösterilmez (2026-12-27)
+Sitede "vize notu o dersin notunu yüzden kaç etkiler" sorusuna bütünleme kuralı (md. 28/4) gösterildi; doğrusu md. 25/3'tür. D-027 miktarı yalnızca
+aynı maddede arıyordu. Artık en iyi kuralda miktar yoksa önce aynı maddede, sonra yakın puanlı (en az 0,8 katı) başka maddede aranır; o da yoksa
+alıntı yapılmaz ve cevabı model iki maddeyi okuyarak yazar. "Kaç etkiler, notuna etkisi, kaçı alınır" ifadeleri "başarı notuna katkısı" terimiyle
+genişletildi. Kayıtlı soru setlerinde yalnızca iki Fırat sorusunun sorgusu değişir. Gerçek modelle ölçülmedi.
