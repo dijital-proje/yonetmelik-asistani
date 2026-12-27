@@ -327,7 +327,9 @@ genişletildi. Kayıtlı soru setlerinde yalnızca iki Fırat sorusunun sorgusu 
 ## D-030 · Fırat Senato Esasları (2026-12-27)
 "Dersi geçmek için finalden en az kaç almam gerekiyor" sorusuna sınava girme şartları (md. 27/2) gösterildi. Yönetmelik bu sınırı yazmaz, md. 31 ile
 Senato'ya bırakır. Sayı (final en az 50) Senato Esasları md. 22/7'dedir; belge katman 3'e `usul_esas` olarak eklendi.
-- **Güncellik riski:** belgenin karar no, yayın ve revizyon tarihi alanları boştur. Adresindeki zaman damgası Aralık 2024'ü gösterir. Daha yeni bir sürüm bulunamadı, ama
-  olmadığı kesin değildir; öğrenci işlerinden teyit edilmelidir. Tıp ve Diş Hekimliği fakülteleri kapsam dışıdır.
+- **Sürüm:** üniversitenin "Yönetmelikler ve Yönergeler" sayfasındaki 9/10/2025 tarihli belge kullanıldı. İlk denenen Aralık 2024 dosyası kaldırılmıştı
+  (404); onda dönemlik kredi sınırları vardı, yeni sürümde ders sayısı var. Geçme sınırları iki sürümde de aynıdır.
+- **Güncellik riski:** belgenin içindeki karar no ve tarih alanları boştur; yeni sürüm çıkınca adres değişir, sistem bunu kendiliğinden fark etmez.
+  Tıp ve Diş Hekimliği fakülteleri kapsam dışıdır.
 - Ayrıştırıcı, dar kenar boşluğu dışında kalan yinelenen sayfa başlıklarını atar. Alıntı adayı üniversite maddesi 3'ten 4'e çıktı.
 - Kurulum ve denetim: `bash scripts/firat_ekle.sh`; ölçüm: `bash scripts/firat_test.sh`.

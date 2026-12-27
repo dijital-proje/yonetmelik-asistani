@@ -99,6 +99,13 @@ def pdf_text_chars(path: Path) -> tuple[int, int]:
         return doc.page_count, sum(len(p.get_text("text").strip()) for p in doc)
 
 
+# Page numbers and the document-control box some universities print on the first page.
+_PAGE_FURNITURE = re.compile(
+    r"\d{1,4}|Sayfa\s*:?\s*\d+\s*/\s*\d+"
+    r"|(?:Senato Karar No|İlk Yayın Tarihi|Revizyon Tarihi|Revizyon No)\s*:?\s*[\d./-]*"
+)
+
+
 def _pdf_lines(path: Path) -> list[_Line]:
     import pymupdf
 
@@ -134,7 +141,7 @@ def _pdf_lines(path: Path) -> list[_Line]:
                 # Drop running headers/footers and bare page numbers.
                 if (ln.y0 < 0.04 * height or ln.y1 > 0.96 * height) and len(ln.text) < 60:
                     continue
-                if re.fullmatch(r"\d{1,4}|Sayfa\s*\d+\s*/\s*\d+", ln.text):
+                if _PAGE_FURNITURE.fullmatch(ln.text):
                     continue
                 out.append(ln)
         pages = doc.page_count

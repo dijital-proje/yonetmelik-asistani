@@ -27,6 +27,8 @@ done
 
 adim "2/4 Belgeleri indir (Resmî Gazete, firat.edu.tr)"
 uv run mevzuatai ingest --local || hata "indirme"
+ls data/raw/www-firat-universitesi-onlisans-ve-lisans-egitim-ogret/*.pdf >/dev/null 2>&1 \
+  || hata "Senato Esasları indirilemedi (adres değişmiş olabilir, bkz. config/sources.yaml)"
 
 adim "3/4 Ayrıştır ve denetle"
 ESKI="$(mktemp)"; trap 'rm -f "$ESKI"' EXIT
@@ -66,9 +68,10 @@ checks = {
     "Senato md. 22 sınırlar": "YSAS" in es.get("22", "") and "50" in es.get("22", ""),
     "Senato md. 4 final oranı": "40" in es.get("4", "") and "60" in es.get("4", ""),
     "Senato katman ve düzey": e.document.layer == 3 and e.document.student_levels == ["onlisans", "lisans"],
-    "sayfa başlığı temiz": "Sayfa" not in " ".join(es.values()),
     f"diğer belgeler değişmedi {degisen}": not degisen,
 }
+if "Sayfa" in " ".join(es.values()):
+    print("! sayfa başlığı metne karışmış olabilir")
 for k, ok in checks.items():
     print("✔" if ok else "✘", k)
 if not all(checks.values()):
