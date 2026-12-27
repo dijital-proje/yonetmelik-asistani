@@ -225,3 +225,10 @@ local_sources:
 # Yerine yenisi gelen belgeler: silinmez (eski deneyler bunlara bakar) ama cevaplarda kullanılmaz.
 superseded:
   - www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur
+
+# Tek bir konunun belgeleri: yalnızca soruda bu sözcüklerden biri geçerse kullanılır (D-033).
+only_about:
+  www-firat-universitesi-cift-anadal-ve-yandal-programi: [anadal, ana dal, yandal, yan dal]
+  www-firat-universitesi-ogrencilerinin-diger-yuksekogre: [yaz okul, yaz öğretim, yaz dönem, yazın]
+  www-firat-universitesi-onlisans-ve-lisans-programlari: [geçiş, başka üniversite, başka bir üniversite, nakil]
+  www-firat-universitesi-isletmede-meslek-egitimi-ve-sta: [staj, işletmede, uygulamalı eğitim, mesleki eğitim, meslek eğitimi, iş yeri]

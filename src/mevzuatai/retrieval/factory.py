@@ -23,12 +23,23 @@ def _registry(processed_dir: str) -> ArticleRegistry:
     from mevzuatai.core.config import get_settings
 
     registry = ArticleRegistry(load_parsed(get_settings()))
-    registry.superseded = superseded_documents(get_settings())
+    configure_registry(registry, get_settings())
     return registry
 
 
 def superseded_documents(settings: Settings) -> set[str]:
     return set(load_yaml("sources.yaml", settings.config_dir).get("superseded") or [])
+
+
+def configure_registry(registry: ArticleRegistry, settings: Settings) -> None:
+    """Apply the document rules of sources.yaml."""
+    registry.superseded = superseded_documents(settings)
+    registry.only_about = subject_documents(settings)
+
+
+def subject_documents(settings: Settings) -> dict[str, list[str]]:
+    cfg = load_yaml("sources.yaml", settings.config_dir)
+    return {str(k): [str(w) for w in v] for k, v in (cfg.get("only_about") or {}).items()}
 
 
 def default_config(settings: Settings) -> RetrievalConfig:

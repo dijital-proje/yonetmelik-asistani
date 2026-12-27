@@ -562,3 +562,32 @@ def test_regulation_is_shown_when_the_senate_rules_only_refer_back_to_it() -> No
     assert "3,00" in answer and "belirlenen şartı" not in answer
     reg.rules = [(0.3, reg.rules[0][1])]  # clearly weaker: the Senate rule stays
     assert "belirlenen şartı" in _svc(FakeLLM("x"), arts=[senate, reg]).answer(q).answer
+
+
+def test_two_documents_with_different_deadlines_are_both_shown() -> None:
+    reg = _rule_hit(0.91, [(0.91, "1", "Muafiyet için en geç bir ay içinde başvurulur.")])
+    other = _senate(0.77, [(0.77, "1", "Muafiyet için en geç 2 (iki) hafta içinde başvurulur.")])
+    svc = _svc(FakeLLM("x"), arts=[reg, other])
+    a = svc.answer("Muafiyet için ne kadar sürede başvurmalıyım?")
+    assert "bir ay" in a.answer and "2 (iki) hafta" in a.answer
+    assert any("kısa olan" in w for w in a.warnings)
+    a = svc.answer("Muafiyet için kime başvurmalıyım?")  # not about time
+    assert "hafta" not in a.answer and not a.warnings
+
+
+def test_rule_replaces_a_written_answer_that_could_not_be_verified() -> None:
+    rule = "Ücretini ödemeyen öğrenci derslere devam edemez."
+    local = _rule_hit(0.51, [(0.51, "3", rule)])
+    national = _ra("7", layer=1, score=0.7, doc_type=DocType.KANUN)  # too close to quote at once
+    llm = FakeLLM("Öğrenci 45 gün hapis yatar [K1].")
+    a = _svc(llm, arts=[national, local], verifier="rule").answer("Ücreti ödemezsem?")
+    assert llm.calls and rule in a.answer and not a.not_found
+    local.rules = [(0.3, local.rules[0][1])]
+    a = _svc(llm, arts=[national, local], verifier="rule").answer("Ücreti ödemezsem?")
+    assert a.not_found
+
+
+def test_application_conditions_come_first_when_asked() -> None:
+    hit = _rule_hit(0.99, [(0.99, "8", "Mezun olabilmesi için ortalama 70 olmalıdır."), (0.98, "6", "Başvurabilmesi için ortalama 2.72 olmalıdır.")])  # fmt: skip
+    a = _svc(FakeLLM("x"), arts=[hit]).answer("Başvurmak için ortalamam kaç olmalı?").answer
+    assert a.index("2.72") < a.index("Mezun")

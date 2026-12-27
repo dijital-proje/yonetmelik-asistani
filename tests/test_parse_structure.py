@@ -224,3 +224,24 @@ def test_university_regulation_from_resmi_gazete_page() -> None:
     assert "AA 4,00" in by["31"].text and "FF notu" in by["31"].text
     title = "Fırat Üniversitesi Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği"
     assert student_levels_for(title) == ["onlisans", "lisans"]
+
+
+def test_scanned_decree_is_repaired() -> None:
+    from mevzuatai.parse.units import Unit, tidy_ocr_units
+
+    texts = [
+        "MADDE 1- (1) Tutarlar 9o 40 artırımlı ödenir.",
+        "(9) İkinci fıkra “e 25 der.",
+        "(3) Üçüncü fıkra.",
+        "Kabul edilecek öğrencilerin ücreti MADDE 2- (1) Ücret belirlenir.",
+        "Başka bir kurumda hak kazanan öğrencilerin katkı",
+        "payı tutarları",
+        "MADDE 3- (1) Yeni programa tabidir.",
+        "GEÇİCİ MADDE 1- (1) Geçici hüküm.",
+    ]
+    arts, _ = parse_articles(tidy_ocr_units([Unit(text=t) for t in texts]), "k")
+    assert [a.number for a in arts] == ["1", "2", "3", "G1"]
+    assert "% 40" in arts[0].text and "% 25" in arts[0].text
+    assert [p.number for p in arts[0].paragraphs] == [1, 2, 3]
+    assert arts[1].title == "Kabul edilecek öğrencilerin ücreti"
+    assert arts[2].title == "Başka bir kurumda hak kazanan öğrencilerin katkı payı tutarları"

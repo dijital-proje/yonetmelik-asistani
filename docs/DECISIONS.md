@@ -354,3 +354,20 @@ Cevapsız 21 sorunun 19'u reddedildi; kalan ikisi vize tarihini soruyor ve yeni 
   Fakültesi belgeleri alınmadı.
 - **Bilinen çelişki:** muafiyet başvurusu için yönetmelik md. 9/1 bir ay, yönerge md. 5/1 iki hafta der. Norm hiyerarşisinde yönetmelik üsttedir.
 - Ulusal liste 20/12/2026'da taranmıştı: 35 belge alındı, öğrenciyle ilgisi olmayanlar elendi (`data/discovery_report.json`).
+
+**Ölçüm (2026-12-27, `2026-12-27_firat_yonerge`, `2026-12-27_firat_yonerge_sonrasi`):** 14 yeni sorunun 9'unda beklenen bilgi cevapta; 3 cevap yanlış ya da
+konu dışı (y03, y07, y14), 2 soruda yanlış yere "bulunamadı" (y04, y13). Senato soruları 10/10. Eski 60 sorunun 59'u, cevapsız 21 sorunun 18'i. Yeni belge
+eski bir cevabı bozdu: "mezun olmak için ortalama" sorusuna çift anadal şartı (70) gösterildi.
+
+## D-033 · Tek konulu yönergeler, taranmış karar, farklı süreler (2026-12-27)
+D-032 ölçümündeki yanlışların nedenleri ve çözümleri:
+- **Konu dışı yönerge:** çift anadal, yaz okulu, yatay geçiş ve staj belgeleri yalnızca soru o konudan söz ediyorsa kullanılır (`sources.yaml` → `only_about`).
+- **Aynı adlı maddeler:** yatay geçiş yönergesinde "Başvuru şartları" üç kez geçer; hangisi olduğunu bölüm başlığı söyler. Kural puanlanırken bu
+  durumda bölüm adı da verilir. Eşanlamlılarda uzun ifade ("başka üniversiteye yatay geçiş"), içindeki kısa ifadenin yerine geçer.
+- **Taranmış harç kararı:** OCR "%" işaretini "9o" ya da "“e" okumuş, 3., 13., 15., 19., 20. ve 21. maddeler önceki maddenin içinde kalmıştı. İşaret, madde başlıkları
+  ve yanlış okunan fıkra numaraları onarılır (`tidy_ocr_units`); iki yüzde işareti PDF görüntüsünden doğrulandı. Diğer OCR hataları (ör. "almacak") kalabilir.
+- **Farklı süreler:** iki üniversite belgesi aynı iş için farklı süre veriyorsa (muafiyet: yönetmelik bir ay, yönerge iki hafta) ikisi de gösterilir ve
+  kısa olana uyulması söylenir.
+- **Doğrulanamayan cevap:** modelin yazdığı cevaptan geriye bir şey kalmazsa ve uyan bir üniversite kuralı varsa "bulunamadı" yerine o kural gösterilir.
+- Başvuru sorularında başvuru şartı, mezuniyet şartından önce yazılır.
+- **Ölçüm:** `bash scripts/firat_test.sh kisa` (33 soru). İçindeki `firat_yonerge_ayrilmis_12` bu düzeltmelerden sonra yazıldı.

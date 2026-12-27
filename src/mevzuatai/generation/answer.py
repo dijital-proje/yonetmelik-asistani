@@ -62,6 +62,36 @@ def _has_amount(text: str) -> bool:
     return bool(AMOUNT_RE.search(re.sub(r"\b100(?: puan)? üzerinden", " ", text)))
 
 
+WHEN_Q_RE = re.compile(r"\b(ne zaman|sure\w*|kac (?:gun|hafta|ay)|son gun|gec kal\w*)\b")
+_NUMBER_WORDS = dict(
+    zip(
+        ["bir", "iki", "uc", "dort", "bes", "alti", "yedi", "sekiz", "dokuz", "on"],
+        range(1, 11),
+        strict=True,
+    )
+)
+_LIMIT_RE = re.compile(
+    rf"\b(\d+|{'|'.join(_NUMBER_WORDS)})(?: \(\w+\))? (is gunu|gun|hafta|ay)\b(?=.{{0,40}}\bic(?:inde|erisinde))"
+)
+
+
+def _time_limits(text: str) -> set[tuple[int, str]]:
+    """Time limits in a rule: "en geç iki hafta içinde" -> {(2, "hafta")}."""
+    return {
+        (int(n) if n.isdigit() else _NUMBER_WORDS[n], unit)
+        for n, unit in _LIMIT_RE.findall(fold(text))
+    }
+
+
+def _deadline_warning(quotes: list[Quote]) -> list[str]:
+    if len({r.document.id for r, _, _ in quotes}) < 2:
+        return []
+    return [
+        "Üniversitenin iki belgesi bu konuda farklı süre veriyor. Hak kaybetmemek için kısa olan "
+        "süreye uyun ve öğrenci işlerine sorun."
+    ]
+
+
 def settle_choice(picked: list[int], scores: list[float]) -> list[int]:
     """Combine the model's pick with the reranker's order (rule 1 has the best score).
 
@@ -474,6 +504,8 @@ class AnswerService:
             # Several rules of the article form the answer together; keep the regulation's order.
             place = {p.label or str(p.number): i for i, p in enumerate(first[0].article.paragraphs)}
             return sorted(same[:3], key=lambda r: place.get(r[2].para.split("/")[0], 99))
+        if other := self._other_deadline(question, first, rules):
+            return [first, other]
         # A second rule only if it is just as relevant and says something else.
         more = [
             r
@@ -483,7 +515,37 @@ class AnswerService:
             and r[2].text not in first[2].text
             and first[2].text not in r[2].text
         ]
-        return [first, *more[:1]]
+        quotes = [first, *more[:1]]
+        if "basvur" in q:  # conditions for applying before those for graduating or staying
+            quotes.sort(key=lambda r: "basvur" not in fold(r[2].text))
+        return quotes
+
+    def _fallback_rule(self, res: RetrievalResult) -> Quote | None:
+        """The best university rule, for when nothing of the written answer could be verified."""
+        if not self.config.quote or not res.debug.get("reranked"):
+            return None
+        local = [
+            a for a in res.articles if a.via == "search" and a.document.layer >= UNIVERSITY_LAYER
+        ]
+        best = _best_first(local)[:1]
+        return best[0] if best and best[0][1] >= self.config.min_quote_score else None
+
+    def _other_deadline(self, question: str, first: Quote, rules: list[Quote]) -> Quote | None:
+        """Another document that sets a different time limit for the same thing. The student must
+        see both: following the longer one could cost them the right."""
+        limits = _time_limits(first[2].text)
+        if not limits or not WHEN_Q_RE.search(fold(question)):
+            return None
+        for r in rules:
+            other = _time_limits(r[2].text)
+            if (
+                r[0].document.id != first[0].document.id
+                and r[1] >= max(self.config.min_quote_score, 0.8 * first[1])
+                and other
+                and not other & limits
+            ):
+                return r
+        return None
 
     @staticmethod
     def _regulation_first(rules: list[Quote]) -> Quote:
@@ -602,7 +664,7 @@ class AnswerService:
             cited=list(cited),
             confidence=0.6 + 0.4 * min(1.0, quotes[0][1]),
             not_found=False,
-            warnings=self._source_warnings(arts, level),
+            warnings=self._source_warnings(arts, level) + _deadline_warning(quotes),
             sentences=checks,
             llm="alıntı",
             timings=timings,
@@ -838,6 +900,9 @@ class AnswerService:
         advice = [s for s in sentences if s.reason == "tavsiye"]
         removed = len(sentences) - len(kept) - len(advice)
         if not kept or all(is_advice(s.text) for s in kept):
+            # The model misreported its sources; a rule that fits is still a rule that fits.
+            if rule := self._fallback_rule(res):
+                return self._quoted_answer(question, res, [rule], level, timings)
             return self._not_found(
                 question, sources, timings, res, "desteklenen cümle kalmadı", raw_answer
             )

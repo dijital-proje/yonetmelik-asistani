@@ -2,7 +2,7 @@
 # Anahtar: sorguda aranacak ifade (Türkçe karakterden ve büyük/küçük harften bağımsız eşleşir).
 # Değer: sorguya eklenecek mevzuat terimleri.
 tek ders: [tek ders sınavı]
-tek dersim kaldı: [tek ders sınavı]
+tek dersim kaldı: [mezuniyet için tek dersi kalan öğrenciler, tek ders sınavı]
 kaydım silinir: [kaydın silinmesi, ilişik kesme, ilişiği kesilir]
 kaydim silinir: [kaydın silinmesi, ilişik kesme, ilişiği kesilir]
 okuldan atılır: [ilişiği kesilir, yükseköğretim kurumundan çıkarma]
@@ -146,3 +146,19 @@ final sınavından: genel sınavdan
 çan eğrisi: bağıl değerlendirme sistemi
 dersi geçerim: [başarı notu alt sınırı]
 en az kaç ders: [asgari ders yükü]
+# Yönergeler (D-033). Uzun ifade, içindeki kısa ifadenin yerine geçer.
+başka üniversiteye yatay geçiş: [kurumlar arası yatay geçiş]
+başka bir üniversiteye yatay geçiş: [kurumlar arası yatay geçiş]
+kurumlar arası yatay geçiş: [başka üniversiteye geçiş]
+kurum içi yatay geçiş: [aynı üniversitede program değiştirme]
+bölüm değiştirmek: [kurum içi yatay geçiş]
+bölüm değiştirebilir: [kurum içi yatay geçiş]
+bölümümü değiştirmek: [kurum içi yatay geçiş]
+bölümümü değiştirebilir: [kurum içi yatay geçiş]
+bölüm değişikliği: [kurum içi yatay geçiş]
+ortalama şartı: [genel not ortalaması]
+yandal yapmak: [yandal programına başvuru]
+çift anadal yapmak: [çift anadal programına başvuru]
+sınava kaç kez girebilirim: [sınav hakkı]
+azami sürem doldu: [azami öğrenim süresini dolduran öğrenciler]
+ücret indirimi: [başarı sıralamasında ilk yüzde ona giren öğrenciler, katkı payı kadar öğrenim ücreti]

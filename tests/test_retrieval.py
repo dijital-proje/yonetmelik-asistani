@@ -355,3 +355,23 @@ def test_superseded_document_is_not_used_and_is_configured() -> None:
     assert registry.get("firat:md1") is None
     cfg = yaml.safe_load((Path(__file__).parents[1] / "config/sources.yaml").read_text("utf-8"))
     assert cfg["superseded"] == ["www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur"]
+
+
+def test_directive_for_one_subject_needs_that_subject_in_the_question() -> None:
+    from mevzuatai.core.config import get_settings
+    from mevzuatai.retrieval.factory import subject_documents
+
+    registry = ArticleRegistry(_uni_docs())
+    registry.only_about = {"firat": ["yandal", "çift anadal"]}
+    assert registry.off_topic("Mezun olmak için ortalamam kaç olmalı?") == {"firat"}
+    assert registry.off_topic("ÇİFT ANADAL için ortalamam kaç olmalı?") == set()
+    assert len(subject_documents(get_settings())) == 4
+
+
+def test_longer_student_phrase_replaces_the_shorter_one() -> None:
+    between, within = "kurumlar arası", "kurum içi"
+    s = SynonymExpander(
+        {"yatay geçiş": [between, within], "başka üniversiteye yatay geçiş": [between]}
+    )
+    assert s.expand("Başka üniversiteye yatay geçiş nasıl?")[1] == [between]
+    assert s.expand("Yatay geçiş nasıl?")[1] == [between, within]
