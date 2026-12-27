@@ -155,7 +155,7 @@ local_sources:
     doc_type: usul_esas
     layer: 3
     institution: Fırat Üniversitesi
-  # Yönergeler (D-032): üniversitenin "Yönetmelikler ve Yönergeler" sayfasındaki en yeni sürümler (27/12/2026'da bakıldı).
+  # Yönergeler (D-033): üniversitenin "Yönetmelikler ve Yönergeler" sayfasındaki en yeni sürümler (27/12/2026'da bakıldı).
   - title: Fırat Üniversitesi Çift Anadal ve Yandal Programı Yönergesi  # sayfadaki tarih: 11/11/2025
     short_name: Fırat Üni. Çift Anadal ve Yandal Yönergesi
     url: https://www.firat.edu.tr/documents/1762842608.pdf
@@ -226,7 +226,7 @@ local_sources:
 superseded:
   - www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur
 
-# Tek bir konunun belgeleri: yalnızca soruda bu sözcüklerden biri geçerse kullanılır (D-033).
+# Tek bir konunun belgeleri: yalnızca soruda bu sözcüklerden biri geçerse kullanılır (D-034).
 only_about:
   www-firat-universitesi-cift-anadal-ve-yandal-programi: [anadal, ana dal, yandal, yan dal]
   www-firat-universitesi-ogrencilerinin-diger-yuksekogre: [yaz okul, yaz öğretim, yaz dönem, yazın]

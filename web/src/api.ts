@@ -64,6 +64,16 @@ export const LAYER_TR: Record<number, string> = {
   4: "Katman 4 · Fakülte",
 };
 
+/** Badge tone and stripe colour per norm layer (1 = law … 4 = faculty). */
+export const LAYER_TONE: Record<number, { badge: string; stripe: string }> = {
+  1: { badge: "tone-gold", stripe: "bg-accent" },
+  2: { badge: "tone-blue", stripe: "bg-sky" },
+  3: { badge: "tone-plum", stripe: "bg-plum" },
+  4: { badge: "tone-green", stripe: "bg-ok" },
+};
+
+export const FALLBACK_TONE = { badge: "tone-gray", stripe: "bg-line" };
+
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch(path, {
     credentials: "same-origin",

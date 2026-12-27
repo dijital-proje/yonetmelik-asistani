@@ -2,17 +2,137 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Design tokens: RGB triples so Tailwind can apply opacity (bg-brand/10). */
+:root {
+  color-scheme: light;
+  --paper: 246 247 249;
+  --surface: 255 255 255;
+  --sunken: 240 242 245;
+  --ink: 17 24 39;
+  --muted: 88 97 112;
+  --line: 222 226 232;
+  --shadow: 15 23 42;
+  --brand: 13 110 104;
+  --brand-strong: 9 86 82;
+  --brand-soft: 227 243 241;
+  --on-brand: 255 255 255;
+  --accent: 217 119 6;
+  --accent-soft: 254 244 214;
+  --ok: 21 128 61;
+  --ok-soft: 226 245 232;
+  --warn: 146 84 4;
+  --warn-soft: 254 244 214;
+  --danger: 185 40 48;
+  --danger-soft: 253 233 233;
+  --plum: 109 72 168;
+  --plum-soft: 240 234 250;
+  --sky: 30 94 170;
+  --sky-soft: 227 237 250;
+}
+
+/* Dark theme is opt-in (button in the sidebar); the app does not follow the OS setting. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: 18 22 28;
+  --surface: 26 31 39;
+  --sunken: 35 42 52;
+  --ink: 232 236 241;
+  --muted: 156 166 180;
+  --line: 48 57 70;
+  --shadow: 0 0 0;
+  --brand: 94 201 190;
+  --brand-strong: 130 217 208;
+  --brand-soft: 22 52 52;
+  --on-brand: 12 24 24;
+  --accent: 232 170 70;
+  --accent-soft: 58 44 16;
+  --ok: 110 205 140;
+  --ok-soft: 22 52 34;
+  --warn: 232 182 82;
+  --warn-soft: 58 44 16;
+  --danger: 240 128 132;
+  --danger-soft: 66 26 30;
+  --plum: 190 160 240;
+  --plum-soft: 44 34 66;
+  --sky: 140 180 240;
+  --sky-soft: 28 42 64;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  ::selection {
+    background: rgb(var(--brand) / 0.22);
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--brand));
+    outline-offset: 2px;
+  }
+}
+
 @layer components {
+  .card {
+    @apply rounded-lg border border-line bg-surface;
+  }
   .btn {
-    @apply inline-flex items-center rounded-md border border-slate-300 bg-white px-2.5 py-1 text-sm text-slate-800 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink transition duration-150 hover:border-muted/50 hover:bg-sunken active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
   }
   .btn-primary {
-    @apply inline-flex items-center rounded-md bg-indigo-700 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 disabled:opacity-50;
+    @apply inline-flex items-center gap-1.5 rounded-md bg-brand px-4 py-2 text-sm font-semibold text-brand-on transition duration-150 hover:bg-brand-strong active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-muted transition duration-150 hover:bg-sunken hover:text-ink active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
   }
   .input {
-    @apply rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200;
+    @apply rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink transition duration-150 placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20;
   }
-  .card {
-    @apply rounded-lg border border-slate-200 bg-white p-4 shadow-sm;
+  .badge {
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-medium;
+  }
+  .tone-gold {
+    @apply bg-accent-soft text-warn;
+  }
+  .tone-blue {
+    @apply bg-sky-soft text-sky;
+  }
+  .tone-brand {
+    @apply bg-brand-soft text-brand;
+  }
+  .tone-green {
+    @apply bg-ok-soft text-ok;
+  }
+  .tone-plum {
+    @apply bg-plum-soft text-plum;
+  }
+  .tone-red {
+    @apply bg-danger-soft text-danger;
+  }
+  .tone-gray {
+    @apply bg-sunken text-muted;
+  }
+  .link {
+    @apply font-medium text-brand underline-offset-4 hover:underline;
+  }
+  /* Small section label. */
+  .eyebrow {
+    @apply text-sm font-semibold text-ink;
+  }
+  /* Placeholder block shown while data loads. */
+  .skeleton {
+    @apply animate-shimmer rounded;
+    background-image: linear-gradient(90deg, rgb(var(--sunken)) 25%, rgb(var(--line)) 50%, rgb(var(--sunken)) 75%);
+    background-size: 200% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

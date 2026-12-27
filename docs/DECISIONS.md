@@ -345,7 +345,24 @@ Cevapsız 21 sorunun 19'u reddedildi; kalan ikisi vize tarihini soruyor ve yeni 
 - **Denetim:** ölçümde kaydedilen kural puanlarıyla yeniden hesaplandı: alıntılanan 62 sorunun 62'sinde beklenen bilgi var. Sorular görülmüştür ve
   bu hesap modeli çalıştırmaz; "çan eğrisi" ve "en az kaç ders" için eklenen eşanlamlılar da gerçek modelle ölçülmedi.
 
-## D-032 · Fırat yönergeleri ve yeni harç kararı (2026-12-27)
+## D-032 · Arayüz yenileme (2026-12-27)
+Arayüz işlevsel ama düzdü; öğrencinin rahat kullanacağı kartlı ve animasyonlu bir tasarıma geçildi. Uç noktalar ve veri akışı değişmedi.
+- **İlk sürüm geri bildirimi:** ortalanmış dar sütun, serif başlık, hap biçimli düğmeler ve işletim sistemine göre açılan koyu tema beğenilmedi
+  (kenarlar boş, fazla koyu, kalıp görünüm). Aynı gün aşağıdaki düzene geçildi.
+- **Düzen:** geniş ekranda solda sabit menü, içerik tam genişlikte. Ana sayfada soru kutusu ve konulara göre örnek sorular; yanda belge listesinden
+  hesaplanan kapsam özeti (belge ve madde sayısı, katman dağılımı) ve "Nasıl çalışır?" kutusu.
+- **Renkler:** anlamsal değişkenler (`web/src/index.css`) Tailwind'e `tailwind.config.js` üzerinden bağlandı. Açık tema varsayılandır; koyu tema
+  menüdeki düğmeyle açılır ve tarayıcıda saklanır, işletim sistemi ayarı izlenmez. Katman renkleri: 1 turuncu, 2 mavi, 3 mor, 4 yeşil.
+- **Yazı tipi ve simgeler:** sistem yazı tipi; simgeler satır içi SVG (`components/Icon.tsx`). Yeni bağımlılık ve dış istek yok.
+- **Animasyon:** yalnızca CSS (sayfa geçişi, kartların sırayla girişi, iskelet yükleme, atıf tıklanınca kaynak kartı vurgusu).
+  `prefers-reduced-motion` açıkken kapanır.
+- **Davranış eklemeleri:** soru kutusu ilk sorudan sonra alta sabitlenir, yanıt üretilirken "Durdur" düğmesi isteği iptal eder, belge sayfasında
+  madde listesi (arama ile), mevzuat tarayıcıda katman filtreleri düğme olarak. Örnek sorular altı konuya çıkarıldı; bunlar ölçülmüş soru değildir.
+- **Doğrulama:** `npm run build` ve `npm run lint` geçti. Ana sayfa, mevzuat tarayıcı ve belge sayfası gerçek API ve gerçek belgelerle (36 belge)
+  açılıp gözle kontrol edildi. Cevap ekranı yalnızca geçici bir sahte API ile (yer tutucu metin, depoya girmedi) görüldü; gerçek modelle denenmedi.
+  `docs/img/` ekran görüntüleri eski arayüze aittir, gerçek veriyle yeniden alınmalı.
+
+## D-033 · Fırat yönergeleri ve yeni harç kararı (2026-12-27)
 - **Harç kararı:** sistemdeki 2025-2026 kararının yerine 15/8/2026 tarihli 2026-2027 kararı (sayı 11625) eklendi. Eskisi `superseded` listesindedir:
   dosyası ve indeksi durur (AR deneylerinin etiketleri ona bakar), ama cevaplarda kullanılmaz. Karar her yıl yenilenir ve **elle** değiştirilir.
   Yıllık karar, giriş yılı seçilse de gizlenmez.
@@ -359,8 +376,8 @@ Cevapsız 21 sorunun 19'u reddedildi; kalan ikisi vize tarihini soruyor ve yeni 
 konu dışı (y03, y07, y14), 2 soruda yanlış yere "bulunamadı" (y04, y13). Senato soruları 10/10. Eski 60 sorunun 59'u, cevapsız 21 sorunun 18'i. Yeni belge
 eski bir cevabı bozdu: "mezun olmak için ortalama" sorusuna çift anadal şartı (70) gösterildi.
 
-## D-033 · Tek konulu yönergeler, taranmış karar, farklı süreler (2026-12-27)
-D-032 ölçümündeki yanlışların nedenleri ve çözümleri:
+## D-034 · Tek konulu yönergeler, taranmış karar, farklı süreler (2026-12-27)
+D-033 ölçümündeki yanlışların nedenleri ve çözümleri:
 - **Konu dışı yönerge:** çift anadal, yaz okulu, yatay geçiş ve staj belgeleri yalnızca soru o konudan söz ediyorsa kullanılır (`sources.yaml` → `only_about`).
 - **Aynı adlı maddeler:** yatay geçiş yönergesinde "Başvuru şartları" üç kez geçer; hangisi olduğunu bölüm başlığı söyler. Kural puanlanırken bu
   durumda bölüm adı da verilir. Eşanlamlılarda uzun ifade ("başka üniversiteye yatay geçiş"), içindeki kısa ifadenin yerine geçer.

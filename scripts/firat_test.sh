@@ -1,7 +1,7 @@
 #!/bin/bash
 # Fırat Üniversitesi soruları (D-025, D-026). İndirme ve indeksleme yapmaz; önce firat_ekle.sh çalışmış olmalı.
 # Gerekli: Docker, Ollama (qwen2.5:7b). Kullanım (repo kökünden): bash scripts/firat_test.sh
-# Kısa ölçüm (D-033: yönerge soruları ve onlardan etkilenen eski sorular, 33 soru): bash scripts/firat_test.sh kisa
+# Kısa ölçüm (D-034: yönerge soruları ve onlardan etkilenen eski sorular, 33 soru): bash scripts/firat_test.sh kisa
 set -uo pipefail
 for p in /opt/homebrew/bin /usr/local/bin; do [ -d "$p" ] && PATH="$p:$PATH"; done
 cd "$(dirname "$0")/.." || exit 1

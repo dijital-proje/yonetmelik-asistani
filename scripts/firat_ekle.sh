@@ -1,5 +1,5 @@
 #!/bin/bash
-# Fırat Üniversitesi belgelerini ve yılın harç kararını ekler (D-025, D-030, D-032): indir -> ayrıştır -> denetle -> indeksle.
+# Fırat Üniversitesi belgelerini ve yılın harç kararını ekler (D-025, D-030, D-033): indir -> ayrıştır -> denetle -> indeksle.
 # Ölçüm: bash scripts/firat_test.sh. Yalnızca üniversite belgelerini indirir; diğer 35 belge yeniden indirilmez. Yeniden çalıştırmak güvenlidir.
 # Gerekli: Docker. Çalışırken `make api` kapalı olsun (bellek).
 # Kullanım (repo kökünden): bash scripts/firat_ekle.sh
@@ -53,7 +53,7 @@ harc = next(x for i, x in by_id.items() if "2026-2027" in i)
 e = by_id["www-firat-universitesi-onlisans-ve-lisans-egitim-ogret"]
 es = {a.number: " ".join(a.text.split()) for a in e.articles}
 eski = json.load(open(sys.argv[1]))
-# Taranmış belgeler: OCR düzeltmesi (D-033) metinlerini değiştirir.
+# Taranmış belgeler: OCR düzeltmesi (D-034) metinlerini değiştirir.
 OCR = {i for i, x in by_id.items() if x.document.ocr_used}
 degisen = [i for i, t in eski.items() if i in by_id and i != e.document.id and i not in OCR and t != [a.text for a in by_id[i].articles]]
 # Yönergelerdeki madde sayıları (belgelerden okundu); en az %80'i ayrıştırılmış olmalı.

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { DOC_TYPE_TR, type Source } from "../api";
+import { DOC_TYPE_TR, FALLBACK_TONE, LAYER_TONE, type Source } from "../api";
+import Icon from "./Icon";
 
 interface Props {
   source: Source;
@@ -9,60 +10,67 @@ interface Props {
   onOpenPdf: (s: Source) => void;
 }
 
-const LAYER_COLOR: Record<number, string> = {
-  1: "bg-rose-100 text-rose-900",
-  2: "bg-sky-100 text-sky-900",
-  3: "bg-emerald-100 text-emerald-900",
-  4: "bg-violet-100 text-violet-900",
-};
-
 export default function SourceCard({ source: s, index, highlighted, onOpenPdf }: Props) {
   const [open, setOpen] = useState(false);
+  const tone = LAYER_TONE[s.layer] ?? FALLBACK_TONE;
   const excerpt = s.text.length > 320 && !open ? s.text.slice(0, 320) + " …" : s.text;
   return (
     <article
       id={`kaynak-${index}`}
-      className={`rounded-lg border bg-white p-3 shadow-sm transition ${highlighted ? "border-indigo-500 ring-2 ring-indigo-300" : "border-slate-200"}`}
+      className={`card relative overflow-hidden p-4 pl-5 transition duration-200 hover:shadow-lift ${
+        highlighted ? "animate-highlight border-accent" : ""
+      }`}
     >
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className={`rounded px-2 py-0.5 font-medium ${LAYER_COLOR[s.layer] ?? "bg-slate-100"}`}>
-          {DOC_TYPE_TR[s.doc_type] ?? s.doc_type}
-        </span>
-        {s.cited && <span className="rounded bg-indigo-100 px-2 py-0.5 text-indigo-900">Cevapta kullanıldı</span>}
-        {s.via === "citation" && <span className="rounded bg-slate-100 px-2 py-0.5">Atıf yoluyla eklendi</span>}
+      <span aria-hidden className={`absolute inset-y-0 left-0 w-1.5 ${tone.stripe}`} />
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className={`badge ${tone.badge}`}>{DOC_TYPE_TR[s.doc_type] ?? s.doc_type}</span>
+        {s.cited && (
+          <span className="badge tone-brand">
+            <Icon name="check" className="size-3" />
+            Cevapta kullanıldı
+          </span>
+        )}
+        {s.via === "citation" && <span className="badge tone-gray">Atıf yoluyla eklendi</span>}
         {s.warnings.includes("referans_tarihinden_sonra_degismis") && (
-          <span className="rounded bg-amber-100 px-2 py-0.5 text-amber-900">Giriş yılınızdan sonra değişmiş</span>
+          <span className="badge tone-gold">
+            <Icon name="alert" className="size-3" />
+            Giriş yılınızdan sonra değişmiş
+          </span>
         )}
       </div>
-      <h3 className="mt-2 text-sm font-semibold">
+      <h3 className="mt-2.5 text-sm font-semibold leading-snug">
         {s.short_name}, md. {s.display_number}
-        {s.title ? ` – ${s.title}` : ""}
+        {s.title ? <span className="font-normal text-muted"> – {s.title}</span> : null}
       </h3>
       {s.cited && s.cited_text && s.cited_text.length <= 900 && !open ? (
-        <blockquote className="mt-2 whitespace-pre-line border-l-4 border-indigo-400 bg-indigo-50 px-3 py-2 text-sm text-slate-800">
-          <span className="block text-xs font-medium text-indigo-900">Cevabın dayandığı hüküm</span>
+        <blockquote className="mt-2.5 whitespace-pre-line rounded-r-lg border-l-4 border-accent bg-accent-soft/60 px-3 py-2 text-sm leading-relaxed">
+          <span className="mb-1 block text-xs font-semibold text-warn">Cevabın dayandığı hüküm</span>
           {s.cited_text}
         </blockquote>
       ) : (
-        <p className="mt-1 whitespace-pre-line text-sm text-slate-700">{excerpt}</p>
+        <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-muted">{excerpt}</p>
       )}
-      <div className="mt-2 flex flex-wrap gap-2">
+      <div className="-ml-2 mt-2.5 flex flex-wrap gap-x-1 gap-y-1">
         {s.text.length > 320 && (
-          <button className="btn" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+          <button className="btn-ghost" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+            <Icon name="chevronDown" className={`size-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
             {open ? "Kısalt" : "Tamamını göster"}
           </button>
         )}
         {s.page ? (
-          <button className="btn" onClick={() => onOpenPdf(s)}>
+          <button className="btn-ghost" onClick={() => onOpenPdf(s)}>
+            <Icon name="file" />
             PDF'te aç (s. {s.page})
           </button>
         ) : (
-          <a className="btn" href={`/api/documents/${encodeURIComponent(s.document_id)}/html`} target="_blank" rel="noreferrer">
+          <a className="btn-ghost" href={`/api/documents/${encodeURIComponent(s.document_id)}/html`} target="_blank" rel="noreferrer">
+            <Icon name="external" />
             Resmî metni aç
           </a>
         )}
-        <Link className="btn" to={`/mevzuat/${encodeURIComponent(s.document_id)}#${encodeURIComponent(s.article_id)}`}>
-          Mevzuat tarayıcıda gör
+        <Link className="btn-ghost" to={`/mevzuat/${encodeURIComponent(s.document_id)}#${encodeURIComponent(s.article_id)}`}>
+          <Icon name="book" />
+          Mevzuatta gör
         </Link>
       </div>
     </article>

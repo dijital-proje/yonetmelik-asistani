@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
+import Icon, { type IconName } from "../components/Icon";
 import type { DocSummary } from "./BrowserPage";
 
 const JOB_STATUS_TR: Record<string, string> = { queued: "sırada", running: "çalışıyor", done: "tamamlandı", failed: "başarısız" };
@@ -37,26 +38,39 @@ interface FeedbackItem {
   created_at: string;
 }
 
-function Stat({ label, value }: { label: string; value: string | number }) {
+function Stat({ label, value, icon, tone, order }: { label: string; value: string | number; icon: IconName; tone: string; order: number }) {
   return (
-    <div className="card">
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="text-2xl font-semibold">{value}</p>
+    <div className="card flex animate-fade-up items-center gap-3 p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-lift" style={{ animationDelay: `${order * 60}ms` }}>
+      <span className={`grid size-11 shrink-0 place-items-center rounded-md ${tone}`}>
+        <Icon name={icon} className="size-5" />
+      </span>
+      <div className="min-w-0">
+        <p className="truncate text-xs text-muted">{label}</p>
+        <p className="text-2xl font-semibold tabular-nums">{value}</p>
+      </div>
     </div>
   );
 }
 
-function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+function Panel({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
   return (
-    <section className="card">
-      <h2 className="mb-2 font-semibold">{title}</h2>
+    <section className="card animate-fade-up p-5">
+      <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold">
+        {title}
+        {count ? <span className="badge tone-gray">{count}</span> : null}
+      </h2>
       {children}
     </section>
   );
 }
 
 function Empty() {
-  return <p className="text-sm text-slate-500">Henüz veri yok.</p>;
+  return <p className="rounded-md bg-sunken px-3 py-4 text-center text-sm text-muted">Henüz veri yok.</p>;
+}
+
+/** Plain list used by the dashboard panels. */
+function Rows({ children }: { children: React.ReactNode }) {
+  return <ul className="divide-y divide-line text-sm [&>li]:py-2 first:[&>li]:pt-0 last:[&>li]:pb-0">{children}</ul>;
 }
 
 function Login({ onLogin }: { onLogin: () => void }) {
@@ -65,7 +79,7 @@ function Login({ onLogin }: { onLogin: () => void }) {
   const [error, setError] = useState<string | null>(null);
   return (
     <form
-      className="card mx-auto max-w-sm space-y-3"
+      className="card mx-auto mt-8 max-w-sm animate-scale-in space-y-4 p-6"
       onSubmit={async (e) => {
         e.preventDefault();
         setError(null);
@@ -77,17 +91,28 @@ function Login({ onLogin }: { onLogin: () => void }) {
         }
       }}
     >
-      <h1 className="text-lg font-semibold">Yönetici girişi</h1>
-      <label className="flex flex-col text-sm">
+      <div className="text-center">
+        <span className="mx-auto grid size-12 place-items-center rounded-lg bg-brand-soft text-brand">
+          <Icon name="lock" className="size-6" />
+        </span>
+        <h1 className="mt-3 text-2xl font-semibold">Yönetici girişi</h1>
+        <p className="mt-1 text-sm text-muted">Panolar, geri bildirimler ve belge yönetimi</p>
+      </div>
+      <label className="flex flex-col text-sm font-medium">
         Kullanıcı adı
         <input className="input mt-1" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />
       </label>
-      <label className="flex flex-col text-sm">
+      <label className="flex flex-col text-sm font-medium">
         Parola
         <input className="input mt-1" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </label>
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      <button className="btn-primary w-full justify-center" type="submit">Giriş</button>
+      {error && (
+        <p role="alert" className="flex animate-fade-up items-start gap-2 rounded-md bg-danger-soft p-3 text-sm text-danger">
+          <Icon name="alert" className="mt-0.5" />
+          {error}
+        </p>
+      )}
+      <button className="btn-primary w-full justify-center py-2.5" type="submit">Giriş</button>
     </form>
   );
 }
@@ -110,7 +135,8 @@ function FeedbackReview() {
     load();
   };
   const banner = notice && (
-    <p role="status" className={`mb-3 rounded px-3 py-2 text-sm ${notice.ok ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800"}`}>
+    <p role="status" className={`mb-3 flex animate-fade-up items-start gap-2 rounded-md px-3 py-2 text-sm ${notice.ok ? "bg-ok-soft text-ok" : "bg-danger-soft text-danger"}`}>
+      <Icon name={notice.ok ? "check" : "alert"} className="mt-0.5" />
       {notice.text}
     </p>
   );
@@ -128,21 +154,25 @@ function FeedbackReview() {
       {items.map((f) => {
         const d = draft[f.id] ?? { answer: f.answer, sources: f.cited.join(", ") };
         return (
-          <li key={f.id} className="rounded border p-3 text-sm">
-            <p>
-              <span className="font-medium">{f.rating > 0 ? "👍" : "👎"}</span>
-              {f.wrong_source && <span className="ml-2 rounded bg-rose-100 px-1 text-xs">yanlış kaynak</span>} {f.question}
-            </p>
-            {f.comment && <p className="mt-1 text-slate-600">Yorum: {f.comment}</p>}
-            <label className="mt-2 flex flex-col text-xs">
+          <li key={f.id} className="rounded-md border border-line p-4 text-sm">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className={`badge ${f.rating > 0 ? "tone-green" : "tone-red"}`}>
+                <Icon name={f.rating > 0 ? "thumbUp" : "thumbDown"} className="size-3" />
+                {f.rating > 0 ? "Faydalı" : "Faydalı değil"}
+              </span>
+              {f.wrong_source && <span className="badge tone-red">yanlış kaynak</span>}
+            </div>
+            <p className="mt-2 font-medium">{f.question}</p>
+            {f.comment && <p className="mt-1 text-muted">Yorum: {f.comment}</p>}
+            <label className="mt-3 flex flex-col text-xs font-medium text-muted">
               Düzeltilmiş cevap
               <textarea className="input mt-1" rows={3} value={d.answer} onChange={(e) => setDraft({ ...draft, [f.id]: { ...d, answer: e.target.value } })} />
             </label>
-            <label className="mt-2 flex flex-col text-xs">
+            <label className="mt-3 flex flex-col text-xs font-medium text-muted">
               Doğru kaynak madde kimlikleri (virgülle)
               <input className="input mt-1" value={d.sources} onChange={(e) => setDraft({ ...draft, [f.id]: { ...d, sources: e.target.value } })} />
             </label>
-            <div className="mt-2 flex gap-2">
+            <div className="mt-3 flex flex-wrap gap-2">
               <button
                 className="btn-primary"
                 onClick={() =>
@@ -192,7 +222,7 @@ function Documents() {
   return (
     <div className="space-y-4">
       <form
-        className="grid gap-2 rounded border p-3 sm:grid-cols-2"
+        className="grid gap-3 rounded-md border border-dashed border-line bg-sunken/50 p-4 sm:grid-cols-2"
         onSubmit={async (e) => {
           e.preventDefault();
           const fd = new FormData(e.currentTarget);
@@ -203,7 +233,10 @@ function Documents() {
           if (j) setJob(j);
         }}
       >
-        <h3 className="font-medium sm:col-span-2">Belge yükle (Katman 3-4)</h3>
+        <h3 className="flex items-center gap-2 font-medium sm:col-span-2">
+          <Icon name="upload" />
+          Belge yükle (Katman 3-4)
+        </h3>
         <input className="input" name="title" required placeholder="Belge adı" aria-label="Belge adı" />
         <input className="input" name="institution" placeholder="Kurum (üniversite/fakülte)" aria-label="Kurum" />
         <select className="input" name="doc_type" aria-label="Belge türü" defaultValue="yonerge">
@@ -218,36 +251,40 @@ function Documents() {
           <option value="4">Katman 4 (fakülte)</option>
         </select>
         <input className="input sm:col-span-2" name="url" placeholder="Kaynak URL (isteğe bağlı)" aria-label="Kaynak URL" />
-        <input className="input" name="file" type="file" accept=".pdf,.docx,.html,.htm" required aria-label="Dosya" />
-        <button className="btn-primary" type="submit">Yükle ve işle</button>
+        <input className="input file:mr-3 file:rounded-full file:border-0 file:bg-brand-soft file:px-3 file:py-1 file:text-sm file:font-medium file:text-brand" name="file" type="file" accept=".pdf,.docx,.html,.htm" required aria-label="Dosya" />
+        <button className="btn-primary justify-center" type="submit">Yükle ve işle</button>
       </form>
       {job && (
-        <p role="status" className="text-sm">
-          İş {job.id}: {JOB_STATUS_TR[job.status] ?? job.status}{job.status === "running" ? ` – ${job.step}` : ""} {job.error && <span className="text-red-700">({job.error})</span>}
+        <p role="status" className="flex animate-fade-up items-center gap-2 rounded-md bg-brand-soft px-3 py-2 text-sm">
+          {job.status === "running" && <span aria-hidden className="size-3.5 animate-spin rounded-full border-2 border-brand border-t-transparent" />}
+          <span>
+            İş {job.id}: {JOB_STATUS_TR[job.status] ?? job.status}{job.status === "running" ? ` – ${job.step}` : ""} {job.error && <span className="text-danger">({job.error})</span>}
+          </span>
         </p>
       )}
+      <div className="overflow-x-auto rounded-md border border-line">
       <table className="w-full text-left text-sm">
         <thead>
-          <tr className="border-b text-xs text-slate-500">
-            <th className="py-1">Belge</th>
-            <th className="px-2 text-center">Katman</th>
-            <th className="px-2 text-right">Madde</th>
-            <th className="px-2">Durum</th>
+          <tr className="border-b border-line bg-sunken text-xs text-muted">
+            <th className="px-3 py-2 font-medium">Belge</th>
+            <th className="px-2 text-center font-medium">Katman</th>
+            <th className="px-2 text-right font-medium">Madde</th>
+            <th className="px-2 font-medium">Durum</th>
             <th><span className="sr-only">İşlemler</span></th>
           </tr>
         </thead>
         <tbody>
           {docs.map((d) => (
-            <tr key={d.id} className="border-b">
-              <td className="py-1 pr-2">{d.title}</td>
+            <tr key={d.id} className="border-b border-line transition-colors duration-150 last:border-0 hover:bg-sunken/60">
+              <td className="px-3 py-2">{d.title}</td>
               <td className="px-2 text-center">{d.layer}</td>
               <td className="px-2 text-right tabular-nums">{d.articles}</td>
               <td className="whitespace-nowrap px-2">
-                <span className={`rounded px-1.5 py-0.5 text-xs ${d.published ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}`}>
+                <span className={`badge ${d.published ? "tone-green" : "tone-gray"}`}>
                   {d.published ? "yayında" : "kaldırıldı"}
                 </span>
               </td>
-              <td className="space-x-1 whitespace-nowrap py-1">
+              <td className="space-x-1 whitespace-nowrap px-2 py-2 text-right">
                 <button
                   className="btn"
                   onClick={async () => {
@@ -268,6 +305,7 @@ function Documents() {
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
@@ -284,66 +322,100 @@ export default function AdminPage() {
     if (authed) api<Dashboard>("/api/admin/dashboard").then(setDash);
   }, [authed]);
 
-  if (authed === null) return <p className="text-slate-500">Yükleniyor…</p>;
+  if (authed === null) return <div className="skeleton mx-auto mt-8 h-72 max-w-sm rounded-lg" role="status" aria-label="Yükleniyor" />;
   if (!authed) return <Login onLogin={() => setAuthed(true)} />;
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <h1 className="mr-auto text-xl font-semibold">Yönetici paneli</h1>
-        <div role="tablist" className="flex gap-1">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="mr-auto">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Yönetici paneli</h1>
+        </div>
+        <div role="tablist" className="flex gap-1 rounded-md border border-line bg-surface p-1">
           {([["pano", "Panolar"], ["geri", "Geri bildirimler"], ["belge", "Belgeler"]] as const).map(([k, l]) => (
-            <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "btn-primary" : "btn"} onClick={() => setTab(k)}>{l}</button>
+            <button
+              key={k}
+              role="tab"
+              aria-selected={tab === k}
+              className={`rounded px-3 py-1.5 text-sm font-medium transition duration-200 ${tab === k ? "bg-brand-soft text-brand" : "text-muted hover:text-ink"}`}
+              onClick={() => setTab(k)}
+            >
+              {l}
+            </button>
           ))}
         </div>
-        <button className="btn" onClick={() => api("/api/admin/logout", { method: "POST" }).then(() => setAuthed(false))}>Çıkış</button>
+        <button className="btn-ghost" onClick={() => api("/api/admin/logout", { method: "POST" }).then(() => setAuthed(false))}>
+          <Icon name="logout" />
+          Çıkış
+        </button>
       </div>
 
+      {tab === "pano" && !dash && (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4" role="status" aria-label="Yükleniyor">
+          {[0, 1, 2, 3].map((k) => (
+            <div key={k} className="skeleton h-20 rounded-lg" />
+          ))}
+        </div>
+      )}
       {tab === "pano" && dash && (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <Stat label={`Soru (son ${dash.window_days} gün)`} value={dash.totals.questions} />
-            <Stat label="Cevaplanamayan" value={dash.totals.not_found} />
-            <Stat label="Ort. güven" value={dash.totals.avg_confidence != null ? `%${Math.round(dash.totals.avg_confidence * 100)}` : "–"} />
-            <Stat label="👍 / 👎" value={`${dash.totals.feedback_positive} / ${dash.totals.feedback_negative}`} />
+            <Stat order={0} icon="chat" tone="tone-blue" label={`Soru (son ${dash.window_days} gün)`} value={dash.totals.questions} />
+            <Stat order={1} icon="search" tone="tone-gold" label="Cevaplanamayan" value={dash.totals.not_found} />
+            <Stat order={2} icon="shield" tone="tone-green" label="Ort. güven" value={dash.totals.avg_confidence != null ? `%${Math.round(dash.totals.avg_confidence * 100)}` : "–"} />
+            <Stat order={3} icon="thumbUp" tone="tone-plum" label="Olumlu / olumsuz" value={`${dash.totals.feedback_positive} / ${dash.totals.feedback_negative}`} />
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             <Panel title="En çok sorulan konular">
               {dash.top_topics.length ? (
-                <ol className="list-decimal space-y-1 pl-5 text-sm">
-                  {dash.top_topics.map((t) => (
-                    <li key={t.topic}>{t.topic} <span className="text-slate-500">({t.count})</span></li>
+                <ol className="space-y-2 text-sm">
+                  {dash.top_topics.map((t, k) => (
+                    <li key={t.topic} className="flex items-center gap-3">
+                      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-sunken text-xs font-medium tabular-nums text-muted">{k + 1}</span>
+                      <span className="flex-1">{t.topic}</span>
+                      <span className="badge tone-gray tabular-nums">{t.count}</span>
+                    </li>
                   ))}
                 </ol>
               ) : <Empty />}
             </Panel>
-            <Panel title="Cevaplanamayan sorular">
+            <Panel title="Cevaplanamayan sorular" count={dash.unanswered.length}>
               {dash.unanswered.length ? (
-                <ul className="space-y-1 text-sm">{dash.unanswered.map((u) => <li key={u.query_id}>• {u.question}</li>)}</ul>
+                <Rows>{dash.unanswered.map((u) => <li key={u.query_id}>{u.question}</li>)}</Rows>
               ) : <Empty />}
             </Panel>
-            <Panel title="Düşük puanlı cevaplar">
+            <Panel title="Düşük puanlı cevaplar" count={dash.low_rated.length}>
               {dash.low_rated.length ? (
-                <ul className="space-y-1 text-sm">{dash.low_rated.map((u) => <li key={u.query_id}>• {u.question}</li>)}</ul>
+                <Rows>{dash.low_rated.map((u) => <li key={u.query_id}>{u.question}</li>)}</Rows>
               ) : <Empty />}
             </Panel>
             <Panel title="Kafa karıştıran maddeler">
               {dash.confusing_articles.length ? (
-                <ul className="space-y-1 text-sm">
+                <Rows>
                   {dash.confusing_articles.map((a) => (
-                    <li key={a.article_id}>• {a.title} <span className="text-slate-500">({a.problems} sorunlu / {a.cited} atıf)</span></li>
+                    <li key={a.article_id} className="flex items-center gap-3">
+                      <span className="flex-1">{a.title}</span>
+                      <span className="badge tone-red">{a.problems} sorunlu / {a.cited} atıf</span>
+                    </li>
                   ))}
-                </ul>
+                </Rows>
               ) : <Empty />}
             </Panel>
-            <Panel title="Çelişki raporu">
+            <Panel title="Çelişki raporu" count={dash.conflicts.length}>
               {dash.conflicts.length ? (
-                <ul className="space-y-1 text-sm">{dash.conflicts.map((c) => <li key={c.query_id}>• {c.question}</li>)}</ul>
+                <Rows>{dash.conflicts.map((c) => <li key={c.query_id}>{c.question}</li>)}</Rows>
               ) : <Empty />}
             </Panel>
             <Panel title="Değişen belgeler">
               {dash.changed_documents.length ? (
-                <ul className="space-y-1 text-sm">{dash.changed_documents.map((c) => <li key={c.id}>• {c.title} (sürüm {c.version})</li>)}</ul>
+                <Rows>
+                  {dash.changed_documents.map((c) => (
+                    <li key={c.id} className="flex items-center gap-3">
+                      <span className="flex-1">{c.title}</span>
+                      <span className="badge tone-gray">sürüm {c.version}</span>
+                    </li>
+                  ))}
+                </Rows>
               ) : <Empty />}
             </Panel>
           </div>
