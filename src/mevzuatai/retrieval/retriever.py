@@ -305,6 +305,7 @@ class Retriever:
             art_scores = dict(zip(cands, scores, strict=True))
             ranked = sorted(cands, key=lambda a: -art_scores[a])
             debug["reranked"] = len(cands)
+            debug["article_scores"] = {a: round(art_scores[a], 4) for a in ranked[:20]}
             local = [a for a in ranked if self._is_local(a)][:QUOTED_ARTICLES]
             rules = self._score_rules(expanded, local)
             for aid, scored in rules.items():

@@ -55,6 +55,8 @@ es = {a.number: " ".join(a.text.split()) for a in e.articles}
 eski = json.load(open(sys.argv[1]))
 # Taranmış belgeler: OCR düzeltmesi (D-034) metinlerini değiştirir.
 OCR = {i for i, x in by_id.items() if x.document.ocr_used}
+# D-035: azami süre md. 10 ayrıldı, staj yönergesinden "5 / 13" sayfa numaraları çıktı.
+OCR |= {i for i in by_id if "lisans-azami" in i or "isletmede-meslek" in i}
 degisen = [i for i, t in eski.items() if i in by_id and i != e.document.id and i not in OCR and t != [a.text for a in by_id[i].articles]]
 # Yönergelerdeki madde sayıları (belgelerden okundu); en az %80'i ayrıştırılmış olmalı.
 BEKLENEN = {

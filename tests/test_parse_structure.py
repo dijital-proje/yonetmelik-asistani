@@ -245,3 +245,9 @@ def test_scanned_decree_is_repaired() -> None:
     assert [p.number for p in arts[0].paragraphs] == [1, 2, 3]
     assert arts[1].title == "Kabul edilecek öğrencilerin ücreti"
     assert arts[2].title == "Başka bir kurumda hak kazanan öğrencilerin katkı payı tutarları"
+
+
+def test_article_header_without_a_dash() -> None:
+    units = [Unit(text=t) for t in ("MADDE 9- (1) Bir.", "Son işlemler", "MADDE 10 (1) İki.", "Madde 10 (a) bendi uyarınca.")]  # fmt: skip
+    arts, _ = parse_articles(units, "k")
+    assert [(a.number, a.title) for a in arts] == [("9", None), ("10", "Son işlemler")]

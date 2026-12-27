@@ -101,7 +101,7 @@ def pdf_text_chars(path: Path) -> tuple[int, int]:
 
 # Page numbers and the document-control box some universities print on the first page.
 _PAGE_FURNITURE = re.compile(
-    r"\d{1,4}|Sayfa\s*:?\s*\d+\s*/\s*\d+"
+    r"\d{1,4}|\d{1,3} / \d{2,3}|Sayfa\s*:?\s*\d+\s*/\s*\d+"
     r"|(?:Senato Karar No|İlk Yayın Tarihi|Revizyon Tarihi|Revizyon No)\s*:?\s*[\d./-]*"
 )
 
