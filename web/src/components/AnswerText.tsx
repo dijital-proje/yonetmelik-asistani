@@ -4,7 +4,7 @@ import type { Source } from "../api";
 export default function AnswerText({ text, sources, onCite }: { text: string; sources: Source[]; onCite: (i: number) => void }) {
   const parts = text.split(/(\[[^\]]+\])/g);
   return (
-    <p className="leading-relaxed">
+    <p className="whitespace-pre-line text-[1.05rem] leading-8">
       {parts.map((p, i) => {
         if (!p.startsWith("[") || !p.endsWith("]")) return <span key={i}>{p}</span>;
         const label = p.slice(1, -1);
@@ -15,10 +15,10 @@ export default function AnswerText({ text, sources, onCite }: { text: string; so
           <button
             key={i}
             onClick={() => onCite(idx)}
-            className="mx-0.5 rounded bg-indigo-50 px-1 text-sm font-medium text-indigo-800 underline decoration-dotted hover:bg-indigo-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="mx-0.5 inline rounded-md border border-accent/40 bg-accent-soft px-1.5 py-0.5 align-baseline text-sm font-medium leading-6 text-warn transition duration-150 hover:border-accent hover:shadow-sm active:scale-[0.97]"
             title="Kaynağı göster"
           >
-            {p}
+            {label}
           </button>
         );
       })}
