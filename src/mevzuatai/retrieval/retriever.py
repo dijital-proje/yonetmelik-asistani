@@ -32,7 +32,9 @@ from mevzuatai.retrieval.quotes import QuoteUnit, quote_units
 
 RRF_K = 60
 NATIONAL_ARTICLES = 3  # the same for national articles
-QUOTED_ARTICLES = 4  # best university articles whose single rules are scored too
+# Students ask about their "ortalama"; the reranker does not know what GNO stands for.
+ABBREVIATION, FULL_FORM = re.compile(r"\bGNO\b"), "genel not ortalaması (GNO)"
+QUOTED_ARTICLES = 8  # best university articles whose single rules are scored too
 
 
 @dataclass
@@ -363,7 +365,9 @@ class Retriever:
             for u in quote_units(art):
                 pairs.append((aid, u))
                 passages.append(
-                    f"{doc.short_name}, md. {art.display_number}{title}\n{u.text}"[:2000]
+                    f"{doc.short_name}, md. {art.display_number}{title}\n{ABBREVIATION.sub(FULL_FORM, u.text)}"[
+                        :2000
+                    ]
                 )
         if not pairs:
             return {}

@@ -486,6 +486,8 @@ class AnswerService:
             if any(a.score >= self.config.min_rerank_score for a in local):
                 return []  # the university has a say in this: the model weighs both texts
             return self._choose(question, res, _best_first(national))
+        if rules[0][1] < SURE_RULE and (picked := self._second_opinion(question, res, search)):
+            return picked
         first = self._regulation_first(rules)
         if value := self._defined_value(first):
             return [first, value]
@@ -589,6 +591,33 @@ class AnswerService:
         cands = self._candidates(rules)
         if not cands or cands[0][1] < self.config.min_quote_score:
             return []
+        numbers = settle_choice(self._pick(question, res, cands), [s for _, s, _ in cands])
+        res.debug["rule_choice"]["secim"] = numbers
+        return [cands[n - 1] for n in numbers]
+
+    def _second_opinion(
+        self, question: str, res: RetrievalResult, arts: list[RetrievedArticle]
+    ) -> list[Quote]:
+        """The reranker is not sure of its best university rule: let the model pick too. Its pick
+        counts under the same condition as in settle_choice(); otherwise the best rule stays."""
+        cands = self._candidates(_best_first(arts), floor=0.05, limit=8)
+        numbers = self._pick(question, res, cands) if len(cands) > 1 else []
+        picked = [cands[n - 1] for n in numbers]
+        if not picked or any(r.document.layer < UNIVERSITY_LAYER for r, _, _ in picked):
+            return []
+        if AMOUNT_Q_RE.search(fold(question)) and not any(
+            _has_amount(u.text) for _, _, u in picked
+        ):
+            return []
+        best = max(s for r, s, _ in cands if r.document.layer >= UNIVERSITY_LAYER)
+        # settle_choice() with the best university rule in first place
+        ok = settle_choice([2], [best, max(s for _, s, _ in picked)]) == [2]
+        if ok and len(picked) == 1 and (value := self._defined_value(picked[0])):
+            picked.append(value)
+        return picked if ok else []
+
+    def _pick(self, question: str, res: RetrievalResult, cands: list[Quote]) -> list[int]:
+        """Numbers (from 1) of the at most two rules the model says answer the question."""
         listing = "\n\n".join(
             f"{n}. [{citation_label(r, u.para)}"
             + (f" – {r.article.title}" if r.article.title else "")
@@ -609,21 +638,22 @@ class AnswerService:
             numbers = [int(n) for n in (picked if isinstance(picked, list) else [picked])]
         except Exception as e:  # choosing is optional: fall back to a written answer
             log.warning("Kural seçimi başarısız: %s", e)
-            return []
-        numbers = [n for n in dict.fromkeys(numbers) if 1 <= n <= len(cands)][:2]
-        numbers = settle_choice(numbers, [s for _, s, _ in cands])
+            numbers = []
+        numbers = sorted([n for n in dict.fromkeys(numbers) if 1 <= n <= len(cands)][:2])
         res.debug["rule_choice"] = {
             "adaylar": [[citation_label(r, u.para), round(s, 3), u.text] for r, s, u in cands],
             "secim": numbers,
         }
-        return [cands[n - 1] for n in numbers]
+        return numbers
 
-    def _candidates(self, rules: list[Quote]) -> list[Quote]:
+    def _candidates(
+        self, rules: list[Quote], floor: float | None = None, limit: int | None = None
+    ) -> list[Quote]:
         """Best rules, each text once. Clauses of one paragraph are offered as the whole
         paragraph when several of them match: a list of conditions belongs together."""
-        limit = self.config.max_quote_chars
-        rules = [r for r in rules if r[1] >= self.config.min_rerank_score]
-        top = rules[: self.config.rule_candidates]
+        longest = self.config.max_quote_chars
+        rules = [r for r in rules if r[1] >= (floor or self.config.min_rerank_score)]
+        top = rules[: limit or self.config.rule_candidates]
         clauses = Counter((r.article.id, u.para.split("/")[0]) for r, _, u in top if "/" in u.para)
         out: list[Quote] = []
         seen: set[str] = set()
@@ -631,11 +661,11 @@ class AnswerService:
             para = u.para.split("/")[0]
             if clauses[(r.article.id, para)] > 1:
                 whole = whole_paragraph(r.article, para)
-                if whole and len(whole) <= limit:
+                if whole and len(whole) <= longest:
                     u = QuoteUnit(para, whole)
             # A fragment (table cell, list opening) is no rule on its own.
             cut = len(u.text) < 120 and not re.search(r"[.,;)”\"’]\s*\d*$", u.text)
-            if u.text in seen or len(u.text) > limit or u.text.endswith(":") or cut:
+            if u.text in seen or len(u.text) > longest or u.text.endswith(":") or cut:
                 continue
             seen.add(u.text)
             out.append((r, s, u))

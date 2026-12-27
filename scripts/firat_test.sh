@@ -2,6 +2,7 @@
 # Fırat Üniversitesi soruları (D-025, D-026). İndirme ve indeksleme yapmaz; önce firat_ekle.sh çalışmış olmalı.
 # Gerekli: Docker, Ollama (qwen2.5:7b). Kullanım (repo kökünden): bash scripts/firat_test.sh
 # Kısa ölçüm (D-034: yönerge soruları ve onlardan etkilenen eski sorular, 33 soru): bash scripts/firat_test.sh kisa
+# Son ölçüm (D-035: bütün Fırat soruları, 126 + 27): bash scripts/firat_test.sh son
 set -uo pipefail
 for p in /opt/homebrew/bin /usr/local/bin; do [ -d "$p" ] && PATH="$p:$PATH"; done
 cd "$(dirname "$0")/.." || exit 1
@@ -22,6 +23,16 @@ cat $DS/firat_20.jsonl $DS/firat_ayrilmis_20.jsonl $DS/firat_ayrilmis2_20.jsonl 
 cat $DS/firat_cevapsiz_5.jsonl $DS/firat_ayrilmis_cevapsiz_8.jsonl $DS/firat_ayrilmis2_cevapsiz_8.jsonl > "$TMP/n.jsonl"
 cat $DS/firat_yonerge_14.jsonl $DS/firat_senato_10.jsonl > "$TMP/y.jsonl"
 
+if [ "${1:-}" = son ]; then
+  cat $DS/firat_yonerge_14.jsonl $DS/firat_yonerge_ayrilmis_12.jsonl $DS/firat_senato_10.jsonl \
+    $DS/firat_ayrilmis3_30.jsonl "$TMP/c.jsonl" > "$TMP/s.jsonl"
+  cat $DS/firat_ayrilmis3_cevapsiz_6.jsonl "$TMP/n.jsonl" > "$TMP/sn.jsonl"
+  echo "=== [$(date '+%H:%M:%S')] Son ölçüm: $(cat "$TMP/s.jsonl" "$TMP/sn.jsonl" | wc -l | tr -d ' ') soru"
+  $UYANIK uv run mevzuatai smoke-answer --answerable "$TMP/s.jsonl" \
+    --unanswerable "$TMP/sn.jsonl" --name firat_son || hata "son ölçüm"
+  echo; echo ">>> FIRAT SORULARI BİTTİ: $(date)"
+  exit 0
+fi
 if [ "${1:-}" = kisa ]; then
   { cat $DS/firat_yonerge_14.jsonl $DS/firat_yonerge_ayrilmis_12.jsonl
     grep -E '"id": "firat-(09|a12|a16|a20)"' "$TMP/c.jsonl"; } > "$TMP/k.jsonl"

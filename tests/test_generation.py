@@ -467,7 +467,7 @@ def test_model_picks_the_national_rule_and_the_rule_itself_is_shown() -> None:
         llm = FakeLLM("BULUNAMADI", judge=judge)
         assert _svc(llm, arts=[nat]).answer("Tezli kaç dönem?").not_found and len(llm.calls) == 2
     # A fitting university rule needs no choice.
-    uni = _rule_hit(0.8, [(0.8, "1", "Üniversitedeki kural budur.")])
+    uni = _rule_hit(0.93, [(0.93, "1", "Üniversitedeki kural budur.")])
     uni.article.id = "uni:md11"
     llm = FakeLLM("x")
     assert "Üniversitedeki" in _svc(llm, arts=[nat, uni]).answer("Süre?").answer
@@ -519,7 +519,7 @@ def test_amount_question_never_quotes_a_rule_without_the_amount() -> None:
         .answer(q)
         .answer.startswith(f"Yönetmelikteki kural: “{share}”")
     )
-    assert llm.calls == []
+    llm.calls.clear()  # it was asked for its pick, which was no use
     weak = _rule_hit(0.5, [(0.3, "3", share)])
     _svc(llm, arts=[makeup, weak]).answer(q)
     assert llm.calls  # nothing fits closely enough: the model reads both articles
@@ -605,3 +605,19 @@ def test_directive_on_the_subject_is_shown_next_to_the_regulation() -> None:
     reg = _rule_hit(0.9, [(0.9, "2", "Mazeret sınavı bir defa yapılır.")])
     a = _svc(FakeLLM("x"), arts=[directive, reg]).answer("Dedem öldü, mazeret sınavı var mı?")
     assert "ölümü" in a.answer and "bir defa" in a.answer and not a.warnings
+
+
+def test_model_is_asked_when_the_best_university_rule_is_not_sure() -> None:
+    general = "Mazeretli öğrenciye mazeret sınavı açılır."
+    exact = "Mezuniyet sınavı için mazeret sınavı yapılmaz."
+    q = "Mezuniyet sınavına giremezsem mazeret sınavı açılır mı?"
+    hit = _rule_hit(0.83, [(0.83, "1", general), (0.81, "2", exact), (0.4, "3", "Uzak bir kural.")])
+    a = _svc(FakeLLM("x", judge={"secim": [2]}), arts=[hit]).answer(q).answer
+    assert exact in a and general not in a
+    a = (
+        _svc(FakeLLM("x", judge={"secim": [3]}), arts=[hit]).answer(q).answer
+    )  # clearly weaker: ignored
+    assert general in a
+    hit.rules[0] = (0.95, hit.rules[0][1])  # sure: not asked
+    llm = FakeLLM("x", judge={"secim": [2]})
+    assert general in _svc(llm, arts=[hit]).answer(q).answer and llm.calls == []

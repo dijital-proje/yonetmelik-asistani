@@ -399,3 +399,16 @@ yanlışlıkla yanlış saydı (doğru cevap ikinci bir maddedeydi; veri setine 
 - Yönerge soruya daha iyi uyuyorsa yönetmelik kuralının yanında o da gösterilir (z08).
 - "Bölüm değiştirmek" sorguda "kurum içi yatay geçiş" olur (y04); z05 ve z10 için eşanlamlı eklendi.
 - **Açık:** "azami sürem doldu, tek dersim kaldı" sorusunda doğru bent (md. 7/1-d, sınırsız sınav hakkı) yerine komşu bentler gösteriliyor (y07).
+
+## D-035 · Kural seçimini kayıttan ayarlamak (2026-12-27)
+Görülmemiş 12 yönerge sorusunda 9 doğru (D-034) az bulundu. Her ayar için testi yeniden çalıştırmak yerine 153 Fırat sorusunda bütün kuralların puanı ve modelin
+seçimi bir kez kaydedildi (`scripts/firat_kayit.sh` → `eval/results/firat_kural_kaydi`); ayarlar bu kayıttan hesaplandı.
+- **Görülmemiş 30 + 6 soru** (`firat_ayrilmis3_*`, ayarlardan önce yazıldı; D-034 sistemi): 30 sorunun 25'i doğru, 2'si yanlış (c11, c30), 3'üne yanlış yere
+  "bulunamadı" (c04, c13, c25); cevapsız 6 sorunun 6'sı reddedildi. Doğruların 24'ü alıntı (kayıttan hesap), 1'i modelin yazdığı cevap (c03).
+- **Denenip işe yaramayanlar:** 4 yerine 6, 8 ya da 10 maddenin kurallarını puanlamak sonucu değiştirmedi. Sorguyu eşanlamlı eklemeden puanlamak ve iki puanın
+  ortalaması daha kötüydü. Kuralı her soruda modele seçtirmek 6 ila 10 doğru cevabı bozdu.
+- **Karar:** en iyi üniversite kuralının puanı 0,90'ın altındaysa model de seçer; seçimi `settle_choice` koşuluna uyarsa kullanılır. Kayıtta 1 soruyu düzeltti
+  (c11), hiçbirini bozmadı. Eşik ulusal kurallardakiyle aynıdır. c11 bu kurala bakılırken görüldü; bağımsız kanıt sayılmaz.
+- Reranker "GNO" kısaltmasını bilmediği için puanlamada "genel not ortalaması (GNO)" yazılır; alıntıda metin değişmez. c04, c13 ve c25 için eşanlamlı eklendi.
+  Bu ikisi gerçek modelle ölçülmedi: `bash scripts/firat_test.sh son`. Bu ölçümde artık hiçbir soru "görülmemiş" değildir.
+- **Ayrıştırma:** azami süre yönergesinde çizgisiz yazılmış "MADDE 10 (1)" ayrı madde oldu; staj yönergesindeki "5 / 13" sayfa numaraları metinden çıkarıldı.
