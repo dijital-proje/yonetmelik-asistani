@@ -1,5 +1,5 @@
 #!/bin/bash
-# Fırat Üniversitesi yönetmeliğini ve Senato Esaslarını ekler (D-025, D-030): indir -> ayrıştır -> denetle -> indeksle.
+# Fırat Üniversitesi belgelerini ve yılın harç kararını ekler (D-025, D-030, D-032): indir -> ayrıştır -> denetle -> indeksle.
 # Ölçüm: bash scripts/firat_test.sh. Yalnızca üniversite belgelerini indirir; diğer 35 belge yeniden indirilmez. Yeniden çalıştırmak güvenlidir.
 # Gerekli: Docker. Çalışırken `make api` kapalı olsun (bellek).
 # Kullanım (repo kökünden): bash scripts/firat_ekle.sh
@@ -53,6 +53,19 @@ e = by_id["www-firat-universitesi-onlisans-ve-lisans-egitim-ogret"]
 es = {a.number: " ".join(a.text.split()) for a in e.articles}
 eski = json.load(open(sys.argv[1]))
 degisen = [i for i, t in eski.items() if i in by_id and i != e.document.id and t != [a.text for a in by_id[i].articles]]
+# Yönergelerdeki madde sayıları (belgelerden okundu); en az %80'i ayrıştırılmış olmalı.
+BEKLENEN = {
+    "firat-universitesi-cift-anadal": 17, "firat-universitesi-muafiyet": 13, "firat-universitesi-isletmede": 26,
+    "firat-universitesi-hakli": 11, "firat-universitesi-onlisans-ve-lisans-azami": 14,
+    "firat-universitesi-onlisans-ve-lisans-programlari": 27, "firat-universitesi-ogrencilerinin": 1, "2026-2027": 16,
+}
+az = []
+for anahtar, n in BEKLENEN.items():
+    bulunan = [x for i, x in by_id.items() if anahtar in i]
+    k = len(bulunan[0].articles) if bulunan else 0
+    print(f"  {anahtar}: {k} madde (beklenen {n})")
+    if k < 0.8 * n:
+        az.append(anahtar)
 nums = [a.number for a in d.articles]
 md = {a.number: " ".join(a.text.split()) for a in d.articles}
 checks = {
@@ -63,7 +76,8 @@ checks = {
     "katman 3": d.document.layer == 3,
     "düzey": d.document.student_levels == ["onlisans", "lisans"],
     "RG tarihi": str(d.document.rg_date) == "2024-07-08",
-    "37 belge": len(docs) == 37,
+    "45 belge": len(docs) == 45,
+    f"eksik ayrıştırılan yok {az}": not az,
     "Senato Esasları 22 madde": [a.number for a in e.articles] == [str(i) for i in range(1, 23)],
     "Senato md. 22 sınırlar": "YSAS" in es.get("22", "") and "50" in es.get("22", ""),
     "Senato md. 4 final oranı": "40" in es.get("4", "") and "60" in es.get("4", ""),
@@ -82,4 +96,4 @@ PY
 adim "4/4 İndeksle"
 make graph || hata "atıf grafı"
 uv run mevzuatai index || hata "indeksleme"
-echo; echo ">>> FIRAT BELGELERİ EKLENDİ: $(date). Ölçüm: bash scripts/firat_test.sh"
+echo; echo ">>> BELGELER EKLENDİ: $(date). Ölçüm: bash scripts/firat_test.sh"

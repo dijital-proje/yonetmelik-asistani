@@ -58,8 +58,7 @@ def config(svc: Services = Depends(get_services)) -> dict[str, Any]:
             {
                 d.document.institution
                 for d in svc.registry.documents.values()
-                if d.document.layer >= UNIVERSITY_LAYER
-                and d.document.id not in svc.registry.unpublished
+                if d.document.layer >= UNIVERSITY_LAYER and d.document.id not in svc.registry.hidden
             }
         ),
     }
@@ -116,7 +115,7 @@ def documents(svc: Services = Depends(get_services)) -> list[dict[str, Any]]:
                 "articles": len(d.articles),
                 "versions": len(doc.versions),
                 "has_pdf": any(v.raw_path.endswith(".pdf") for v in doc.versions),
-                "published": doc.id not in svc.registry.unpublished,
+                "published": doc.id not in svc.registry.hidden,
                 "source_url": doc.source_url,
             }
         )

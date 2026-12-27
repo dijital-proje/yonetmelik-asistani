@@ -344,3 +344,13 @@ Cevapsız 21 sorunun 19'u reddedildi; kalan ikisi vize tarihini soruyor ve yeni 
   İkinci alıntı yalnızca aynı belgeden eklenir.
 - **Denetim:** ölçümde kaydedilen kural puanlarıyla yeniden hesaplandı: alıntılanan 62 sorunun 62'sinde beklenen bilgi var. Sorular görülmüştür ve
   bu hesap modeli çalıştırmaz; "çan eğrisi" ve "en az kaç ders" için eklenen eşanlamlılar da gerçek modelle ölçülmedi.
+
+## D-032 · Fırat yönergeleri ve yeni harç kararı (2026-12-27)
+- **Harç kararı:** sistemdeki 2025-2026 kararının yerine 15/8/2026 tarihli 2026-2027 kararı (sayı 11625) eklendi. Eskisi `superseded` listesindedir:
+  dosyası ve indeksi durur (AR deneylerinin etiketleri ona bakar), ama cevaplarda kullanılmaz. Karar her yıl yenilenir ve **elle** değiştirilir.
+  Yıllık karar, giriş yılı seçilse de gizlenmez.
+- **Yönergeler:** öğrencinin en çok soracağı 7 belge eklendi (çift anadal ve yandal, muafiyet ve intibak, staj, haklı ve geçerli nedenler, azami süre,
+  yatay geçiş, başka üniversitenin yaz okulu). Üniversitenin sayfasında öğrenciyle ilgili yaklaşık 60 belge var; eski sürümler, lisansüstü ve Tıp
+  Fakültesi belgeleri alınmadı.
+- **Bilinen çelişki:** muafiyet başvurusu için yönetmelik md. 9/1 bir ay, yönerge md. 5/1 iki hafta der. Norm hiyerarşisinde yönetmelik üsttedir.
+- Ulusal liste 20/12/2026'da taranmıştı: 35 belge alındı, öğrenciyle ilgisi olmayanlar elendi (`data/discovery_report.json`).

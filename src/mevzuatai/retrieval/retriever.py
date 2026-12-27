@@ -172,11 +172,16 @@ class ArticleRegistry:
             a.id: (d.document, a) for d in docs for a in d.articles
         }
         self.documents = {d.document.id: d for d in docs}
-        self.unpublished: set[str] = set()
+        self.unpublished: set[str] = set()  # hidden by the administrator
+        self.superseded: set[str] = set()  # replaced by a newer document (sources.yaml)
+
+    @property
+    def hidden(self) -> set[str]:
+        return self.unpublished | self.superseded
 
     def get(self, article_id: str) -> tuple[Document, Article] | None:
         hit = self.articles.get(article_id)
-        if hit is None or hit[0].id in self.unpublished:
+        if hit is None or hit[0].id in self.hidden:
             return None
         return hit
 

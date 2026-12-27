@@ -341,3 +341,17 @@ def test_sub_items_stay_with_their_clause() -> None:
     units = quote_units(a)
     assert [u.para for u in units] == ["1/b. a", "1/b. b"]
     assert units[0].text.endswith("2) Sınavda kopyaya teşebbüs etmek.")
+
+
+def test_superseded_document_is_not_used_and_is_configured() -> None:
+    from pathlib import Path
+
+    import yaml
+
+    registry = ArticleRegistry(_uni_docs())
+    registry.superseded = {"firat"}
+    assert registry.get("firat:md1") is None and registry.get("yok:md1") is not None
+    registry.unpublished = set()  # refreshing the administrator's list does not bring it back
+    assert registry.get("firat:md1") is None
+    cfg = yaml.safe_load((Path(__file__).parents[1] / "config/sources.yaml").read_text("utf-8"))
+    assert cfg["superseded"] == ["www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur"]

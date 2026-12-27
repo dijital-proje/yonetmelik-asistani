@@ -9,7 +9,7 @@ from typing import Any
 from qdrant_client import QdrantClient, models
 
 from mevzuatai.core.interfaces import SearchHit, SparseVector
-from mevzuatai.core.models import UNIVERSITY_LAYER
+from mevzuatai.core.models import UNIVERSITY_LAYER, DocType
 
 DENSE = "dense"
 SPARSE = "sparse"
@@ -60,6 +60,10 @@ def build_filter(filters: dict[str, Any] | None) -> models.Filter | None:
                         models.FieldCondition(key="doc_effective", range=models.Range(lte=v)),
                         models.FieldCondition(
                             key="layer", range=models.Range(gte=UNIVERSITY_LAYER)
+                        ),
+                        # The yearly fee decision applies to everyone enrolled that year.
+                        models.FieldCondition(
+                            key="doc_type", match=models.MatchValue(value=DocType.CB_KARARI.value)
                         ),
                     ]
                 )

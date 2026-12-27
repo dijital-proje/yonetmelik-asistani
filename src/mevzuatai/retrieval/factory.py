@@ -22,7 +22,13 @@ from mevzuatai.retrieval.retriever import (
 def _registry(processed_dir: str) -> ArticleRegistry:
     from mevzuatai.core.config import get_settings
 
-    return ArticleRegistry(load_parsed(get_settings()))
+    registry = ArticleRegistry(load_parsed(get_settings()))
+    registry.superseded = superseded_documents(get_settings())
+    return registry
+
+
+def superseded_documents(settings: Settings) -> set[str]:
+    return set(load_yaml("sources.yaml", settings.config_dir).get("superseded") or [])
 
 
 def default_config(settings: Settings) -> RetrievalConfig:

@@ -13,7 +13,7 @@ from mevzuatai.db import DocumentState, session_factory
 from mevzuatai.generation.answer import AnswerService, GenerationConfig
 from mevzuatai.generation.llm import build_llm
 from mevzuatai.parse.pipeline import load_parsed
-from mevzuatai.retrieval.factory import build_retriever
+from mevzuatai.retrieval.factory import build_retriever, superseded_documents
 from mevzuatai.retrieval.retriever import ArticleRegistry
 
 _lock = threading.Lock()
@@ -23,6 +23,7 @@ class Services:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self.registry = ArticleRegistry(load_parsed(settings))
+        self.registry.superseded = superseded_documents(settings)
         self._answer: AnswerService | None = None
         self._db: sessionmaker | None = None
         self.app_cfg: dict[str, Any] = load_yaml("app.yaml", settings.config_dir)
