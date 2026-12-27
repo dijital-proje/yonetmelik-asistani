@@ -28,6 +28,7 @@ from mevzuatai.generation.prompts import (
 )
 from mevzuatai.retrieval.quotes import QuoteUnit, whole_paragraph
 from mevzuatai.retrieval.retriever import RetrievalResult, RetrievedArticle, Retriever
+from mevzuatai.retrieval.temporal import expiry_warning, point_in_time
 
 log = logging.getLogger(__name__)
 
@@ -629,7 +630,12 @@ class AnswerService:
         )
 
     @staticmethod
-    def _source_warnings(cited: list[RetrievedArticle], level: str | None) -> list[str]:
+    def _source_warnings(
+        cited: list[RetrievedArticle],
+        level: str | None,
+        ref: date | None = None,
+        today: date | None = None,
+    ) -> list[str]:
         warnings = []
         other = sorted(
             {
@@ -644,12 +650,30 @@ class AnswerService:
                 f"Seçtiğiniz program türü ({LEVEL_TR.get(str(level), level)}) için hüküm bulunamadı. "
                 f"Bu cevaptaki kural şu düzey için geçerli: {', '.join(other)}."
             )
-        if any(str(r.article.number).startswith("G") for r in cited):
+        # M13: a transitional article whose dates have passed is named as such (D-035).
+        dated = False
+        for r in cited:
+            if any(w.startswith("gecici_") for w in r.warnings) and (
+                msg := expiry_warning(r.article, today or date.today())
+            ):
+                warnings.append(f"{citation_label(r)}: {msg}")
+                dated = True
+        if not dated and any(str(r.article.number).startswith("G") for r in cited):
             warnings.append(
                 "Bu cevap geçici bir maddeye dayanıyor. Geçici maddeler belirli bir dönemi kapsar; "
                 "kuralın sizin için hâlâ geçerli olup olmadığını öğrenci işlerine sorun."
             )
-        if any("referans_tarihinden_sonra_degismis" in r.warnings for r in cited):
+        changed = [r for r in cited if "referans_tarihinden_sonra_degismis" in r.warnings]
+        # M13: which paragraphs changed after the student's reference date, and how.
+        detail = [
+            f"{citation_label(r)} · {summary}"
+            for r in changed
+            if ref is not None and (summary := point_in_time(r.article, ref).summary())
+        ]
+        if detail:
+            warnings += detail
+            warnings.append("Size hangi hükmün uygulanacağını (geçiş hükümleri) öğrenci işlerine sorun.")
+        elif changed:
             warnings.append(
                 "Atıf yapılan maddelerden en az biri giriş yılınızdan sonra değişmiş. Önceki metin sistemde "
                 "yok; size hangi hükmün uygulanacağını (geçiş hükümleri) öğrenci işlerine sorun."
@@ -893,7 +917,13 @@ class AnswerService:
                 f"Çelişki uyarısı: {conflict} Üst norm (Kanun > Yönetmelik > Yönerge) esas alınmalıdır."
             )
         cited_sources = [sources[k - 1] for k in used]
-        warnings += self._source_warnings(cited_sources, level)
+        today = res.debug.get("today")
+        warnings += self._source_warnings(
+            cited_sources,
+            level,
+            filters.get("ref_date"),
+            date.fromisoformat(today) if today else None,
+        )
         return Answer(
             question=question,
             answer=text,

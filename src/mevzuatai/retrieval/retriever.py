@@ -29,6 +29,7 @@ from mevzuatai.core.text import fold
 from mevzuatai.index.chunking import header
 from mevzuatai.index.sparse import BM25SparseEncoder
 from mevzuatai.retrieval.quotes import QuoteUnit, quote_units
+from mevzuatai.retrieval.temporal import transitional_dates
 
 RRF_K = 60
 NATIONAL_ARTICLES = 3  # the same for national articles
@@ -51,6 +52,10 @@ class RetrievalConfig:
     final_k: int = 8
     max_expansion: int = 4
     national_rules: bool = False  # score single rules of national articles too (D-028)
+    # M13 (D-035): transitional articles whose dates have all passed. off | warn | demote
+    expired_transitional: str = "warn"
+    demote_factor: float = 0.5
+    today: str | None = None  # ISO date; None = the real date (fixed in experiments)
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> RetrievalConfig:
@@ -238,7 +243,11 @@ class Retriever:
             self.synonyms.expand(query) if (cfg.synonyms and self.synonyms) else (query, [])
         )
         f = self._filters(filters)
-        debug: dict[str, Any] = {"synonyms": added, "filters": f}
+        debug: dict[str, Any] = {
+            "synonyms": added,
+            "filters": f,
+            "today": self._today().isoformat(),
+        }
         if cfg.synonyms and self.synonyms and (same := self.synonyms.standardize(query)[1]):
             debug["official_terms"] = same
 
@@ -302,6 +311,15 @@ class Retriever:
                 rules |= self._score_rules(expanded, national)
             ranked = sorted(cands, key=lambda a: -art_scores[a])
 
+        expired = self._expired(
+            ranked[: max(cfg.final_k, cfg.rerank_candidates)], f.get("ref_date")
+        )
+        if cfg.expired_transitional == "demote" and expired:
+            for aid in expired:
+                art_scores[aid] *= cfg.demote_factor
+            ranked = sorted(ranked, key=lambda a: -art_scores[a])
+            debug["demoted_transitional"] = sorted(expired)
+
         results: list[RetrievedArticle] = []
         for aid in ranked[: cfg.final_k]:
             doc, art = self.registry.get(aid)  # type: ignore[misc]
@@ -325,7 +343,35 @@ class Retriever:
         for r in results:
             if ref and r.article.valid_from and _date_int(r.article.valid_from) > ref:
                 r.warnings.append("referans_tarihinden_sonra_degismis")
+            if cfg.expired_transitional != "off":
+                st = self._transitional_status(r.article)
+                if st:
+                    r.warnings.append(f"gecici_{st}")
         return RetrievalResult(query, expanded, results, debug)
+
+    def _today(self) -> date:
+        return date.fromisoformat(self.config.today) if self.config.today else date.today()
+
+    def _transitional_status(self, article: Article) -> str | None:
+        td = transitional_dates(article)
+        return td.status(self._today()) if td else None
+
+    def _expired(self, aids: list[str], ref: int | None) -> set[str]:
+        """Fully expired transitional articles, unless the student's reference date falls
+        within their time (then the article may still be the one that applies to them)."""
+        out = set()
+        for aid in aids:
+            hit = self.registry.get(aid)
+            if hit is None:
+                continue
+            td = transitional_dates(hit[1])
+            if td is None or td.status(self._today()) != "suresi_doldu":
+                continue
+            last = max([*td.deadlines, *(date(b, 8, 31) for _, b in td.years)])
+            if ref is not None and ref <= int(last.strftime("%Y%m%d")):
+                continue
+            out.add(aid)
+        return out
 
     def _score_rules(
         self, query: str, articles: list[str]
