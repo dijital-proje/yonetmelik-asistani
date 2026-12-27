@@ -333,3 +333,14 @@ Senato'ya bırakır. Sayı (final en az 50) Senato Esasları md. 22/7'dedir; bel
   Tıp ve Diş Hekimliği fakülteleri kapsam dışıdır.
 - Ayrıştırıcı, dar kenar boşluğu dışında kalan yinelenen sayfa başlıklarını atar. Alıntı adayı üniversite maddesi 3'ten 4'e çıktı.
 - Kurulum ve denetim: `bash scripts/firat_ekle.sh`; ölçüm: `bash scripts/firat_test.sh`.
+
+**Ölçüm (2026-12-27):** 10 yeni soruda 7 (`2026-12-27_firat_senato`), eski 60 Fırat sorusunda 59 beklenen bilgi (`2026-12-27_firat_senato_sonrasi`).
+Cevapsız 21 sorunun 19'u reddedildi; kalan ikisi vize tarihini soruyor ve yeni belgede ilgili kural var (md. 3/8: 5.–12. hafta).
+
+## D-031 · Kısaltmanın değeri ve yönetmelik önceliği (2026-12-27)
+- **Değer:** "Finalden en az kaç" sorusuna md. 4/4 ("YSAS'ın altında … başarısız") gösterildi, YSAS'ın 50 olduğu yazılmadı. Alıntılanan kural bir
+  kısaltma kullanıyorsa ve aynı belge ona değer veriyorsa ("… (YSAS)=50"), o parça da atıfıyla gösterilir. "100 puan üzerinden" miktar sayılmaz.
+- **Öncelik:** Senato Esasları yönetmeliği yineler ya da ona gönderme yapar. Yönetmelik kuralının puanı en az 0,9 katıysa yönetmelik gösterilir.
+  İkinci alıntı yalnızca aynı belgeden eklenir.
+- **Denetim:** ölçümde kaydedilen kural puanlarıyla yeniden hesaplandı: alıntılanan 62 sorunun 62'sinde beklenen bilgi var. Sorular görülmüştür ve
+  bu hesap modeli çalıştırmaz; "çan eğrisi" ve "en az kaç ders" için eklenen eşanlamlılar da gerçek modelle ölçülmedi.
