@@ -412,3 +412,10 @@ seçimi bir kez kaydedildi (`scripts/firat_kayit.sh` → `eval/results/firat_kur
 - Reranker "GNO" kısaltmasını bilmediği için puanlamada "genel not ortalaması (GNO)" yazılır; alıntıda metin değişmez. c04, c13 ve c25 için eşanlamlı eklendi.
   Bu ikisi gerçek modelle ölçülmedi: `bash scripts/firat_test.sh son`. Bu ölçümde artık hiçbir soru "görülmemiş" değildir.
 - **Ayrıştırma:** azami süre yönergesinde çizgisiz yazılmış "MADDE 10 (1)" ayrı madde oldu; staj yönergesindeki "5 / 13" sayfa numaraları metinden çıkarıldı.
+
+**Son denetim (`2026-12-27_firat_son`, 126 + 27 soru, hepsi daha önce görülmüş):** otomatik sayımda 125/126 beklenen bilgi, 25/27 doğru ret; kaynaksız cevap yok, cevap
+başına ortalama 5,7 saniye. Cevaplar yapay zekâyla okundu; otomatik sayımın doğru saydığı üç cevap doğru değildir, gerçek sayı **122/126**'dır:
+- c30 (çift anadalda uzayan süre için katkı payı): yandal kuralı gösterildi. y07 (tek dersi kalan öğrenci): komşu bentler gösterildi.
+- firat-20 (yüksek lisans için ALES): model bu kez doğru kuralın (md. 5/1) yerine tamamlama ve doktora kurallarını seçti; önceki ölçümde doğruydu.
+- z06 (stajdan vazgeçme): yönergenin sonundaki boş taahhüt formu alıntılandı. Boş formlar artık kural sayılmaz; bu düzeltmenin yalnızca birim testi var.
+- z10'da doğru kural var ama önünde ilgisiz bir kural duruyor. Reddedilmeyen iki cevapsız soru vize tarihini soruyor ve cevapta ilgili kural var (md. 3/8).

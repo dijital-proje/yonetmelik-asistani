@@ -375,3 +375,12 @@ def test_longer_student_phrase_replaces_the_shorter_one() -> None:
     )
     assert s.expand("Başka üniversiteye yatay geçiş nasıl?")[1] == [between]
     assert s.expand("Yatay geçiş nasıl?")[1] == [between, within]
+
+
+def test_blank_forms_are_not_rules() -> None:
+    from mevzuatai.retrieval.quotes import quote_units
+
+    text = "(1) Bu Yönerge kabul tarihinden itibaren uygulanır. Adı Soyadı: Tarih: İmza: Stajımdan 3 gün önce vazgeçeceğimi taahhüt ederim."  # fmt: skip
+    a = Article(id="s:md1", document_id="s", number="1", text="x",
+                paragraphs=[Paragraph(number=1, text=text)])  # fmt: skip
+    assert [u.text for u in quote_units(a)] == ["Bu Yönerge kabul tarihinden itibaren uygulanır."]
