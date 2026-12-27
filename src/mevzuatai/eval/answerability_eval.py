@@ -108,7 +108,7 @@ def ar6(
                 a = svc.answer(it["soru"], filters, retrieval=res)
                 rec |= {"iddia": v.claimed, "kanit_bulundu": v.evidence_found, "kanit": v.evidence,
                         "kaynak": v.source, "bulunamadi": a.not_found, "cevap": a.answer,
-                        "atiflar": a.cited}  # fmt: skip
+                        "atiflar": a.cited, "guven": a.confidence}  # fmt: skip
             run.raw({"id": it["id"], "soru": it["soru"], "grup": _group(it), "altin": gold, **rec})
             run.cache(it["id"], rec)
         if n % 20 == 0:

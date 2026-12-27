@@ -405,6 +405,16 @@ def eval_answerability(
     typer.echo(f"Sonuç: {run_ar6(get_settings(), bolum)}")
 
 
+@app.command("eval-kalibrasyon")
+def eval_calibration() -> None:
+    """M12 / AR-7: güven skorunun kalibrasyonu (AR-5 cevaplarında öğren, AR-6 testinde sına)."""
+    from mevzuatai.core.config import get_settings
+    from mevzuatai.eval.calibration_eval import ar7
+
+    _setup_logging(False)
+    typer.echo(f"Sonuç: {ar7(get_settings())}")
+
+
 @app.command("eval-regression")
 def eval_regression(
     force: bool = typer.Option(False, "--force", help="Manifest değişmese de çalıştır"),

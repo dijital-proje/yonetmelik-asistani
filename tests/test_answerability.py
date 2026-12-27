@@ -198,3 +198,19 @@ def test_platt_and_isotonic_learn_a_monotone_map() -> None:
     steps = fit_isotonic(x, y)
     vals = [isotonic(steps, v) for v in x]
     assert vals == sorted(vals) and vals[0] == 0.0 and vals[-1] == 1.0
+
+
+# ------------------------------------------------------------------ AR-7 inputs
+def test_calibration_points_from_saved_runs(tmp_path: Any) -> None:
+    from mevzuatai.eval.calibration_eval import _correct, test_points
+
+    assert _correct(["a:md1"], ["b:md2", "a:md1"]) and not _correct([], ["a:md1"])
+    rows = [
+        {"puan": 0.9, "bulunamadi": False, "guven": 0.8, "altin": ["a:md1"], "atiflar": ["a:md1"]},
+        {"puan": 0.9, "bulunamadi": False, "guven": 0.7, "altin": [], "atiflar": ["a:md1"]},
+        {"puan": 0.9, "bulunamadi": True, "guven": 0.0, "altin": [], "atiflar": []},
+        {"puan": 0.1, "bulunamadi": None, "guven": None, "altin": [], "atiflar": []},
+    ]
+    p = tmp_path / "raw.jsonl"
+    p.write_text("\n".join(json.dumps(r) for r in rows), "utf-8")
+    assert test_points(p, 0.4) == [(0.8, True), (0.7, False)]
