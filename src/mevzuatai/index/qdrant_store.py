@@ -9,6 +9,7 @@ from typing import Any
 from qdrant_client import QdrantClient, models
 
 from mevzuatai.core.interfaces import SearchHit, SparseVector
+from mevzuatai.core.models import UNIVERSITY_LAYER
 
 DENSE = "dense"
 SPARSE = "sparse"
@@ -20,7 +21,9 @@ def point_id(chunk_id: str) -> str:
 
 def build_filter(filters: dict[str, Any] | None) -> models.Filter | None:
     """Supported keys: layers (list[int]), institutions (list[str]), student_level (str),
-    doc_types (list[str]), ref_date (int YYYYMMDD), exclude_repealed (bool), document_ids."""
+    doc_types (list[str]), ref_date (int YYYYMMDD), exclude_repealed (bool), document_ids,
+    university (str; "" = none): national documents plus those of this university only,
+    include_newer (bool): do not hide documents that entered into force after ref_date."""
     if not filters:
         return None
     must: list[Any] = []
@@ -35,17 +38,32 @@ def build_filter(filters: dict[str, Any] | None) -> models.Filter | None:
         must.append(models.FieldCondition(key="document_id", match=models.MatchAny(any=list(v))))
     if v := filters.get("student_level"):
         must.append(models.FieldCondition(key="student_levels", match=models.MatchValue(value=v)))
+    if (uni := filters.get("university")) is not None:
+        scope: list[Any] = [
+            models.FieldCondition(key="layer", range=models.Range(lt=UNIVERSITY_LAYER))
+        ]
+        if uni:
+            scope.append(
+                models.FieldCondition(key="institution", match=models.MatchValue(value=uni))
+            )
+        must.append(models.Filter(should=scope))
     if v := filters.get("ref_date"):
         # In force at the reference date: the document had entered into force, and the article
         # had not been repealed before that date. (Only the current text exists, see D-009.)
-        must.append(
-            models.Filter(
-                should=[
-                    models.IsEmptyCondition(is_empty=models.PayloadField(key="doc_effective")),
-                    models.FieldCondition(key="doc_effective", range=models.Range(lte=v)),
-                ]
+        # A university replaces its regulation as a whole and the new one binds enrolled students,
+        # so newer university documents are never hidden; the retriever flags them instead.
+        if not filters.get("include_newer"):
+            must.append(
+                models.Filter(
+                    should=[
+                        models.IsEmptyCondition(is_empty=models.PayloadField(key="doc_effective")),
+                        models.FieldCondition(key="doc_effective", range=models.Range(lte=v)),
+                        models.FieldCondition(
+                            key="layer", range=models.Range(gte=UNIVERSITY_LAYER)
+                        ),
+                    ]
+                )
             )
-        )
         must_not.append(models.FieldCondition(key="valid_to", range=models.Range(lte=v)))
     if filters.get("exclude_repealed"):
         must_not.append(models.FieldCondition(key="repealed", match=models.MatchValue(value=True)))

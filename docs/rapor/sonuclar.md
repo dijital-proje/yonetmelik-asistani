@@ -142,6 +142,21 @@ Asıl ölçü ikinci satırdır: yeni eşik cevaplanabilir soruları bozmadı, a
 satırdaki artış, eşik o sorulara göre seçildiği için kanıt sayılmaz. Kalan yanlış cevaplarda reranker puanı 0,26–0,65
 olduğundan sorun eşikle çözülmüyor.
 
+**Sonraki yükseltme (D-026):** eşik 0,40 yapıldı. Kayıtlı puanlara göre 54 cevapsız sorunun 52'si reddedilir, 298 cevaplanabilir sorudan 1'i
+kaybedilir. Değer bu sorulara bakılarak seçildi; bağımsız kanıt değildir.
+
+## Ek: Fırat Üniversitesi yönetmeliği (D-025, D-026)
+
+Cevaplar yönetmelik metniyle tek tek karşılaştırıldı (yapay zekâ aracıyla, insan kontrolü yok). "Görülmemiş": o sürümün düzeltmelerinde kullanılmamış sorular.
+
+| Sürüm | Sorular | Doğru | Yanlış / yanıltıcı | Bulunamadı | Doğru ret | Kayıt |
+|---|---|---|---|---|---|---|
+| D-025, model yazıyor | görülmemiş 20 + 8 | 12 | 6 | 2 | 5/8 | `2026-12-26_firat_ayrilmis` |
+| D-026, kural alıntılanıyor | **görülmemiş 20 + 8** | **18** | **0** | **2** | **8/8** | `2026-12-26_firat_v3_ayrilmis` |
+| D-026, kural alıntılanıyor | görülmüş 40 + 13 | 36 | 2 | 2 | 13/13 | `2026-12-26_firat_v3_gelistirme` |
+
+İlk iki satırın soruları farklı olduğu için fark, yalnızca sistem değişikliğine bağlanamaz.
+
 ## Genel değerlendirme
 
 1. Mevzuatın madde yapısına uyan bölütleme, sistemin en kritik bileşeni; bulgu iki sette de net.

@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<title>Yönetmelik Asistanı — Ara Sunum</title>
+<title>Yönetmelik Asistanı — Sunum</title>
 <style>
   @page { size: 1280px 720px; margin: 0; }
   :root {
@@ -74,7 +74,7 @@
 <!-- 1 -->
 <section class="slide title">
   <div class="bar"></div>
-  <div class="kicker">Dijital Dönüşüm ve Ar-Ge Projesi · Ara Sunum</div>
+  <div class="kicker">Dijital Dönüşüm ve Ar-Ge Projesi</div>
   <h1>Yönetmelik Asistanı</h1>
   <div class="sub">Türk yükseköğretim mevzuatı için madde ve fıkra düzeyinde kaynak gösteren yapay zekâ asistanı</div>
   <div class="meta">Dilara Ertuğrul · Abdulkerim Yılmaz · Furkan Coşkun<br>Aralık 2026</div>
@@ -86,7 +86,7 @@
   <h1>Öğrenci doğru kurala ulaşmakta zorlanıyor</h1>
   <div class="content">
     <div class="grid3">
-      <div class="card"><h2>Dağınık mevzuat</h2><p>Kanun, Cumhurbaşkanı kararı, YÖK yönetmeliği, üniversite yönergesi ve fakülte SSS'si farklı sitelerde ve farklı biçimlerde.</p></div>
+      <div class="card"><h2>Dağınık mevzuat</h2><p>Kanun, Cumhurbaşkanı kararı, YÖK yönetmeliği, üniversite yönergesi ve fakülte duyuruları farklı sitelerde ve farklı biçimlerde.</p></div>
       <div class="card"><h2>Dil uyuşmazlığı</h2><p>Öğrenci "kaydım silinir mi?" diye sorar; mevzuat "ilişik kesme" der. Anahtar kelime aramaları bu yüzden yetersiz kalıyor.</p></div>
       <div class="card"><h2>Güvenilmez cevaplar</h2><p>Genel sohbet botları kaynak göstermez ve madde numarası uydurabilir. Hukuki bilgide bu kabul edilemez.</p></div>
     </div>
@@ -102,9 +102,9 @@
   <div class="content">
     <div class="grid2">
       <div class="card"><h2>1 · Madde düzeyinde kaynak</h2><p>Her cümlenin yanında <b>[2547 SK, md. 44/f. 1]</b> biçiminde atıf. Kaynak kartından PDF'teki ilgili sayfaya gidilir.</p></div>
-      <div class="card"><h2>2 · Uydurmama</h2><p>Kaynakta karşılığı yoksa "Mevzuatta bu konuda hüküm bulunamadı." Her cümle atıf yaptığı fıkraya karşı doğrulanır.</p></div>
+      <div class="card"><h2>2 · Kaynağa bağlılık</h2><p>Net bir üniversite kuralı varsa aynen gösterilir. Modelin yazdığı her cümle kaynağına karşı denetlenir. Karşılık yoksa "hüküm bulunamadı" denir.</p></div>
       <div class="card"><h2>3 · Normlar hiyerarşisi</h2><p>Kanun &gt; CB kararı &gt; YÖK yönetmeliği &gt; üniversite &gt; fakülte. Çelişkide üst norm öne alınır ve uyarı gösterilir.</p></div>
-      <div class="card"><h2>4 · Yerel ve KVKK uyumlu</h2><p>Dil modeli bilgisayar üzerinde çalışır; soru logları anonimdir, kişisel veri tutulmaz.</p></div>
+      <div class="card"><h2>4 · Yerel çalışma</h2><p>Dil modeli bilgisayar üzerinde çalışır. Soru günlüğünde kullanıcı kimliği yoktur, kişisel bilgi kalıpları maskelenir.</p></div>
     </div>
   </div>
   <div class="footer"><span>Yönetmelik Asistanı</span><span>3</span></div>
@@ -116,7 +116,7 @@
   <h1>Uçtan uca işleme hattı</h1>
   <div class="content">
     <div class="pipe">
-      <div class="step"><b>Toplama</b><span>mevzuat.gov.tr, yok.gov.tr<br>kibar tarayıcı, manifest</span></div>
+      <div class="step"><b>Toplama</b><span>mevzuat.gov.tr, yok.gov.tr<br>resmigazete.gov.tr</span></div>
       <div class="arrow">›</div>
       <div class="step"><b>Ayrıştırma</b><span>PDF / HTML / DOCX → madde, fıkra, bent · OCR</span></div>
       <div class="arrow">›</div>
@@ -140,7 +140,7 @@
 
 <!-- 5 -->
 <section class="slide">
-  <div class="kicker">M1 – M2 · Veri</div>
+  <div class="kicker">Veri</div>
   <h1>Mevzuat toplandı ve yapılandırıldı</h1>
   <div class="content">
     <div class="grid4">
@@ -152,6 +152,7 @@
     <ul class="clean" style="margin-top:34px">
       <li>Belge listesi YÖK sitesinden <b>keşfedilerek</b> oluşturuldu; 77 aday gerekçesiyle elendi.</li>
       <li>Her dosya için kaynak URL, indirme tarihi ve sha256 kaydı tutuluyor; dosya değişirse yeni sürüm oluşuyor.</li>
+      <li>Sonradan <b>Fırat Üniversitesi</b> ön lisans ve lisans yönetmeliği (49 madde, katman 3) eklendi.</li>
       <li>Türk mevzuat yapısına özel kural tabanlı ayrıştırıcı: "MADDE 5 –", geçici/ek maddeler, fıkra, bent, değişiklik notları.</li>
     </ul>
   </div>
@@ -160,7 +161,7 @@
 
 <!-- 6 -->
 <section class="slide">
-  <div class="kicker">M3 · Atıf grafı</div>
+  <div class="kicker">Atıf grafı</div>
   <h1>Maddeler arası ilişkiler çıkarıldı</h1>
   <div class="content">
     <div class="grid2" style="align-items:center">
@@ -183,54 +184,42 @@
 
 <!-- 7 -->
 <section class="slide">
-  <div class="kicker">M4 · Getirme</div>
-  <h1>Doğru madde her soruda ilk 5 sonuç içinde</h1>
+  <div class="kicker">Deneyler · Getirme</div>
+  <h1>En büyük kazanç metni maddelere göre bölmekten geldi</h1>
   <div class="content">
-    <div class="grid3">
-      <div class="card"><div class="num">20<small>/20</small></div><div class="lbl">duman testinde doğru madde ilk 5 sonuçta (hit@5)</div></div>
-      <div class="card"><div class="num">0,85</div><div class="lbl">MRR — doğru madde çoğunlukla ilk sırada</div></div>
-      <div class="card"><div class="num">1033</div><div class="lbl">indekslenen parça (madde bazlı bölütleme)</div></div>
+    <h2>Doğru maddenin ilk 5 sonuçta bulunma oranı (278 soru)</h2>
+    <div style="margin-top:14px">
+    <div class="bar-row" style="grid-template-columns:270px 1fr 70px"><span>Sabit uzunlukta bölütleme</span><div class="bar-track"><div class="bar-fill" style="width:42.8%"></div></div><span class="v">0,43</span></div><div class="bar-row" style="grid-template-columns:270px 1fr 70px"><span>Madde bölütleme</span><div class="bar-track"><div class="bar-fill" style="width:98%"></div></div><span class="v">0,98</span></div><div class="bar-row" style="grid-template-columns:270px 1fr 70px"><span>Tam sistem</span><div class="bar-track"><div class="bar-fill" style="width:98.6%"></div></div><span class="v">0,99</span></div>
     </div>
-    <ul class="clean" style="margin-top:34px">
-      <li><b>Hibrit arama:</b> anlam tabanlı (bge-m3) + anahtar kelime tabanlı (BM25), ardından çapraz kodlayıcı ile yeniden sıralama.</li>
-      <li><b>Sorgu genişletme:</b> öğrenci dilini mevzuat terimine eşleyen eşanlamlılar sözlüğü ("kınama" → "öğrenci disiplin cezası").</li>
-      <li>Filtreler: katman, kurum, öğrenci tipi ve referans tarihi.</li>
+    <ul class="clean" style="margin-top:26px">
+      <li><b>Yeniden sıralama</b> doğru maddeyi üst sıraya taşıdı: MRR 0,870 → 0,953.</li>
+      <li><b>Hibrit aramanın</b> yararı gösterilemedi; bunu olduğu gibi raporluyoruz.</li>
+      <li>Öğrenci diliyle yazılmış 20 soruda oran daha düşük: <b>0,88</b>.</li>
     </ul>
   </div>
-  <div class="footer"><span>Yönetmelik Asistanı · 20 soruluk duman testi, geliştirici kontrollü</span><span>7</span></div>
+  <div class="footer"><span>Yönetmelik Asistanı · etiketler yapay zekâ aracıyla hazırlandı</span><span>7</span></div>
 </section>
 
 <!-- 8 -->
 <section class="slide">
-  <div class="kicker">M5 · Cevap üretimi ve doğrulama</div>
-  <h1>Her cümle kaynağına karşı kontrol ediliyor</h1>
+  <div class="kicker">Deneyler · Fırat Üniversitesi</div>
+  <h1>Kuralı modele yazdırmak yerine aynen göstermek</h1>
   <div class="content">
-    <div class="grid3">
-      <div class="card"><div class="num">20<small>/20</small></div><div class="lbl">cevap kaynaklı</div></div>
-      <div class="card"><div class="num">17<small>/20</small></div><div class="lbl">cevap beklenen maddeye atıf yaptı</div></div>
-      <div class="card"><div class="num">5<small>/5</small></div><div class="lbl">cevapsız soruda "hüküm bulunamadı"</div></div>
-    </div>
-    <div class="grid2" style="margin-top:28px">
-      <div>
-        <h2>Nasıl çalışıyor?</h2>
-        <ul class="clean">
-          <li style="font-size:17px">Model kısa etiketlerle ([K1, f.2]) atıf yapar; belge/madde adını kod yazar → madde numarası uydurulamaz.</li>
-          <li style="font-size:17px">Kural kontrolü + LLM hakemi: desteklenmeyen cümle çıkarılır, güven skoru hesaplanır.</li>
-        </ul>
-      </div>
-      <div>
-        <h2>Örnek: uydurma yakalandı</h2>
-        <div class="quote"><span class="struck">"Dört yıllık lisansı en fazla on iki yarıyılda bitirebilirsiniz."</span><br>
-          <span class="muted" style="font-size:15px">Kaynakta desteklenmediği için çıkarıldı. Doğru hüküm 2547 md. 44: yedi yıl.</span></div>
-      </div>
-    </div>
+    <table>
+      <tr><th>Önceden görülmemiş 20 + 8 soru</th><th>Doğru</th><th>Yanlış / yanıltıcı</th><th>Bulunamadı</th><th>Cevapsızda doğru ret</th></tr>
+      <tr><td>Cevabı dil modeli yazıyor</td><td>12/20</td><td>6/20</td><td>2/20</td><td>5/8</td></tr>
+      <tr><td><b>Uygun kural aynen alıntılanıyor</b></td><td><b>18/20</b></td><td><b>0/20</b></td><td><b>2/20</b></td><td><b>8/8</b></td></tr>
+    </table>
+    <div class="quote" style="margin-top:30px"><span class="muted">Soru: Ara sınavın geçme notuma etkisi en fazla yüzde kaç olabilir?</span><br>
+      “Ara sınavların başarı notuna katkısı % 40’tan az, % 60’tan fazla olamaz.” <span class="cite">[Fırat Üni. Ön Lisans ve Lisans Yön., md. 25/f. 3]</span></div>
+    <p class="muted" style="font-size:16px;margin-top:22px">Her ölçüm yeni sorularla yapıldı; iki satırın soruları farklıdır. Cevaplar yönetmelik metniyle yapay zekâ aracıyla karşılaştırıldı.</p>
   </div>
   <div class="footer"><span>Yönetmelik Asistanı</span><span>8</span></div>
 </section>
 
 <!-- 9 -->
 <section class="slide">
-  <div class="kicker">M6 – M8 · Ürün</div>
+  <div class="kicker">Ürün</div>
   <h1>Arayüz, yönetici paneli ve geri bildirim</h1>
   <div class="content">
     <div class="grid3">
@@ -247,59 +236,39 @@
 
 <!-- 10 -->
 <section class="slide">
-  <div class="kicker">Durum</div>
-  <h1>Kilometre taşları</h1>
-  <div class="content" style="justify-content:flex-start;margin-top:22px">
-    <table>
-      <tr><th></th><th>Kapsam</th><th>Durum</th></tr>
-      <tr><td class="m">M0–M2</td><td>Kurulum, veri toplama, ayrıştırma</td><td><span class="tag ok">Tamam</span></td></tr>
-      <tr><td class="m">M3–M5</td><td>Atıf grafı, getirme, cevap üretimi ve doğrulama</td><td><span class="tag ok">Tamam</span></td></tr>
-      <tr><td class="m">M6–M7</td><td>Öğrenci arayüzü, yönetici paneli</td><td><span class="tag wip">Kod hazır · uçtan uca doğrulama sürüyor</span></td></tr>
-      <tr><td class="m">M8</td><td>Geri bildirim ve otomatik regresyon değerlendirmesi</td><td><span class="tag ok">Tamam</span></td></tr>
-      <tr><td class="m">M9</td><td>500 soruluk değerlendirme veri seti, iki etiketleyici + Cohen's kappa</td><td><span class="tag wip">Araçlar hazır · üretim başlayacak</span></td></tr>
-      <tr><td class="m">M10</td><td>Ar-Ge deneyleri (bölütleme, embedding, tarih filtresi, çelişki, doğrulama)</td><td><span class="tag wip">Koşucu hazır · deneyler bekliyor</span></td></tr>
-      <tr><td class="m">M11</td><td>Dokümantasyon, rapor, demo</td><td><span class="tag todo">Sırada</span></td></tr>
-    </table>
-    <p class="muted" style="font-size:15px;margin-top:16px">Kod GitHub'da organizasyon altında herkese açık · her değişiklikte otomatik lint, tip kontrolü ve 73 birim testi (CI)</p>
-  </div>
-  <div class="footer"><span>Yönetmelik Asistanı</span><span>10</span></div>
-</section>
-
-<!-- 11 -->
-<section class="slide">
-  <div class="kicker">Dürüst değerlendirme</div>
+  <div class="kicker">Değerlendirme</div>
   <h1>Sınırlılıklar ve sonraki adımlar</h1>
   <div class="content">
     <div class="grid2">
       <div>
         <h2>Bilinen sınırlılıklar</h2>
         <ul class="clean">
-          <li style="font-size:17px">Uydurma cümle silinince bazı cevaplar eksik kalabiliyor; cevabı desteklenen maddelerle yeniden yazma eklenecek.</li>
-          <li style="font-size:17px">Öğrenci Disiplin Yönetmeliği kaynaklarda bulunamadı; hükümler 2547 md. 54'ten geliyor.</li>
-          <li style="font-size:17px">Üniversite ve fakülte belgeleri (katman 3–4) henüz eklenmedi.</li>
-          <li style="font-size:17px">Mevcut sonuçlar 20+5 soruluk duman testine dayanıyor.</li>
+          <li style="font-size:17px">Kanun ve YÖK kurallarında yeni 40 sorunun 35'i tam doğru; kalanı eksik ya da yanlış. Eski af maddeleri hâlâ öne çıkabiliyor.</li>
+          <li style="font-size:17px">Soru etiketleri insan doğrulamasından geçmedi.</li>
+          <li style="font-size:17px">Üniversite düzeyinde yalnızca Fırat'ın lisans yönetmeliği var; yönergeler yok.</li>
+          <li style="font-size:17px">Yerel model çelişki tespitinde güvenilir değil: 14 alarmın 13'ü yanlıştı.</li>
         </ul>
       </div>
       <div>
         <h2>Sıradaki adımlar</h2>
         <ul class="clean">
-          <li style="font-size:17px">Uçtan uca demo: soru → kaynak kartı → PDF sayfası.</li>
-          <li style="font-size:17px">500 soruluk veri seti üretimi ve ekipçe çift etiketleme.</li>
-          <li style="font-size:17px">AR-1…AR-5 deneyleri ve ablation; sonuçların rapora işlenmesi.</li>
-          <li style="font-size:17px">Proje raporu ve demo senaryosu.</li>
+          <li style="font-size:17px">"Kaynak bu soruyu gerçekten yanıtlıyor mu?" denetimi.</li>
+          <li style="font-size:17px">Soruların bir bölümünü iki insanla etiketlemek.</li>
+          <li style="font-size:17px">Fırat yönergeleri ve başka üniversiteler.</li>
+          <li style="font-size:17px">Gerçek öğrencilerle kullanıcı denemesi.</li>
         </ul>
       </div>
     </div>
   </div>
-  <div class="footer"><span>Yönetmelik Asistanı</span><span>11</span></div>
+  <div class="footer"><span>Yönetmelik Asistanı</span><span>10</span></div>
 </section>
 
-<!-- 12 -->
+<!-- 11 -->
 <section class="slide title">
   <div class="bar"></div>
   <div class="kicker">Teşekkürler</div>
   <h1>Sorular?</h1>
-  <div class="sub">Yönetmelik Asistanı — kaynak gösteren, uydurmayan mevzuat asistanı</div>
+  <div class="sub">Yönetmelik Asistanı — kaynağını gösteren mevzuat asistanı</div>
   <div class="meta">github.com/dijital-proje/yonetmelik-asistani<br>Dilara Ertuğrul · Abdulkerim Yılmaz · Furkan Coşkun</div>
 </section>
 

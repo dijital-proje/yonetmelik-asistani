@@ -33,6 +33,7 @@ def default_config(settings: Settings) -> RetrievalConfig:
     cfg.top_k_sparse = app.get("top_k_sparse", cfg.top_k_sparse)
     cfg.final_k = app.get("top_k_rerank", cfg.final_k)
     cfg.citation_expansion = app.get("citation_expansion", cfg.citation_expansion)
+    cfg.national_rules = app.get("national_rules", cfg.national_rules)
     cfg.dense = cfg.sparse = True
     if not app.get("hybrid", True):
         cfg.sparse = False

@@ -196,3 +196,31 @@ def test_helpers() -> None:
     assert "onlisans" in student_levels_for(
         "Önlisans ve Lisans Düzeyindeki Programlar Arasında Geçiş"
     )
+
+
+def test_university_regulation_from_resmi_gazete_page() -> None:
+    """Shape of the Fırat University regulation (Resmî Gazete, 8/7/2024, no. 32596)."""
+    paras = [
+        "FIRAT ÜNİVERSİTESİ ÖN LİSANS VE LİSANS", "EĞİTİM-ÖĞRETİM YÖNETMELİĞİ", "BİRİNCİ BÖLÜM", "Başlangıç Hükümleri",
+        "Devam mecburiyeti",
+        "MADDE 22- (1) Öğrenci, teorik derslerin en az %70’ine devam etmek zorundadır.",
+        "(3) Sağlık raporu olan öğrencinin raporlu geçirdiği süre, devamsızlık süresinden sayılır.",
+        "DÖRDÜNCÜ BÖLÜM", "Sınavlar, Değerlendirme ve Mezuniyet", "Ara sınavlar",
+        "MADDE 25- (1) Her ders için en az bir ara sınav yapılır.",
+        "(3) Ara sınavların başarı notuna katkısı % 40’tan az, % 60’tan fazla olamaz.",
+        "Değerlendirme ve notlar",
+        "MADDE 31- (1) Bir dersin başarı notu; bağıl değerlendirme sistemi ile belirlenir.",
+        "(5) Bir dersin başarı notu, aşağıdaki başarı katsayısına dönüştürülür:",
+        "Başarı Notu Başarı Katsayı Açıklama", "AA 4,00 Başarılı", "FF 0,00 Başarısız",
+        "(6) Harf notları aşağıdaki gibi tanımlanır:", "c) Bir dersten FF notu alan öğrenci o dersi başaramamış sayılır.",
+        "Yürütme", "MADDE 49- (1) Bu Yönetmelik hükümlerini Fırat Üniversitesi Rektörü yürütür.",
+    ]  # fmt: skip
+    html = "<html><body>" + "".join(f"<p>{x}</p>" for x in paras) + "</body></html>"
+    arts, _ = parse_articles(units_from_html(html), "f")
+    by = {a.number: a for a in arts}
+    assert list(by) == ["22", "25", "31", "49"]
+    assert by["25"].title == "Ara sınavlar" and "% 60" in by["25"].text
+    assert by["22"].title == "Devam mecburiyeti" and "BÖLÜM" not in by["22"].text
+    assert "AA 4,00" in by["31"].text and "FF notu" in by["31"].text
+    title = "Fırat Üniversitesi Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği"
+    assert student_levels_for(title) == ["onlisans", "lisans"]

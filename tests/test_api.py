@@ -151,3 +151,22 @@ def test_topic_label_is_cut_at_a_word_boundary() -> None:
     label = _topic(["k:md44"], svc)  # type: ignore[arg-type]
     assert label is not None and len(label) <= 100 and label.endswith("…")
     assert label.startswith("2547 SK, md. 44 – Diploma alma,") and not label[:-1].endswith(" ")
+
+
+def test_university_choice_reaches_the_search_and_the_form(client: TestClient) -> None:
+    from mevzuatai.api.main import AskRequest, _filters
+
+    svc = client.svc  # type: ignore[attr-defined]
+    assert client.get("/api/config").json()["universities"] == []
+    doc = ParsedDocument(
+        document=Document(id="f", title="F", short_name="F", doc_type=DocType.YONETMELIK, layer=3,
+                          institution="Fırat Üniversitesi"),
+        articles=[],
+    )  # fmt: skip
+    svc.registry.documents["f"] = doc
+    assert client.get("/api/config").json()["universities"] == ["Fırat Üniversitesi"]
+    svc.registry.unpublished = {"f"}
+    assert client.get("/api/config").json()["universities"] == []
+    filters, profile = _filters(AskRequest(question="vize?", university="Fırat Üniversitesi"))
+    assert filters == {"university": "Fırat Üniversitesi"}
+    assert profile == {"entry_year": None, "level": None}

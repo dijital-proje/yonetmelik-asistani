@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 from mevzuatai import __version__
 from mevzuatai.analytics.logging import log_query
 from mevzuatai.api.services import Services, get_services
-from mevzuatai.core.models import NORM_RANK, DocType
+from mevzuatai.core.models import NORM_RANK, UNIVERSITY_LAYER, DocType
 
 app = FastAPI(title="MevzuatAI API", version=__version__)
 
@@ -26,6 +26,7 @@ class AskRequest(BaseModel):
     level: str | None = Field(default=None, pattern="^(onlisans|lisans|lisansustu)$")
     layers: list[int] | None = None
     institutions: list[str] | None = None
+    university: str | None = Field(default=None, max_length=200)
 
 
 def _filters(req: AskRequest) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -34,6 +35,8 @@ def _filters(req: AskRequest) -> tuple[dict[str, Any], dict[str, Any]]:
         filters["layers"] = req.layers
     if req.institutions:
         filters["institutions"] = req.institutions
+    if req.university:
+        filters["university"] = req.university
     profile = {"entry_year": req.entry_year, "level": req.level}
     return filters, profile
 
@@ -51,6 +54,14 @@ def config(svc: Services = Depends(get_services)) -> dict[str, Any]:
         "llm_provider": llm,
         "llm_model": svc.settings.anthropic_model if llm == "anthropic" else svc.settings.llm_model,
         "external_llm": llm != "ollama",
+        "universities": sorted(
+            {
+                d.document.institution
+                for d in svc.registry.documents.values()
+                if d.document.layer >= UNIVERSITY_LAYER
+                and d.document.id not in svc.registry.unpublished
+            }
+        ),
     }
 
 

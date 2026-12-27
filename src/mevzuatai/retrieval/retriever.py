@@ -17,12 +17,21 @@ from typing import Any
 import yaml
 
 from mevzuatai.core.interfaces import Embedder, GraphStore, Reranker, SparseEncoder, VectorStore
-from mevzuatai.core.models import NORM_RANK, Article, Document, EdgeType, ParsedDocument
+from mevzuatai.core.models import (
+    NORM_RANK,
+    UNIVERSITY_LAYER,
+    Article,
+    Document,
+    EdgeType,
+    ParsedDocument,
+)
 from mevzuatai.core.text import fold
 from mevzuatai.index.chunking import header
 from mevzuatai.index.sparse import BM25SparseEncoder
+from mevzuatai.retrieval.quotes import QuoteUnit, quote_units
 
 RRF_K = 60
+QUOTED_ARTICLES = 3  # best university articles whose single rules are scored too
 
 
 @dataclass
@@ -40,6 +49,7 @@ class RetrievalConfig:
     rerank_candidates: int = 24
     final_k: int = 8
     max_expansion: int = 4
+    national_rules: bool = False  # score single rules of national articles too (D-028)
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> RetrievalConfig:
@@ -56,10 +66,13 @@ class RetrievedArticle:
     chunk_ids: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     passage: str | None = None  # best-matching chunk text (without its header line)
+    rules: list[tuple[float, QuoteUnit]] = field(default_factory=list)  # best first
 
     @property
     def norm_rank(self) -> int:
-        return NORM_RANK[self.document.doc_type]
+        # Any university document ranks below every national one, faculty documents last.
+        below = max(0, self.document.layer - UNIVERSITY_LAYER + 1)
+        return NORM_RANK[self.document.doc_type] + below * len(NORM_RANK)
 
     @property
     def citation_label(self) -> str:
@@ -98,6 +111,7 @@ class RetrievalResult:
     expanded_query: str
     articles: list[RetrievedArticle]
     debug: dict[str, Any] = field(default_factory=dict)
+    quotes: list[Any] | None = None  # rules chosen for quoting, once decided (generation)
 
     def hierarchy_sorted(self) -> list[RetrievedArticle]:
         """Higher norms first (Kanun > CB kararı > yönetmelik > ...), relevance within a layer."""
@@ -105,18 +119,44 @@ class RetrievalResult:
 
 
 class SynonymExpander:
-    def __init__(self, mapping: dict[str, list[str]]) -> None:
-        self.rules = [
-            (re.compile(rf"(?<![a-z0-9]){re.escape(fold(k))}(?![a-z0-9])"), v)
-            for k, v in mapping.items()
-        ]
+    """Adds legal terms to student wording. A plain string value (instead of a list) means the
+    two are the same thing ("vize" = "ara sınav"): the word is then replaced, because the
+    reranker does not know the colloquial word and scores the right rule too low with it."""
+
+    def __init__(self, mapping: dict[str, list[str] | str]) -> None:
+        def pattern(k: str) -> re.Pattern[str]:
+            return re.compile(rf"(?<![a-z0-9]){re.escape(fold(k))}(?![a-z0-9])")
+
+        self.rules = [(pattern(k), v) for k, v in mapping.items() if isinstance(v, list)]
+        self.same = {fold(k): v for k, v in mapping.items() if isinstance(v, str)}
 
     @classmethod
     def from_yaml(cls, path: Path) -> SynonymExpander:
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-        return cls({str(k): [str(x) for x in v] for k, v in data.items()})
+        return cls(
+            {str(k): v if isinstance(v, str) else [str(x) for x in v] for k, v in data.items()}
+        )
+
+    def standardize(self, query: str) -> tuple[str, dict[str, str]]:
+        """Replace colloquial words by the official term; returns the replacements made."""
+        parts = re.split(r"(\w+)", query)  # odd positions are words
+        out, used, i = "", {}, 0
+        while i < len(parts):
+            for width in (3, 1):  # "vize sınavı" before "vize"
+                phrase = "".join(parts[i : i + width])
+                term = self.same.get(fold(phrase)) if i % 2 else None
+                if term and i + width <= len(parts):
+                    used[phrase] = term
+                    out += term
+                    i += width
+                    break
+            else:
+                out += parts[i]
+                i += 1
+        return out, used
 
     def expand(self, query: str) -> tuple[str, list[str]]:
+        query, _ = self.standardize(query)
         q = fold(query)
         added: list[str] = []
         for pat, terms in self.rules:
@@ -174,6 +214,12 @@ class Retriever:
         if ref and self.config.date_filter:
             f["ref_date"] = _date_int(ref) if isinstance(ref, date) else int(ref)
         f.setdefault("exclude_repealed", True)
+        # Without a chosen university only national documents are searched: another university's
+        # rules must never answer a student's question. Naming institutions overrides this.
+        if not f.get("institutions") and not f.get("document_ids"):
+            f["university"] = f.get("university") or ""
+        else:
+            f.pop("university", None)
         return f
 
     @staticmethod
@@ -192,6 +238,8 @@ class Retriever:
         )
         f = self._filters(filters)
         debug: dict[str, Any] = {"synonyms": added, "filters": f}
+        if cfg.synonyms and self.synonyms and (same := self.synonyms.standardize(query)[1]):
+            debug["official_terms"] = same
 
         rankings: list[list[str]] = []
         payloads: dict[str, dict[str, Any]] = {}
@@ -211,6 +259,7 @@ class Retriever:
         chunk_order = sorted(fused, key=lambda c: -fused[c])
         debug["candidates"] = len(chunk_order)
 
+        rules: dict[str, list[tuple[float, QuoteUnit]]] = {}
         # Article aggregation (best chunk per article).
         art_scores: dict[str, float] = {}
         art_chunks: dict[str, list[str]] = {}
@@ -234,6 +283,15 @@ class Retriever:
             art_scores = dict(zip(cands, scores, strict=True))
             ranked = sorted(cands, key=lambda a: -art_scores[a])
             debug["reranked"] = len(cands)
+            local = [a for a in ranked if self._is_local(a)][:QUOTED_ARTICLES]
+            rules = self._score_rules(expanded, local)
+            for aid, scored in rules.items():
+                art_scores[aid] = max(art_scores[aid], scored[0][0])
+            if cfg.national_rules:
+                # Used for quoting only: ranking and the refusal threshold keep the article score.
+                national = [a for a in ranked if not self._is_local(a)][:QUOTED_ARTICLES]
+                rules |= self._score_rules(expanded, national)
+            ranked = sorted(cands, key=lambda a: -art_scores[a])
 
         results: list[RetrievedArticle] = []
         for aid in ranked[: cfg.final_k]:
@@ -247,6 +305,7 @@ class Retriever:
                     art_scores[aid],
                     chunk_ids=chunks,
                     passage=best.split("\n", 1)[-1] if best else None,
+                    rules=rules.get(aid, []),
                 )
             )
 
@@ -258,6 +317,35 @@ class Retriever:
             if ref and r.article.valid_from and _date_int(r.article.valid_from) > ref:
                 r.warnings.append("referans_tarihinden_sonra_degismis")
         return RetrievalResult(query, expanded, results, debug)
+
+    def _score_rules(
+        self, query: str, articles: list[str]
+    ) -> dict[str, list[tuple[float, QuoteUnit]]]:
+        """Score every single rule of these articles. One university article holds many
+        unrelated rules, so its overall score says little about the rule that was asked for."""
+        assert self.reranker is not None
+        pairs: list[tuple[str, QuoteUnit]] = []
+        passages: list[str] = []
+        for aid in articles:
+            doc, art = self.registry.get(aid)  # type: ignore[misc]
+            title = f" – {art.title}" if art.title else ""
+            for u in quote_units(art):
+                pairs.append((aid, u))
+                passages.append(
+                    f"{doc.short_name}, md. {art.display_number}{title}\n{u.text}"[:2000]
+                )
+        if not pairs:
+            return {}
+        out: dict[str, list[tuple[float, QuoteUnit]]] = {}
+        for (aid, u), s in zip(pairs, self.reranker.score(query, passages), strict=True):
+            out.setdefault(aid, []).append((float(s), u))
+        for scored in out.values():
+            scored.sort(key=lambda x: -x[0])
+        return out
+
+    def _is_local(self, aid: str) -> bool:
+        hit = self.registry.get(aid)
+        return hit is not None and hit[0].layer >= UNIVERSITY_LAYER
 
     def _expand(self, results: list[RetrievedArticle], f: dict[str, Any]) -> list[RetrievedArticle]:
         assert self.graph is not None
@@ -273,6 +361,12 @@ class Retriever:
                 if hit is None or hit[1].repealed:
                     continue
                 if f.get("layers") and hit[0].layer not in f["layers"]:
+                    continue
+                if (
+                    hit[0].layer >= UNIVERSITY_LAYER
+                    and "university" in f
+                    and hit[0].institution != f["university"]
+                ):
                     continue
                 have.add(e.target)
                 extra.append(

@@ -134,7 +134,8 @@ def test_not_found_paths() -> None:
     # 3b) weakly related article (score 0.09): refused, a clear match is not
     llm = FakeLLM("Azami süre yedi yıldır [K1].")
     assert _svc(llm, arts=[_ra("1", score=0.09)]).answer("?").not_found and llm.calls == []
-    assert not _svc(llm, arts=[_ra("1", score=0.3)]).answer("?").not_found
+    assert _svc(llm, arts=[_ra("1", score=0.39)]).answer("?").not_found and llm.calls == []
+    assert not _svc(llm, arts=[_ra("1", score=0.41)]).answer("?").not_found
     # 4) every sentence rejected by the verifier
     llm = FakeLLM("Uydurma [K1].", judge={"sonuclar": [{"no": 1, "destekleniyor": False}]})
     assert _svc(llm).answer("?").not_found
@@ -282,3 +283,225 @@ def test_repair_disabled() -> None:
     llm = ScriptedLLM(["Süre on yıldır [K1].", "Süre yedi yıldır [K1]."])
     a = _svc(llm, verifier="rule", repair=False).answer("Süre?")
     assert a.not_found and len(llm.calls) == 1
+
+
+def test_search_is_widened_when_the_chosen_level_hides_the_answer() -> None:
+    hit = _ra("20", score=0.9)
+    hit.document.student_levels = ["lisansustu"]
+
+    class Retr:
+        def __init__(self) -> None:
+            self.seen: list[dict[str, Any]] = []
+
+        def retrieve(self, q: str, filters: dict[str, Any] | None = None) -> RetrievalResult:
+            f = dict(filters or {})
+            self.seen.append(f)
+            arts = [_ra("1", score=0.01)] if f.get("student_level") else [hit]
+            return RetrievalResult(q, q, arts, {"reranked": 1})
+
+    profile = {"level": "lisans", "entry_year": 2022}
+    uni = {"university": "Fırat Üniversitesi"}
+    for mode in ("answer", "stream"):
+        retr, llm = Retr(), FakeLLM("Azami süre yedi yıldır [K1].")
+        svc = AnswerService(retr, llm)  # type: ignore[arg-type]
+        if mode == "answer":
+            a = svc.answer("Süre?", uni, profile).to_dict()
+            prompt = llm.calls[0][1].content
+            assert "program türü" not in prompt and "giriş yılı: 2022" in prompt
+        else:
+            a = list(svc.stream("Süre?", uni, profile))[-1]["answer"]
+        assert not a["not_found"]
+        assert any(
+            "lisans) için hüküm bulunamadı" in w and "lisansüstü" in w for w in a["warnings"]
+        )
+        assert len(retr.seen) == 2
+        assert retr.seen[1] == {**uni, "ref_date": date(2022, 9, 1), "include_newer": True}
+    # Nothing anywhere: still refused, and a question without a profile is searched only once.
+    low = FakeRetriever([_ra("1", score=0.01)])
+    assert AnswerService(low, FakeLLM("x")).answer("?", None, profile).not_found  # type: ignore[arg-type]
+
+
+def _midterm() -> RetrievedArticle:
+    r = _ra("25", score=0.9)
+    r.article.paragraphs = [
+        Paragraph(number=1, text="(1) Her ders için en az bir ara sınav yapılır."),
+        Paragraph(number=3, text="(3) Ara sınavların başarı notuna katkısı % 40’tan az, % 60’tan fazla olamaz."),
+    ]  # fmt: skip
+    r.article.text = "\n".join(p.text for p in r.article.paragraphs)
+    return r
+
+
+def test_half_told_range_is_replaced_by_the_rule_itself() -> None:
+    # Seen on 2026-12-26 with qwen2.5:7b.
+    llm = FakeLLM("Ara sınav notunun bir dersin ortalamasına etkisi %40 ile sınırlıdır [K1, f.3].")
+    a = _svc(llm, arts=[_midterm()]).answer("vize kaçı alınır")
+    assert a.answer == (
+        "Ara sınavların başarı notuna katkısı % 40’tan az, % 60’tan fazla olamaz [Örnek Yön., md. 25/f. 3]."
+    )
+    assert a.sources[0]["cited_text"] == _midterm().article.paragraphs[1].text
+    # Both bounds told, or a number that is no bound: the sentence stays.
+    for text in (
+        "Katkısı %40 ile %60 arasında olabilir",
+        "Her ders için en az 1 ara sınav yapılır",
+    ):
+        llm = FakeLLM(f"{text} [K1].", judge={"sonuclar": [{"no": 1, "destekleniyor": True}]})
+        assert _svc(llm, arts=[_midterm()]).answer("?").answer.startswith(text)
+
+
+def test_sentence_leaning_on_a_removed_one_is_removed_too() -> None:
+    llm = FakeLLM(
+        "Lisans için 300 kredi gerekir [K1]. Sanatta yeterlik programı için de aynı kredi miktarı geçerlidir [K1].",
+        judge={"sonuclar": [{"no": 1, "destekleniyor": False}, {"no": 2, "destekleniyor": True}]},
+    )  # fmt: skip
+    assert _svc(llm, arts=[_ra("24", score=0.9)], repair=False).answer("Kaç kredi?").not_found
+
+
+def test_official_term_is_explained_to_the_model() -> None:
+    class Retr(FakeRetriever):
+        def retrieve(self, q: str, filters: dict[str, Any] | None = None) -> RetrievalResult:
+            res = super().retrieve(q, filters)
+            res.debug["official_terms"] = {"vize": "ara sınav"}
+            return res
+
+    llm = FakeLLM("Her ders için en az bir ara sınav yapılır [K1].")
+    AnswerService(Retr([_midterm()]), llm).answer("vize sayısı?")  # type: ignore[arg-type]
+    assert "SORU: vize sayısı? (vize = ara sınav)" in llm.calls[0][1].content
+
+
+def _rule_hit(
+    score: float, rules: list[tuple[float, str, str]], layer: int = 3
+) -> RetrievedArticle:
+    from mevzuatai.retrieval.quotes import QuoteUnit
+
+    r = _ra("33", layer=layer, score=score)
+    r.document.short_name = "Fırat Yön."
+    r.rules = [(s, QuoteUnit(p, t)) for s, p, t in rules]
+    return r
+
+
+def test_matching_university_rule_is_quoted_without_the_model() -> None:
+    last = "Tekrarlanan derste öğrencinin aldığı en son not geçerlidir."
+    hit = _rule_hit(0.98, [(0.98, "1", last), (0.2, "2", "Başka kural.")])
+    hit.warnings.append("referans_tarihinden_sonra_degismis")
+    noise = _ra("40", layer=1, score=0.45, doc_type=DocType.KANUN)
+    llm = FakeLLM("Not değişmez [K1].")
+    a = _svc(llm, arts=[noise, hit]).answer("Dersi tekrar alırsam?", profile={"entry_year": 2020})
+    assert a.answer == f"Yönetmelikteki kural: “{last}” [Fırat Yön., md. 33/f. 1]"
+    assert llm.calls == [] and a.cited == ["d3:md33"] and not a.not_found
+    assert [s["article_id"] for s in a.sources] == ["d3:md33"]  # the weak national hit is dropped
+    assert a.sources[0]["cited_text"] == last and "giriş yılınızdan sonra" in a.warnings[0]
+    events = list(_svc(llm, arts=[noise, hit]).stream("Dersi tekrar alırsam?"))
+    assert [e["type"] for e in events] == ["sources", "final"]
+    assert last in events[-1]["answer"]["answer"]
+    # Two equally relevant rules are both quoted; at most two.
+    two = _rule_hit(0.99, [(0.99, "3", "Sıfır alır."), (0.98, "1", "Soruşturma açılır."), (0.97, "2", "X.")])  # fmt: skip
+    got = _svc(llm, arts=[two]).answer("Kopya?").answer
+    assert "Sıfır alır." in got and "Soruşturma açılır." in got and "X." not in got
+
+
+def test_rule_is_not_quoted_when_unsure_or_when_national_law_fits_better() -> None:
+    ok = "Azami süre yedi yıldır [K1]."
+    for arts in (
+        [_rule_hit(0.45, [(0.45, "1", "Zayıf kural.")])],
+        [_rule_hit(0.6, [(0.6, "1", "Kural.")]), _ra("44", layer=1, score=0.95, doc_type=DocType.KANUN)],
+    ):  # fmt: skip
+        llm = FakeLLM(ok, judge={"sonuclar": [{"no": 1, "destekleniyor": True}]})
+        assert "Yönetmelikteki kural" not in _svc(llm, arts=arts).answer("?").answer
+        assert llm.calls
+
+
+def test_own_reference_is_ignored_by_the_number_check_but_others_are_not() -> None:
+    from mevzuatai.generation.answer import without_own_reference
+
+    art = _ra("12").article
+    assert "12" not in without_own_reference("Md. 12, f.1 uyarınca 240 kredi gerekir.", art, "1")
+    assert "12" not in without_own_reference("12. maddesine göre 240 kredi gerekir.", art, "1")
+    assert "240" in without_own_reference("Md. 12, f.1 uyarınca 240 kredi gerekir.", art, "1")
+    assert "13" in without_own_reference("Md. 13 uyarınca 240 kredi gerekir.", art, "1")
+    assert "12 kredi" in without_own_reference("En az 12 kredi gerekir.", art, "1")
+
+
+def test_repeated_sentence_is_said_once() -> None:
+    svc = _svc(FakeLLM("x"))
+    checks, _ = svc._check("Süre yedi yıldır [K1]. Süre yedi yıldır [K1, f.1].", [_ra("44")])
+    assert len(checks) == 1
+
+
+def test_amount_question_gets_the_rule_with_the_amount() -> None:
+    missed, share = "Girilmeyen ara sınav notu sıfır sayılır.", "Katkısı % 40’tan az, % 60’tan fazla olamaz."  # fmt: skip
+    svc = _svc(FakeLLM("x"), arts=[_rule_hit(0.97, [(0.97, "4", missed), (0.7, "3", share)])])
+    answer = svc.answer("vize notunun kaçı alınır").answer
+    assert answer.index(share) < answer.index(missed)
+    assert share not in svc.answer("Vizeye girmezsem ne olur?").answer  # no amount asked
+    # "bir defa" is an amount: nothing to add. "ön lisans" is not.
+    once = _rule_hit(0.99, [(0.99, "2", "Ön lisansta bir defa yapılır."), (0.7, "3", "On gün.")])
+    assert "On gün" not in _svc(FakeLLM("x"), arts=[once]).answer("Kaç kez yapılır?").answer
+    vague = _rule_hit(0.99, [(0.99, "2", "Ön lisansta yapılır."), (0.7, "3", "On gün.")])
+    assert "On gün" in _svc(FakeLLM("x"), arts=[vague]).answer("Kaç gün sürer?").answer
+
+
+def test_list_question_gets_the_rules_together_in_order() -> None:
+    from mevzuatai.core.models import Paragraph
+
+    hit = _rule_hit(0.97, [(0.97, "3", "Not yükseltmek isteyen."), (0.8, "2", "FF alan."), (0.1, "5", "Mazeret yok.")])  # fmt: skip
+    hit.article.paragraphs = [Paragraph(number=n, text="x") for n in (1, 2, 3, 4, 5)]
+    svc = _svc(FakeLLM("x"), arts=[hit])
+    a = svc.answer("Büte kimler girebilir?").answer
+    assert a.index("FF alan") < a.index("Not yükseltmek") and "Mazeret yok" not in a
+    assert "FF alan" not in svc.answer("DD ile büte girebilir miyim?").answer
+
+
+def test_model_picks_the_national_rule_and_the_rule_itself_is_shown() -> None:
+    tezli, tezsiz = "Tezli program en çok altı yarıyıldır.", "Tezsiz program en çok üç yarıyıldır."
+    nat = _rule_hit(0.9, [(0.985, "2", tezsiz), (0.98, "1", tezli)], layer=1)
+    llm = FakeLLM("x", judge={"secim": [2]})
+    a = _svc(llm, arts=[nat]).answer("Tezli kaç dönem?")
+    assert a.answer.startswith(f"Mevzuattaki kural: “{tezli}”") and tezsiz not in a.answer
+    assert len(llm.calls) == 1 and a.retrieval_debug["rule_choice"]["secim"] == [2]
+    llm = FakeLLM("x", judge={"secim": [2]})
+    list(_svc(llm, arts=[nat]).stream("Tezli kaç dönem?"))
+    assert len(llm.calls) == 1  # chosen once, not again for the final answer
+    # Nothing picked, or nonsense, and no rule scored high: the model writes the answer as before.
+    nat = _rule_hit(0.7, [(0.7, "2", tezsiz), (0.6, "1", tezli)], layer=1)
+    for judge in ({"secim": []}, {"secim": ["a"]}, {"secim": [9]}, {}):
+        llm = FakeLLM("BULUNAMADI", judge=judge)
+        assert _svc(llm, arts=[nat]).answer("Tezli kaç dönem?").not_found and len(llm.calls) == 2
+    # A fitting university rule needs no choice.
+    uni = _rule_hit(0.8, [(0.8, "1", "Üniversitedeki kural budur.")])
+    uni.article.id = "uni:md11"
+    llm = FakeLLM("x")
+    assert "Üniversitedeki" in _svc(llm, arts=[nat, uni]).answer("Süre?").answer
+    assert llm.calls == []
+
+
+def test_candidates_join_clauses_and_leave_out_unquotable_rules() -> None:
+    from mevzuatai.core.models import Paragraph
+
+    hit = _rule_hit(0.9, [(0.99, "1/b. a", "Belgeler: a) Form."), (0.9, "1/b. b", "Belgeler: b) Kimlik."),
+                          (0.8, "2", "Uzun. " * 300), (0.7, "3", "Şunlardır:"), (0.1, "4", "İlgisiz.")], layer=1)  # fmt: skip
+    hit.article.paragraphs = [Paragraph(number=1, text="(1) Belgeler:\na) Form.\nb) Kimlik.")]
+    svc = _svc(FakeLLM("x"), arts=[hit])
+    got = svc._candidates([(hit, s, u) for s, u in hit.rules])
+    assert [(u.para, u.text) for _, _, u in got] == [("1", "Belgeler: a) Form. b) Kimlik.")]
+
+
+def test_choice_is_settled_between_model_and_reranker() -> None:
+    from mevzuatai.generation.answer import settle_choice
+
+    assert settle_choice([2], [0.972, 0.968]) == [2]  # practically tied: the model decides
+    assert settle_choice([2], [0.994, 0.981]) == [1]  # clearly weaker pick
+    assert settle_choice([3, 1], [0.99, 0.9, 0.5]) == [1, 3]
+    assert settle_choice([], [0.98, 0.5]) == [1]
+    assert settle_choice([], [0.8, 0.5]) == [] and settle_choice([2], [0.63, 0.3]) == []
+    assert settle_choice([2], [1.0, 1.0]) == [2]
+
+
+def test_temporary_article_and_university_say() -> None:
+    old = _rule_hit(0.95, [(0.95, "1", "Beş ay içinde başvurulur.")], layer=1)
+    old.article.number = "G68"
+    llm = FakeLLM("Metin [K1].", judge={"secim": [1]})
+    assert "geçici" in _svc(llm, arts=[old]).answer("Af var mı?").warnings[0]
+    # The university's article is relevant but no single rule fits: no national quote over it.
+    uni = _rule_hit(0.7, [(0.3, "1", "Üniversite kuralı.")])
+    uni.article.id = "uni:md11"
+    assert "kural:" not in _svc(llm, arts=[old, uni]).answer("Süre?").answer

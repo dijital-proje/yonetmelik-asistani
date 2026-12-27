@@ -33,6 +33,7 @@ def _setup_logging(verbose: bool) -> None:
 @app.command()
 def ingest(
     limit: int = typer.Option(0, help="Yalnızca ilk N belge (0 = hepsi)"),
+    local: bool = typer.Option(False, "--local", help="Yalnızca üniversite/fakülte belgeleri"),
     verbose: bool = typer.Option(False, "-v"),
 ) -> None:
     """M1: kaynakları keşfet, indir, manifest'i güncelle."""
@@ -40,7 +41,7 @@ def ingest(
     from mevzuatai.ingest.pipeline import run_ingest
 
     _setup_logging(verbose)
-    report = run_ingest(get_settings(), limit=limit or None)
+    report = run_ingest(get_settings(), limit=limit or None, local_only=local)
     typer.echo(f"Seçilen: {report['selected']}  Manifest: {report['manifest_summary']}")
     typer.echo(f"Elenen (öğrenci dışı/yinelenen): {len(report['rejected'])}")
     for f in report["failed"]:
@@ -167,6 +168,10 @@ def smoke_answer(
     answerable: str = typer.Option("eval/datasets/smoke_20.jsonl"),
     unanswerable: str = typer.Option("eval/datasets/smoke_unanswerable_5.jsonl"),
     no_verify: bool = typer.Option(False),
+    name: str = typer.Option("smoke_answer", help="Sonuç klasörünün adı"),
+    no_national_rules: bool = typer.Option(
+        False, help="Kanun ve YÖK sorularında cevabı modele yazdır"
+    ),
 ) -> None:
     """M5 duman testi: cevaplar kaynaklı mı, cevapsız sorularda 'bulunamadı' deniyor mu?"""
     import json
@@ -179,11 +184,15 @@ def smoke_answer(
     from mevzuatai.eval.retrieval_eval import load_jsonl
     from mevzuatai.generation.answer import AnswerService, GenerationConfig
     from mevzuatai.generation.llm import build_llm
-    from mevzuatai.retrieval.factory import build_retriever
+    from mevzuatai.retrieval.factory import build_retriever, default_config
 
     _setup_logging(False)
     s = get_settings()
-    svc = AnswerService(build_retriever(s), build_llm(s), GenerationConfig(verify=not no_verify))
+    cfg = default_config(s)
+    cfg.national_rules = cfg.national_rules and not no_national_rules
+    svc = AnswerService(
+        build_retriever(s, cfg), build_llm(s), GenerationConfig(verify=not no_verify)
+    )
 
     def show(r: dict[str, Any]) -> None:
         typer.echo(
@@ -198,10 +207,15 @@ def smoke_answer(
         f"Kaynaklı cevap: {sm['kaynakli_oran']:.0%} | altın maddeye atıf: {sm['altin_atif_oran']:.0%}"
         f" | 'bulunamadı': {sm['bulunamadi_oran']:.0%} (n={int(sm['n_cevaplanabilir'])}+{int(sm['n_cevapsiz'])})"
     )
+    if "icerik_oran" in sm:
+        typer.echo(
+            f"Beklenen bilgi cevapta: {sm['icerik_oran']:.0%}"
+            f" | başka üniversiteden kaynak: {int(sm['yabanci_kaynak'])}"
+        )
     out = (
         s.eval_dir
         / "results"
-        / f"{datetime.now():%Y-%m-%d}_smoke_answer{'_noverify' if no_verify else ''}"
+        / f"{datetime.now():%Y-%m-%d}_{name}{'_noverify' if no_verify else ''}"
     )
     out.mkdir(parents=True, exist_ok=True)
     (out / "results.json").write_text(

@@ -36,7 +36,7 @@ Docker 29.10, Ollama + `qwen2.5:7b`. Temiz klondan `uv sync --extra ml` → inge
 | M8 | ✔ tamam | Geri bildirim + düzeltme → `feedback_candidates.jsonl`; `make eval-regression`: manifest sha256 parmak izi değişince parse→graph→index + duman/veri seti değerlendirmesi, önceki çalıştırmayla kıyas, gerilemede çıkış kodu 1. İlk temel çalıştırma: hit@5 1,00, MRR 0,85, kaynaklı 20/20, altın atıf 17/20, bulunamadı 5/5 → `eval/results/2026-12-07_regression/` |
 | M9 | yapay zekâ etiketli (327 soru), insan doğrulaması yok (D-022) | 466 taslak, hepsi `dogrulandi: false`: tek madde 250, çok madde 60, tarihe bağlı 60, cevapsız 60, çelişkili 36 (korpustaki aday çiftin tamamı, D-017). Her tipte kaynak tekrarı yok, istem sızıntısı yok (D-018). `label`, `label-agree` (kappa), `label-finalize` testli |
 | M10 | ✔ tamam (yapay zekâ etiketli set) | AR-1..AR-5 + ablation 2026-12-25/26 → `docs/rapor/sonuclar.md`. İnsan doğrulaması yok (D-022); insan etiketi eklenirse aynı komutla yeniden çalıştırılır |
-| M11 | belgeler hazır, temiz klon kontrolü bekliyor | README, `ARCHITECTURE.md`, `rapor/rapor.md`, `demo_senaryosu.md`, ekran görüntüleri. Temiz klonda birim testleri ve web derlemesi Linux'ta geçti (2026-12-26); indirme, indeks, değerlendirme ve Docker `api` imajı için `bash scripts/temiz_kontrol.sh` çalıştırılmalı |
+| M11 | belgeler hazır; rapordaki `[EKİP DOLDURACAK]` alanları, demo provası ve sürüm etiketleri kaldı | README, `ARCHITECTURE.md`, `rapor/rapor.md`, `demo_senaryosu.md`. `scripts/temiz_kontrol.sh` 2026-12-26'da baştan sona geçti: 35 belge, 963 madde, hit@5 1,00, AR-3 rapordakiyle aynı, Docker `api` imajı çalışıyor |
 
 ## Sıradaki adımlar (yeni oturum buradan devam etsin)
 0. ~~M6 demo, M7 arayüz kontrolü~~ — 2026-12-12 tamamlandı (yukarıdaki tablo). Demo kurulumu aşağıda.
@@ -65,7 +65,8 @@ Docker 29.10, Ollama + `qwen2.5:7b`. Temiz klondan `uv sync --extra ml` → inge
 - 1 belge (2025-26 katkı payı CB kararı, Resmî Gazete PDF'i) taranmış görüntü; OCR uygulandı (ortalama güven %93).
 - Docker `api` imajı: 2026-12-18'de torch Linux'ta CPU indeksinden kuruluyor (a5b8cda, derleme ~4 dk). Geliştirme ve demo host'ta (API 8000, web 5173, Metal GPU) yapılıyor.
 - **Qdrant sürüm farkı:** istemci 1.20 (Dependabot #15), sunucu imajı `qdrant/qdrant:v1.12.4`. Her bağlantıda uyumluluk uyarısı çıkıyor; M10'da sorun görülmedi. `docker-compose.yml`'deki imaj güncellenmeli ya da istemci `<1.13` ile sabitlenmeli.
-- **Cevapsız sorular:** eşik 0,20 yapıldı (D-024). Görülmemiş 32 cevapsız sorunun 4'ü hâlâ ilgisiz maddeyle cevaplanıyor; eşik bunları çözmüyor, "kaynak soruyu yanıtlıyor mu" denetimi gerekir.
+- **Cevapsız sorular:** eşik 0,20 (D-024), sonra 0,40 yapıldı (D-026). 54 cevapsız sorunun 2'si hâlâ ilgisiz maddeyle cevaplanıyor; "kaynak soruyu yanıtlıyor mu" denetimi gerekir.
 - **Arama:** hibrit aramanın katkısı gösterilemedi; eşanlamlılar reranker'sız MRR'yi iki sette de düşürüyor. `config/synonyms.yaml` gözden geçirilmeli.
 - `data/manifest.jsonl` ham dosya yollarını mutlak tutuyor (`/Users/<kişi>/…`). Temiz klonda artık sahte yeni sürüm oluşmuyor (D-019), ama her makinede `ingest` yolları kendi diskine göre yeniden yazar; bu satırlar commit'lenmemeli. Kalıcı çözüm: yolları `data/` göreli tutmak.
-- Katman 3-4 URL'leri `config/sources.yaml` içinde `TODO`. Ekip dolduracak.
+- **Fırat Üniversitesi (D-025):** kod hazır. Kurulum: `bash scripts/firat_ekle.sh`. Son düzeltmelerin (D-027) denetimi: `bash scripts/firat_test.sh`. Görülmemiş 20 sorunun 18'i doğru, 2'si "bulunamadı", 8/8 ret; rapora, demo senaryosuna ve sunuma işlendi. D-027 denetimi: 60/60 doğru, 21/21 ret (sorular görülmüş). Fakülte belgeleri `config/sources.yaml` içinde hâlâ `TODO`.
+- **Ulusal mevzuatta kural alıntısı (D-028):** açık (`config/app.yaml`). Görülmemiş 40 sorunun 35'i tam doğru, 10/10 doğru ret; ölçüm: `bash scripts/son_test.sh`. Eski af maddeleri (geçici) af sorusunda hâlâ öne çıkıyor.

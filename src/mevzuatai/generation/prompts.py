@@ -39,3 +39,20 @@ CÜMLELER:
 Her cümle için şu JSON'u döndür:
 {{"sonuclar": [{{"no": 1, "destekleniyor": true}}, ...], "celiski": false, "celiski_aciklama": ""}}
 "celiski": verilen KAYNAKLAR arasında aynı konuda birbiriyle çelişen hükümler varsa true."""
+
+# The model picks the rule; it does not write the answer (D-028).
+CHOOSE_SYSTEM = """Sana bir öğrenci sorusu ve numaralı mevzuat kuralları verilecek. Görevin cevap yazmak değil, \
+soruyu DOĞRUDAN cevaplayan kuralın numarasını seçmek.
+
+Kurallar:
+- Sorulan bilginin kendisini (süre, sayı, şart, belge, kişi, evet/hayır) içeren kuralı seç. Yalnızca aynı konudan söz etmesi yetmez.
+- Program türüne ve kişiye dikkat et: tezli ile tezsiz, yüksek lisans ile doktora, öğrenci ile öğretim elemanı ayrı kurallardır.
+- Tek kural yetiyorsa yalnızca onu seç. İkinci kuralı ancak cevap onsuz eksik kalıyorsa ekle. En çok 2 kural.
+- Hiçbir kural sorulan bilgiyi içermiyorsa boş liste ver.
+
+Yalnızca JSON döndür: {"secim": [2]} ya da {"secim": []}"""
+
+CHOOSE_TEMPLATE = """KURALLAR:
+{rules}
+
+SORU: {question}"""

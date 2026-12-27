@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { api, askStream, type AnswerResult, type Source } from "../api";
 import AnswerText from "../components/AnswerText";
 import SourceCard from "../components/SourceCard";
@@ -37,10 +37,15 @@ function Confidence({ value }: { value: number }) {
   );
 }
 
-export default function ChatPage() {
+export default function ChatPage({ universities }: { universities: string[] }) {
   const [question, setQuestion] = useState("");
   const [entryYear, setEntryYear] = useState<string>("");
   const [level, setLevel] = useState<string>("");
+  const [university, setUniversity] = useState<string>("");
+  // With a single university loaded, start with it; the student can still switch it off.
+  useEffect(() => {
+    if (universities.length === 1) setUniversity(universities[0]);
+  }, [universities]);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const [pdf, setPdf] = useState<Source | null>(null);
@@ -61,7 +66,7 @@ export default function ChatPage() {
     let draft = "";
     try {
       await askStream(
-        { question: text, entry_year: entryYear ? Number(entryYear) : undefined, level: level || undefined },
+        { question: text, entry_year: entryYear ? Number(entryYear) : undefined, level: level || undefined, university: university || undefined },
         {
           onSources: (sources) => update(i, { sources }),
           onToken: (t) => {
@@ -99,7 +104,7 @@ export default function ChatPage() {
       <section className="card">
         <h1 className="text-xl font-semibold">Yükseköğretim mevzuatına soru sorun</h1>
         <p className="mt-1 text-sm text-slate-600">
-          Cevaplar yalnızca 2547 sayılı Kanun, YÖK yönetmelikleri ve ilgili mevzuata dayanır; her cümle madde düzeyinde kaynak gösterir.
+          Cevaplar yalnızca 2547 sayılı Kanun, YÖK yönetmelikleri ve seçtiğiniz üniversitenin yönetmeliğine dayanır; her cümle madde düzeyinde kaynak gösterir.
         </p>
         <form
           className="mt-4 space-y-3"
@@ -125,6 +130,17 @@ export default function ChatPage() {
             }}
           />
           <div className="flex flex-wrap items-end gap-3">
+            {universities.length > 0 && (
+              <label className="flex flex-col text-xs text-slate-600">
+                Üniversite
+                <select className="input mt-1" value={university} onChange={(e) => setUniversity(e.target.value)}>
+                  <option value="">Başka bir üniversite</option>
+                  {universities.map((u) => (
+                    <option key={u} value={u}>{u}</option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label className="flex flex-col text-xs text-slate-600">
               Giriş yılı (isteğe bağlı)
               <select className="input mt-1" value={entryYear} onChange={(e) => setEntryYear(e.target.value)}>

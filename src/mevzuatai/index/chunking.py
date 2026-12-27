@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 
-from mevzuatai.core.models import Article, Chunk, ParsedDocument
+from mevzuatai.core.models import UNIVERSITY_LAYER, Article, Chunk, ParsedDocument
 from mevzuatai.parse.structure import strip_notes
 
 STRATEGIES = ("fixed", "paragraph", "article")
@@ -90,6 +90,17 @@ def paragraph_chunks(doc: ParsedDocument) -> Iterator[Chunk]:
             )  # fmt: skip
 
 
+def article_and_paragraph_chunks(doc: ParsedDocument) -> Iterator[Chunk]:
+    """University regulations pack several student rules into one article (e.g. art. 25: number,
+    weight and absence rules of midterms). Indexing the paragraphs as well lets the reranker see
+    the one rule that was asked about instead of the diluted article."""
+    yield from article_chunks(doc)
+    several = {a.id for a in doc.articles if len(a.paragraphs) > 1}
+    for c in paragraph_chunks(doc):
+        if c.article_id in several:
+            yield c
+
+
 def fixed_chunks(doc: ParsedDocument) -> Iterator[Chunk]:
     """Fixed-size word windows over the whole document, ignoring structure (baseline).
     Each chunk is attributed to the article in which it starts."""
@@ -111,5 +122,7 @@ def fixed_chunks(doc: ParsedDocument) -> Iterator[Chunk]:
 
 
 def chunk_document(doc: ParsedDocument, strategy: str = "article") -> list[Chunk]:
+    if strategy == "article" and doc.document.layer >= UNIVERSITY_LAYER:
+        return list(article_and_paragraph_chunks(doc))
     fn = {"article": article_chunks, "paragraph": paragraph_chunks, "fixed": fixed_chunks}[strategy]
     return list(fn(doc))

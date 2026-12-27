@@ -235,3 +235,85 @@ LLM zaten reddediyordu; kazanç yalnızca LLM çağrısının atlanması. Kalan 
 Alternatif: eşiği daha da yükseltmek. 0,30'da en düşük puanlı cevaplanabilir soru (0,297) kaybedilir ve hatalar yine
 bitmez; ayrıca eşik ayrılmış sorulara göre ayarlanmış olur. Reddedildi. Kalan hatalar için "kaynak bu soruyu yanıtlıyor mu"
 denetimi gerekir; yapılmadı.
+
+## D-025 · Fırat Üniversitesi yönetmeliği ve üniversite seçimi (2026-12-26)
+Vize oranı, devamsızlık, bütünleme gibi soruların cevabı ulusal mevzuatta değil, üniversite yönetmeliğindedir. İlk katman 3
+belgesi olarak Fırat Üniversitesi Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği (RG 8/7/2024, 32596; 49 madde) eklendi.
+- **Doğru metin:** mevzuat.gov.tr'deki 18550 numaralı metin 2013 tarihlidir ve bu yönetmeliğin 47. maddesiyle kaldırılmıştır.
+  Kaynak bu yüzden Resmî Gazete sayfasıdır; sonraki değişiklikler elle izlenmelidir. PDF olmadığı için kartta "Resmî metni aç" çıkar.
+- **Üniversite kapsamı:** katman 3–4 belgeleri yalnızca o üniversite seçilince aranır; seçilmezse yalnızca ulusal mevzuat.
+  Atıf genişletme de aynı kurala uyar. Tek üniversite yüklüyken formda o seçili gelir.
+- **Sıralama:** üniversite belgeleri normlar hiyerarşisinde bütün ulusal belgelerin altındadır.
+- **Giriş yılı:** yeni üniversite yönetmeliği eskisini bütünüyle kaldırdığı için giriş yılından yeni diye gizlenmez, uyarıyla gösterilir.
+- **Genişletilmiş arama:** seçilen program türü/giriş yılı ile sonuç çıkmazsa bu süzgeçler olmadan bir kez daha aranır ve cevapta
+  kuralın hangi düzey için geçerli olduğu yazılır. Önceden "lisans" seçiliyken lisansüstü soruları "bulunamadı" veriyordu.
+- **Deneyler:** AR-1..AR-5 ve ablation 35 ulusal belgeyle yapıldı, değiştirilmedi. Üniversite seçilmeyen aramalar yeni belgeyi görmez;
+  yine de BM25 ağırlıkları ve eklenen eşanlamlılar küçük fark yaratabilir. Bu, `mevzuatai eval ret` ile ayrıca ölçülür
+  (`…_ret_esigi_universiteli`). Yalnızca `article/bge-m3` indeksi güncellenir; diğer deney indeksleri 35 belgeyle kalır.
+- **Kapsam dışı:** Senato Esasları ve yönergeler. "Tek ders" gibi Senato'ya bırakılan konularda sistem hâlâ cevap veremez.
+Alternatif: bütün üniversiteleri eklemek. Her birinin güncel metnini bulup doğrulamak gerektiği için ertelendi.
+
+### D-025 eki · İlk ölçümden sonraki düzeltmeler (2026-12-26)
+İlk çalıştırmada (`eval/results/2026-12-26_firat_cevap/`) cevaplar tek tek okundu: 20 sorunun 14'ü doğru, 4'ü yanlış yere
+"bulunamadı", 2'si yanıltıcıydı; 5 cevapsız sorunun 5'i reddedildi. Düzeltmeler:
+1. **Fıkra parçaları:** üniversite belgelerinde madde parçalarının yanına fıkra parçaları da indekslenir. Bir maddede birçok
+   ayrı kural bulunduğundan reranker doğru maddeye düşük puan veriyordu ("vize notu" sorusu: 0,199, eşik 0,20). Eşik değiştirilmedi.
+2. **Resmî terim:** "vize", "final", "büt" sorguya eklenmek yerine "ara sınav", "genel sınav", "bütünleme sınavı" ile değiştirilir.
+3. **Yarım anlatılan sınır:** kaynakta "% 40'tan az, % 60'tan fazla olamaz" varken model "%40 ile sınırlıdır" dedi ve sayı denetiminden
+   geçti. İki sınırlı kuralın yalnız birini söyleyen cümle, kuralın kendi metniyle değiştirilir.
+4. **Dayanaksız kalan cümle:** önceki cümlesi silinen "… için de aynı miktar geçerlidir" türü cümleler de silinir.
+5. **Arayüz:** kaynak kartı, cevabın dayandığı fıkrayı aynen gösterir.
+Düzeltmeler bu 20 soruya bakılarak yapıldığı için sonuç, önceden görülmemiş 20 + 8 yeni soruyla (`firat_ayrilmis_*`) ölçülür.
+
+## D-026 · Üniversite kuralını aynen alıntılama ve 0,40 eşiği (2026-12-26)
+D-025 düzeltmelerinden sonraki ölçümde cevaplar tek tek okundu (`2026-12-26_firat_gelistirme`, `2026-12-26_firat_ayrilmis`).
+**Görülmemiş 20 sorunun yalnızca 12'si doğruydu**; 6'sı yanlış ya da yanıltıcı, 2'si yanlış yere "bulunamadı". Görülmemiş 8
+cevapsız sorunun 5'i reddedildi. Okumayı yapay zekâ yaptı, insan kontrolünden geçmedi. Otomatik ölçü (%75 beklenen ifade) bu hataların bir
+kısmını görmez. Çoğu hatada doğru madde bulunmuş, model onu yanlış anlatmış ya da ilgisiz ulusal hükümle karıştırmıştı.
+
+1. **Alıntı:** en iyi 3 üniversite maddesinin her kuralı (fıkra; uzunsa bent ya da cümle) reranker ile ayrıca puanlanır. En iyi
+   kural ≥ 0,50 ise ve ulusal hükümlerden belirgin zayıf değilse cevap, kuralın kendi metnidir; dil modeli çağrılmaz. Neredeyse
+   aynı puanlı ikinci kural da eklenebilir. "Ancak …" ile başlayan istisna, ait olduğu cümleden ayrılmaz.
+2. **Zayıf kaynaklar:** en iyi sonuç üniversite maddesiyse puanı onun yarısının altındaki maddeler ve atıf komşuları modele verilmez.
+3. **Eşik 0,20 → 0,40:** kayıtlı puanlarla hesaplandı. 54 ulusal cevapsız sorunun reddi 49'dan 52'ye çıkar, 298 cevaplanabilir
+   sorudan 1'i (q-0006, 0,297) kaybedilir. D-024'te bu yükseltme reddedilmişti; Fırat sorularında yanlış cevap öğrenciye
+   "bulunamadı"dan daha çok zarar verdiği için karar değişti. Değer **bu sorulara bakılarak** seçildi, bağımsız kanıt değildir.
+4. Aynı cümle iki kez yazılmaz; "md. 12, f.1" gibi kendi maddesini anan sayılar sayı denetimini bozmaz.
+
+**Bedeli:** cevap resmî dildedir, sadeleştirilmez; bir kural başka fıkraya bağlıysa öğrenci kaynak kartını açmalıdır.
+Eski ayrılmış sorular artık görüldüğü için sonuç yeni 20 + 8 soruyla (`firat_ayrilmis2_*`) ölçülür: `bash scripts/firat_test.sh`.
+AR-5 tabloları eski eşikle alınmıştır, değiştirilmedi.
+
+## D-027 · Miktar ve liste soruları (2026-12-26)
+D-026 sürümünün sonucu (cevaplar yönetmelik metniyle karşılaştırılarak okundu): görülmemiş 20 sorunun **18'i doğru, 0 yanlış, 2 "bulunamadı"**,
+8/8 doğru ret. Görülmüş 40 soruda 36 doğru, 2 "bulunamadı", 2 kusurlu; 13/13 doğru ret. Kusurlar için:
+- **Miktar sorusu:** "vize notunun kaçı alınır" sorusuna içinde miktar olmayan fıkra (md. 25/4) alıntılandı. Soru miktar soruyor ve en iyi
+  kuralda miktar yoksa, aynı maddenin miktar içeren en iyi kuralı (puan ≥ 0,40) öne alınır.
+- **Liste sorusu:** "Büte kimler girebilir?" yalnızca not yükseltenleri gösterdi. "kimler, neler, hangi şartlar" sorularında aynı maddenin en
+  fazla üç uygun kuralı yönetmelikteki sırasıyla verilir.
+- **Eşanlamlılar:** bulunamayan 4 soru için "harcımı", "yatırmazsam", "iki yıllık", "geri vermem" gibi sözcükler eklendi. 352 eski sorunun
+  hiçbirinin sorgusu değişmiyor (karşılaştırıldı), bu yüzden eski ölçüm yinelenmedi.
+Bu düzeltmeler görülmüş sorulara bakılarak yapıldı; bağımsız sonuç olarak D-026 satırı geçerlidir. Denetim: `bash scripts/firat_test.sh`.
+
+## D-028 · Kanun ve YÖK sorularında kuralı modele seçtirmek (2026-12-26)
+D-026'daki alıntı yöntemi ulusal mevzuatta üç biçimde denendi. Aynı 60 cevaplanabilir ve 54 cevapsız soru (cevapsızlarda "bulunamadı" oranı):
+
+| Yöntem | Doğru maddeye atıf | Doğru ret | Yanlış yere "bulunamadı" | Kayıt |
+|---|---|---|---|---|
+| Cevabı model yazıyor (D-026'ya kadar) | 51/60 | 52/54 | 3 | `2026-12-26_ulusal_model` |
+| Reranker'ın en iyi kuralı alıntılanıyor | 57/60 | 51/54 | 0 | `2026-12-26_ulusal_alinti` |
+| Kuralı yalnızca model seçiyor | 52/60 | 51/54 | 1 | `2026-12-26_ulusal_secim` |
+
+- **Neden seçim:** kanunlarda benzer kurallar yan yanadır ve reranker hepsine 1,0'a yakın puan verir; "tezli" sorusunda "tezsiz" kuralı başa geçti.
+- **Neden yalnızca model değil:** model, açıkça zayıf bir kurala geçtiğinde neredeyse hep yanıldı (yeni 40 soruda 32 doğru atıf).
+- **Karar (`settle_choice`):** modelin seçimi, en iyi puanlı kuralı içeriyorsa ya da onunla başa başsa (olasılık oranı en az yarısı) geçerlidir. Değilse
+  en iyi kural alınır; onun puanı da 0,90'ın altındaysa cevabı eskisi gibi model yazar. Eşikler bu kayıtlara bakılarak seçildi; bağımsız ölçüm
+  `ulusal_ayrilmis2_*` sorularıyla yapılır: `bash scripts/son_test.sh`.
+- Seçilen üniversitenin ilgili bir maddesi varsa ulusal kural onun yerine alıntılanmaz.
+- Geçici maddeye dayanan cevaba "belirli bir dönemi kapsar" uyarısı eklenir. Eski af maddeleri hâlâ öne çıkabiliyor.
+- Kapatmak için `config/app.yaml` → `national_rules: false`. AR deneyleri modelin yazdığı cevaplarla ölçüldüğü için bu ayarı kullanmaz.
+
+**D-028 bağımsız ölçümü** (`2026-12-26_son_ulusal`, `2026-12-26_son_firat`): görülmemiş 40 kanun ve YÖK sorusunun 37'sinde doğru maddeye atıf var,
+yanlış yere "bulunamadı" yok; 10 cevapsız sorunun 10'u reddedildi. Cevaplar yapay zekâyla tek tek okundu: 35'i tam doğru, 4'ü eksik ya da kısmen
+ilgili, 1'i yanlış ("dikey geçişte not ortalaması etkiler mi" sorusunda modelin yazdığı cevap). Fırat soruları bozulmadı: 60/60 ve 21/21.
+Ana setin soruları maddelerden üretildiği için gerçek öğrenci sorularında oran daha düşük olabilir.

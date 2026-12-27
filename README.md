@@ -67,6 +67,8 @@ Modüller, veri akışı ve genişletme noktaları: [`docs/ARCHITECTURE.md`](doc
 
 - Madde bazlı bölütleme, sabit uzunluklu bölütlemeye göre recall@5'i 0,428'den 0,980'e çıkardı.
 - Mevzuatta cevabı olmayan ve eşik seçiminde görülmemiş 32 sorunun 28'inde sistem doğru biçimde "bulunamadı" dedi; **4'ünü ilgisiz maddeyle cevapladı**.
+- Fırat Üniversitesi yönetmeliğinde, önceden görülmemiş 20 sorunun 18'i doğru cevaplandı, 2'sinde cevap bulunamadı; 8 cevapsız sorunun tamamı reddedildi.
+- Kanun ve YÖK kurallarında, kuralı aynen gösteren son sürüm görülmemiş 40 sorunun 35'ini tam doğru cevapladı; 10 cevapsız sorunun tamamını reddetti.
 - Ana setin etiketleri yapay zekâyla hazırlandı, insan doğrulaması yapılmadı.
 
 Tüm deneyler ve sınırlılıklar: [`docs/rapor/sonuclar.md`](docs/rapor/sonuclar.md) · Proje raporu: [`docs/rapor/rapor.md`](docs/rapor/rapor.md)
@@ -135,8 +137,9 @@ scripts/           temiz kurulum kontrolü
 
 ## Durum
 
-M0–M10 tamamlandı; M11 (dokümantasyon ve teslim) sürüyor. Üniversite ve fakülte belgeleri (katman 3–4) henüz eklenmedi:
-sistem şu an yalnızca kanun, Cumhurbaşkanı kararı ve YÖK düzeyindeki 35 belgeyi biliyor.
+M0–M10 tamamlandı; M11 (dokümantasyon ve teslim) sürüyor. Sistem kanun, Cumhurbaşkanı kararı ve YÖK
+düzeyindeki 35 belgeyi ve Fırat Üniversitesinin ön lisans ve lisans yönetmeliğini biliyor. Üniversite yönetmeliğini kurmak için bir kez
+`bash scripts/firat_ekle.sh` çalıştırın. Fakülte belgeleri (katman 4) eklenmedi.
 
 Ayrıntılar ve ölçümler: [`docs/PROGRESS.md`](docs/PROGRESS.md) · Teknik kararlar: [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
 Açık görevler: [Issues](https://github.com/dijital-proje/yonetmelik-asistani/issues).

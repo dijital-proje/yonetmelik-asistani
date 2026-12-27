@@ -43,8 +43,13 @@ sequenceDiagram
     API->>R: soru + filtreler
     R->>R: eşanlamlı → dense + BM25 → RRF → reranker → atıf genişletme
     R-->>G: en fazla 8 madde + 4 atıf komşusu
-    alt en iyi reranker puanı < 0,20
+    alt en iyi reranker puanı < 0,40
         G-->>K: "Mevzuatta bu konuda hüküm bulunamadı."
+    else seçilen üniversitenin tek bir kuralı soruyu doğrudan karşılıyor (puan ≥ 0,50)
+        G-->>K: kuralın kendi metni ve atıfı (dil modeli kullanılmaz)
+    else kanun ya da YÖK kuralı karşılıyor (D-028)
+        G->>LLM: en iyi 10 kural + soru, "hangisi cevaplıyor?"
+        G-->>K: seçilen kuralın kendi metni ve atıfı
     else
         G->>LLM: en fazla 6 kaynak madde + soru
         LLM-->>K: taslak (akış)
@@ -124,7 +129,7 @@ Bileşenler `core/interfaces.py` içindeki protokollerin arkasındadır:
 | `GraphStore` | Bellek içi, PostgreSQL | `graph/pipeline.py` (ör. Neo4j) |
 
 Yeni belge eklemek için kod gerekmez: `config/sources.yaml` ya da `data/inbox/` + `make ingest && make index`, veya yönetici panelinden yükleme.
-Üniversite ve fakülte belgelerinin yerleri `sources.yaml` içinde `TODO` olarak hazırdır.
+Fırat Üniversitesi yönetmeliği `sources.yaml` içindedir; fakülte belgelerinin yerleri `TODO` olarak hazırdır.
 
 Olası sonraki adımlar: katman 3–4 belgeleri, "bu kaynak soruyu yanıtlıyor mu" denetimi, LLM destekli atıf çözümü, geçici maddelerin süre bilgisi.
 

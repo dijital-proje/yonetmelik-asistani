@@ -23,7 +23,9 @@ Derlem 35 belge ve 963 maddeden oluşur. Madde sınırlarına uyan bölütleme, 
 sonuçta bulma oranını (recall@5) 0,428'den 0,980'e çıkardı; tam sistemde bu oran 0,986, ortalama karşılıklı sıra (MRR) 0,953'tür.
 Öğrenci diliyle yazılmış 20 soruluk küçük sette değerler daha düşüktür (0,883 ve 0,850). Hibrit aramanın katkısı ve cümle doğrulama
 katmanının uydurmayı azalttığı gösterilemedi. Sistemin asıl zayıflığı, mevzuatta karşılığı olmayan soruların bir kısmını ilgisiz bir
-maddeyle cevaplamasıdır: eşik seçiminde görülmemiş 32 sorunun 28'i doğru biçimde reddedildi, 4'ü reddedilmedi.
+maddeyle cevaplamasıdır: eşik seçiminde görülmemiş 32 sorunun 28'i doğru biçimde reddedildi, 4'ü reddedilmedi. Sisteme sonradan bir
+üniversite yönetmeliği (Fırat Üniversitesi, 49 madde) eklendi; uygun kuralın aynen alıntılandığı son sürümde, önceden görülmemiş 20 sorunun
+18'i doğru cevaplandı, 2'sinde cevap bulunamadı, 8 cevapsız sorunun tamamı reddedildi.
 
 **Anahtar kelimeler:** erişimle zenginleştirilmiş üretim, hukuki doğal dil işleme, Türkçe bilgi erişimi, yükseköğretim mevzuatı, dijital dönüşüm
 
@@ -81,6 +83,10 @@ Belge listesi elle yazılmadı; YÖK'ün mevzuat sayfaları ve mevzuat.gov.tr ar
 yinelenen 77 aday gerekçesi kaydedilerek elendi. Kalan 35 belgenin 5'i kanun ve Cumhurbaşkanı kararı (katman 1), 30'u YÖK yönetmelik
 ve usul-esaslarıdır (katman 2). Her dosyanın adresi, indirme tarihi ve sha256 özeti saklanır; özet değişince yeni sürüm oluşur.
 
+Vize oranı, devamsızlık ve bütünleme gibi konular üniversite yönetmeliklerinde düzenlenir. Bu nedenle deneylerden sonra Fırat Üniversitesi
+Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği [17] (49 madde, katman 3) eklendi. Üniversite belgeleri yalnızca öğrenci o üniversiteyi
+seçtiğinde aranır. AR-1–AR-5 ve bileşen çıkarma deneyleri 35 ulusal belgeyle yapılmıştır.
+
 ### 3.2 Ayrıştırma
 
 Metin öncelikle resmî HTML'den alınır, çünkü paragraf sınırları orada korunur; PDF, sayfa ve vurgulama konumu için kullanılır. Taranmış
@@ -112,7 +118,11 @@ Cevap cümlelere bölünür. Bir cümledeki bütün sayılar atıf yapılan fık
 cümle kabul edilir; kalanlar aynı modele hakem olarak sorulur. Dil modelinin hakemliğinde yanlılıklar ve sınırlı akıl yürütme bilinen
 sorunlardır [14]; önce kural uygulanmasının nedeni budur. Desteklenmeyen cümle çıkarılır, gerekirse cevap bir kez yeniden üretilir.
 
-En iyi reranker puanı 0,20'nin altındaysa ya da model kaynakta cevap bulamazsa sistem "Mevzuatta bu konuda hüküm bulunamadı" der.
+Üniversite yönetmeliğinde bir madde birbirinden bağımsız birçok kural içerebilir. Bu yüzden en iyi üç üniversite maddesinin fıkraları (uzunsa
+bent ya da cümleleri) reranker ile ayrıca puanlanır. En iyi kuralın puanı en az 0,50 ise ve ulusal hükümler belirgin biçimde daha uygun değilse,
+cevap dil modeline yazdırılmaz; kuralın kendi metni atıfıyla gösterilir.
+
+En iyi reranker puanı 0,40'ın altındaysa ya da model kaynakta cevap bulamazsa sistem "Mevzuatta bu konuda hüküm bulunamadı" der.
 
 ## 4. Sistem
 
@@ -194,7 +204,23 @@ ilan tarihlerini ders programı tarihi gibi verdi. Cümle kaynakta geçtiği iç
 | **Seçimde görülmemiş (32)** | 28 doğru ret | **28 doğru ret** |
 
 Yeni eşik 298 cevaplanabilir sorunun hiçbirini reddetmedi, ama görülmemiş sorularda iyileşme de sağlamadı. İlk satırdaki artış, eşik o sorulara
-bakılarak seçildiği için kanıt sayılmaz. Joren ve arkadaşlarının [4] "yeterli bağlam" yaklaşımı bu sorunun doğal devamıdır.
+bakılarak seçildiği için kanıt sayılmaz. Eşik daha sonra Fırat Üniversitesi denemesinde 0,40'a yükseltildi: aynı 54 cevapsız sorunun 52'si
+reddedildi, 298 cevaplanabilir sorudan biri de cevapsız kaldı. Bu değer aynı sorulara bakılarak seçildiği için bağımsız bir ölçüm değildir. Joren ve arkadaşlarının [4] "yeterli bağlam" yaklaşımı bu sorunun doğal devamıdır.
+
+### 5.7 Üniversite yönetmeliği
+
+Fırat Üniversitesi yönetmeliği için sorular öğrenci diliyle yazıldı ve cevaplar yönetmelik metniyle tek tek karşılaştırıldı. Karşılaştırmayı
+yapay zekâ aracı yaptı. Her düzeltmeden sonra, düzeltmede kullanılmamış yeni sorularla ölçüm yapıldı:
+
+| Sürüm (önceden görülmemiş sorular) | Doğru | Yanlış ya da yanıltıcı | Bulunamadı | Cevapsız sorularda doğru ret |
+|---|---|---|---|---|
+| Cevabı dil modeli yazıyor (20 + 8) | 12 | 6 | 2 | 5/8 |
+| **Uygun kural aynen alıntılanıyor (20 + 8)** | **18** | **0** | **2** | **8/8** |
+
+İki satırın soruları farklıdır; ikinci setin daha kolay olma olasılığı dışlanamaz. Aynı sürüm, düzeltmelerde kullanılan 40 sorunun 36'sını doğru
+cevapladı; 2 soru cevapsız kaldı, 2 cevap yanlış ya da eksikti. İlk sürümde hataların çoğu doğru madde bulunduğu hâlde modelin onu yanlış
+aktarmasından doğuyordu; alıntı bu hata türünü ortadan kaldırır. Bedeli, cevabın resmî dilde kalmasıdır. Tablodaki ölçümden sonra bu hatalar
+için küçük düzeltmeler yapıldı (D-027).
 
 ## 6. Dijital dönüşüm katkısı
 
@@ -212,7 +238,7 @@ Bu katkılar tasarım düzeyindedir. Gerçek kullanıcılarla deneme yapılmadı
 - **Etiketler insan doğrulamasından geçmedi.** Ana set tek bir yapay zekâ etiketleyiciyle, tek geçişte etiketlendi; etiketleyiciler arası uyum hesaplanamaz.
 - **Ana set kolaylaşmış olabilir.** Sorular maddelerden üretildi, bozuk olanlar elendi ve 205'i yeniden yazıldı. Duman setindeki düşük değerler bunu düşündürür.
 - **Örneklem küçüktür.** Üretimde 40 + 20, cevapsızlarda toplam 54 soru vardır. Deneyler bir kez çalıştırıldı.
-- **Kapsam dardır.** Üniversite ve fakülte belgeleri yoktur; öğrencinin birçok gündelik sorusu bu belgelerdedir. Ayrı bir öğrenci disiplin yönetmeliği kaynaklarda bulunamadı.
+- **Kapsam dardır.** Üniversite düzeyinde yalnızca Fırat Üniversitesinin ön lisans ve lisans yönetmeliği vardır; Senato esasları, yönergeler ve fakülte belgeleri yoktur. Yönetmelik değişiklikleri elle izlenir. Ayrı bir öğrenci disiplin yönetmeliği kaynaklarda bulunamadı.
 - **Bilinen hatalı cevaplar vardır.** "Kınama cezası hangi davranışlarda verilir?" sorusunda öğrenci yerine personel hükümleri, af sorusunda süresi geçmiş bir geçici madde anlatılıyor. Doğru madde bulunsa da model yanlış kaynağı seçebiliyor.
 - **Dil her zaman akıcı değildir.** 7 milyar parametreli yerel model zaman zaman bozuk cümle kuruyor.
 - **Güven skoru kalibre edilmedi**; yüksek skor doğru cevap garantisi değildir.
@@ -237,7 +263,7 @@ kullanıma açılmadan önce çözülmesi gereken ilk sorun budur.
 
 1. Cevaptan önce kaynağın soruyu gerçekten yanıtlayıp yanıtlamadığını denetlemek ve yeni, görülmemiş sorularla ölçmek,
 2. etiketlerin rastgele bir bölümünü iki insan etiketleyiciyle doğrulamak,
-3. üniversite ve fakülte belgelerini eklemek,
+3. Fırat Üniversitesinin yönergelerini ve başka üniversitelerin yönetmeliklerini eklemek,
 4. geçici maddelerin süre bilgisini modellemek,
 5. gerçek öğrencilerle kullanıcı denemesi yapmak.
 
@@ -259,3 +285,4 @@ kullanıma açılmadan önce çözülmesi gereken ilk sorun budur.
 14. Zheng, L., Chiang, W.-L., Sheng, Y., ve ark. (2023). Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. *NeurIPS 2023 Datasets and Benchmarks Track*. arXiv:2306.05685.
 15. Wang, L., Yang, N., Huang, X., Yang, L., Majumder, R., Wei, F. (2024). Multilingual E5 Text Embeddings: A Technical Report. arXiv:2402.05672.
 16. 6698 sayılı Kişisel Verilerin Korunması Kanunu. Resmî Gazete, 7 Nisan 2016, Sayı 29677.
+17. Fırat Üniversitesi Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği. Resmî Gazete, 8 Temmuz 2024, Sayı 32596. <https://www.resmigazete.gov.tr/eskiler/2024/07/20240708-2.htm>

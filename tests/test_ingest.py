@@ -159,3 +159,24 @@ def test_link_page_discovery_and_robots(tmp_path: Path) -> None:
     ]
     assert found[0].mevzuat == MevzuatKey(1, 5, 2547)
     assert found[1].url == "https://example.gov.tr/tr/document/474"
+
+
+def test_local_ingest_downloads_only_university_sources(tmp_path: Path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    from mevzuatai.core.config import Settings
+    from mevzuatai.ingest import pipeline
+
+    seen = []
+
+    def fake(client, manifest, c, raw_root):  # type: ignore[no-untyped-def]
+        seen.append((c.institution, c.layer))
+        return ManifestEntry(id=c.doc_id, title=c.title, url=c.url, doc_type=c.doc_type,
+                             layer=c.layer, institution=c.institution, status="ok")  # fmt: skip
+
+    def no_discovery(*a: object) -> None:
+        raise AssertionError("discovery must not run")
+
+    monkeypatch.setattr(pipeline, "discover", no_discovery)
+    monkeypatch.setattr(pipeline, "download_candidate", fake)
+    report = pipeline.run_ingest(Settings(_env_file=None, data_dir=tmp_path), local_only=True)
+    assert seen == [("Fırat Üniversitesi", 3)] and report["selected"] == 1
+    assert not (tmp_path / "discovery_report.json").exists()
