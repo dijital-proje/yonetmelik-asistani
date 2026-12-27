@@ -59,6 +59,8 @@ def evaluate_answers(
             )
             if choice := a.retrieval_debug.get("rule_choice"):
                 row["kural_secimi"] = choice
+            if rules := a.retrieval_debug.get("university_rules"):
+                row["universite_kurallari"] = rules
             rows.append(row)
             if on_row:
                 on_row(row)

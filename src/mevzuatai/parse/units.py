@@ -137,7 +137,18 @@ def _pdf_lines(path: Path) -> list[_Line]:
                 if re.fullmatch(r"\d{1,4}|Sayfa\s*\d+\s*/\s*\d+", ln.text):
                     continue
                 out.append(ln)
-    return out
+        pages = doc.page_count
+    return drop_running_lines(out, pages)
+
+
+def drop_running_lines(lines: list[_Line], pages: int) -> list[_Line]:
+    """Headers and footers outside the narrow margins: the same text at the same height on at
+    least three pages and on more than half of them."""
+    seen: dict[tuple[str, int], set[int]] = {}
+    for ln in lines:
+        seen.setdefault((ln.text, round(ln.y0 / 5)), set()).add(ln.page)
+    running = {k for k, on in seen.items() if len(on) >= 3 and 2 * len(on) > pages}
+    return [ln for ln in lines if (ln.text, round(ln.y0 / 5)) not in running]
 
 
 def units_from_pdf(path: Path) -> list[Unit]:

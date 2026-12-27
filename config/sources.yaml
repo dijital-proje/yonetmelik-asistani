@@ -146,6 +146,14 @@ local_sources:
     doc_type: yonetmelik
     layer: 3
     institution: Fırat Üniversitesi
+  # Yönetmelik md. 31, geçme sınırlarını (final en az 50 vb.) Senato'ya bırakır; sayılar bu belgededir.
+  # Belgenin karar no ve tarih alanları boştur; yeni sürüm çıkarsa adres değişir (mevzuat.firat.edu.tr'den izleyin).
+  - title: Fırat Üniversitesi Önlisans ve Lisans Eğitim-Öğretim Senato Esasları
+    short_name: Fırat Üni. Senato Esasları
+    url: https://www.firat.edu.tr/documents/1733994861.pdf
+    doc_type: usul_esas
+    layer: 3
+    institution: Fırat Üniversitesi
   - title: TODO Fakülte yönergesi
     url: TODO
     doc_type: yonerge

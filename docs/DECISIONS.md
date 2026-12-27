@@ -323,3 +323,11 @@ Sitede "vize notu o dersin notunu yüzden kaç etkiler" sorusuna bütünleme kur
 aynı maddede arıyordu. Artık en iyi kuralda miktar yoksa önce aynı maddede, sonra yakın puanlı (en az 0,8 katı) başka maddede aranır; o da yoksa
 alıntı yapılmaz ve cevabı model iki maddeyi okuyarak yazar. "Kaç etkiler, notuna etkisi, kaçı alınır" ifadeleri "başarı notuna katkısı" terimiyle
 genişletildi. Kayıtlı soru setlerinde yalnızca iki Fırat sorusunun sorgusu değişir. Gerçek modelle ölçülmedi.
+
+## D-030 · Fırat Senato Esasları (2026-12-27)
+"Dersi geçmek için finalden en az kaç almam gerekiyor" sorusuna sınava girme şartları (md. 27/2) gösterildi. Yönetmelik bu sınırı yazmaz, md. 31 ile
+Senato'ya bırakır. Sayı (final en az 50) Senato Esasları md. 22/7'dedir; belge katman 3'e `usul_esas` olarak eklendi.
+- **Güncellik riski:** belgenin karar no, yayın ve revizyon tarihi alanları boştur. Adresindeki zaman damgası Aralık 2024'ü gösterir. Daha yeni bir sürüm bulunamadı, ama
+  olmadığı kesin değildir; öğrenci işlerinden teyit edilmelidir. Tıp ve Diş Hekimliği fakülteleri kapsam dışıdır.
+- Ayrıştırıcı, dar kenar boşluğu dışında kalan yinelenen sayfa başlıklarını atar. Alıntı adayı üniversite maddesi 3'ten 4'e çıktı.
+- Kurulum ve denetim: `bash scripts/firat_ekle.sh`; ölçüm: `bash scripts/firat_test.sh`.

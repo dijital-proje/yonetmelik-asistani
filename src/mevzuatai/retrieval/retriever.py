@@ -31,7 +31,8 @@ from mevzuatai.index.sparse import BM25SparseEncoder
 from mevzuatai.retrieval.quotes import QuoteUnit, quote_units
 
 RRF_K = 60
-QUOTED_ARTICLES = 3  # best university articles whose single rules are scored too
+NATIONAL_ARTICLES = 3  # the same for national articles
+QUOTED_ARTICLES = 4  # best university articles whose single rules are scored too
 
 
 @dataclass
@@ -287,9 +288,17 @@ class Retriever:
             rules = self._score_rules(expanded, local)
             for aid, scored in rules.items():
                 art_scores[aid] = max(art_scores[aid], scored[0][0])
+            debug["university_rules"] = sorted(
+                (
+                    (round(s, 3), f"{aid.split(':')[-1]}/{u.para}", u.text[:160])
+                    for aid, scored in rules.items()
+                    for s, u in scored[:3]
+                ),
+                reverse=True,
+            )[:8]
             if cfg.national_rules:
                 # Used for quoting only: ranking and the refusal threshold keep the article score.
-                national = [a for a in ranked if not self._is_local(a)][:QUOTED_ARTICLES]
+                national = [a for a in ranked if not self._is_local(a)][:NATIONAL_ARTICLES]
                 rules |= self._score_rules(expanded, national)
             ranked = sorted(cands, key=lambda a: -art_scores[a])
 

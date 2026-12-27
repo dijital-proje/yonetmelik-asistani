@@ -178,5 +178,5 @@ def test_local_ingest_downloads_only_university_sources(tmp_path: Path, monkeypa
     monkeypatch.setattr(pipeline, "discover", no_discovery)
     monkeypatch.setattr(pipeline, "download_candidate", fake)
     report = pipeline.run_ingest(Settings(_env_file=None, data_dir=tmp_path), local_only=True)
-    assert seen == [("Fırat Üniversitesi", 3)] and report["selected"] == 1
+    assert seen == [("Fırat Üniversitesi", 3)] * 2 and report["selected"] == 2
     assert not (tmp_path / "discovery_report.json").exists()
