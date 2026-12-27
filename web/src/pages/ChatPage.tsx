@@ -75,13 +75,19 @@ function Confidence({ value }: { value: number }) {
   );
 }
 
+/** Labelled select; label and value share one box so their left edges line up. */
 function FilterSelect({ label, value, onChange, children }: { label: string; value: string; onChange: (v: string) => void; children: React.ReactNode }) {
   return (
-    <label className="flex shrink-0 flex-col gap-1 text-xs font-medium text-muted">
-      {label}
-      <select className="input max-w-[14rem] py-1.5" value={value} onChange={(e) => onChange(e.target.value)}>
+    <label className="relative flex shrink-0 flex-col rounded-md border border-line bg-surface px-3 pb-1.5 pt-1 transition duration-150 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 hover:border-muted/50">
+      <span className="text-xs text-muted">{label}</span>
+      <select
+        className="max-w-[13rem] cursor-pointer appearance-none truncate bg-transparent p-0 pr-6 text-sm font-medium text-ink focus:outline-none"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      >
         {children}
       </select>
+      <Icon name="chevronDown" className="pointer-events-none absolute bottom-2 right-2.5 size-3.5 text-muted" />
     </label>
   );
 }
@@ -277,7 +283,7 @@ export default function ChatPage({ universities }: { universities: string[] }) {
       <textarea
         id="soru"
         ref={inputRef}
-        className="block w-full resize-none bg-transparent px-1 py-1 text-base placeholder:text-muted/70 focus:outline-none"
+        className="block w-full resize-none bg-transparent px-0.5 py-1 text-base placeholder:text-muted/70 focus:outline-none"
         rows={empty ? 3 : 1}
         maxLength={1000}
         placeholder={empty ? "Örn. Azami öğrenim süremi aşarsam kaydım silinir mi?" : "Yeni bir soru sorun…"}
@@ -312,7 +318,7 @@ export default function ChatPage({ universities }: { universities: string[] }) {
           <option value="lisansustu">Lisansüstü</option>
         </FilterSelect>
         <div className="ml-auto flex shrink-0 items-center gap-3">
-          {empty && <span className="hidden text-xs text-muted xl:block">Enter ile gönder · Shift+Enter yeni satır</span>}
+          {empty && <span className="hidden text-xs text-muted 2xl:block">Enter ile gönder · Shift+Enter yeni satır</span>}
           {busy ? (
             <button type="button" className="btn py-2" onClick={() => abortRef.current?.abort()}>
               <Icon name="stop" />
