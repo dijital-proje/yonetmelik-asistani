@@ -54,6 +54,7 @@ class Services:
                     GenerationConfig(
                         verify=gen.get("verify", True),
                         min_confidence=gen.get("min_confidence", 0.35),
+                        answerability=gen.get("answerability", "none"),
                     ),
                 )
             return self._answer

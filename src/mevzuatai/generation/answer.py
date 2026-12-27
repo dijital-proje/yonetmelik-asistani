@@ -17,6 +17,7 @@ from typing import Any
 from mevzuatai.core.interfaces import ChatMessage, LLMProvider
 from mevzuatai.core.models import UNIVERSITY_LAYER, Article, DocType
 from mevzuatai.core.text import fold
+from mevzuatai.generation.answerability import AnswerabilityJudge, build_judge
 from mevzuatai.generation.prompts import (
     CHOOSE_SYSTEM,
     CHOOSE_TEMPLATE,
@@ -95,6 +96,9 @@ class GenerationConfig:
     # search hit is below this, retrieval is considered empty -> "not found" without the LLM.
     # 0.02, then 0.2 let weakly related articles through; see D-024 and D-026.
     min_rerank_score: float = 0.4
+    # M12: after the threshold, ask whether the sources actually answer the question (D-033).
+    # none | llm (model verdict) | llm_evidence (verdict counts only with a quote found in a source)
+    answerability: str = "none"
     # A university rule that matches the question this well is quoted verbatim, without the LLM.
     quote: bool = True
     min_quote_score: float = 0.5
@@ -363,6 +367,7 @@ class AnswerService:
         self.retriever = retriever
         self.llm = llm
         self.config = config or GenerationConfig()
+        self.judge: AnswerabilityJudge | None = build_judge(llm, self.config.answerability)
 
     # --------------------------------------------------------------- retrieval
     def _retrieve(self, question: str, filters: dict[str, Any] | None) -> RetrievalResult:
@@ -431,6 +436,20 @@ class AnswerService:
         if res.debug.get("reranked"):
             return best_rerank_score(res) < self.config.min_rerank_score
         return False
+
+    def _answerable(self, question: str, res: RetrievalResult) -> bool:
+        """The judge's verdict on the best search hits, computed once per retrieval."""
+        if self.judge is None:
+            return True
+        if "answerability" not in res.debug:
+            t0 = time.time()
+            search = sorted((a for a in res.articles if a.via == "search"), key=lambda a: -a.score)
+            verdict = self.judge.judge(question, search)
+            res.debug["answerability"] = verdict.to_dict() | {
+                "judge": self.judge.name,
+                "ms": int((time.time() - t0) * 1000),
+            }
+        return bool(res.debug["answerability"]["answerable"])
 
     def _quotes(self, question: str, res: RetrievalResult) -> list[Quote]:
         """The rule(s) that answer the question by themselves: the chosen university's first,
@@ -787,6 +806,11 @@ class AnswerService:
 
         if self._retrieval_empty(res):
             return self._not_found(question, sources, timings, res, reason="getirme boş/ilgisiz")
+        if not self._answerable(question, res):
+            timings["answerability_ms"] = res.debug["answerability"]["ms"]
+            return self._not_found(
+                question, sources, timings, res, reason="kaynaklar soruyu yanıtlamıyor"
+            )
 
         if raw_answer is None:
             if quotes := self._quotes(question, res):
@@ -938,7 +962,11 @@ class AnswerService:
         sources = self._select_sources(res)
         yield {"type": "sources", "sources": [self._source_dict(r, False) for r in sources]}
         draft = ""
-        if not self._retrieval_empty(res) and not self._quotes(question, res):
+        if (
+            not self._retrieval_empty(res)
+            and self._answerable(question, res)
+            and not self._quotes(question, res)
+        ):
             for chunk in self.llm.stream(
                 self._messages(
                     question,

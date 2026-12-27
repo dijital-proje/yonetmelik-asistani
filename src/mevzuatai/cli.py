@@ -393,6 +393,18 @@ def eval_cmd(
         typer.echo(f"Sonuç: {d}")
 
 
+@app.command("eval-cevaplanabilirlik")
+def eval_answerability(
+    bolum: str = typer.Option("test", help="gelistirme (istem geliştirme) | test (bir kez, ayrılmış)"),
+) -> None:
+    """M12 / AR-6: cevaplanabilirlik denetimini ölç (sonuç eval/results/<tarih>_ar6_.../)."""
+    from mevzuatai.core.config import get_settings
+    from mevzuatai.eval.answerability_eval import run_ar6
+
+    _setup_logging(False)
+    typer.echo(f"Sonuç: {run_ar6(get_settings(), bolum)}")
+
+
 @app.command("eval-regression")
 def eval_regression(
     force: bool = typer.Option(False, "--force", help="Manifest değişmese de çalıştır"),
