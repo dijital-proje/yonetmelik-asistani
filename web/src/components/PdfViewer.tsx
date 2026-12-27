@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as pdfjs from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+import Icon from "./Icon";
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -86,30 +87,59 @@ export default function PdfViewer({ documentId, title, page, bbox, onClose }: Pr
   }, [hl]);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`${title} – sayfa ${current}`} className="fixed inset-0 z-50 flex flex-col bg-black/60 p-2 sm:p-6" onClick={onClose}>
-      <div className="mx-auto flex max-h-full w-full max-w-4xl flex-col rounded-lg bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex flex-wrap items-center gap-2 border-b px-4 py-2">
-          <h2 className="mr-auto text-sm font-semibold">{title}</h2>
-          <button className="btn" disabled={current <= 1} onClick={() => setCurrent((c) => c - 1)} aria-label="Önceki sayfa">‹</button>
-          <span className="text-sm" aria-live="polite">
-            Sayfa {current}
-            {doc ? ` / ${doc.numPages}` : ""}
-          </span>
-          <button className="btn" disabled={!doc || current >= doc.numPages} onClick={() => setCurrent((c) => c + 1)} aria-label="Sonraki sayfa">›</button>
-          <a className="btn" href={`/api/documents/${encodeURIComponent(documentId)}/pdf#page=${current}`} target="_blank" rel="noreferrer">Yeni sekmede aç</a>
-          <button ref={closeRef} className="btn" onClick={onClose}>Kapat</button>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${title} – sayfa ${current}`}
+      className="fixed inset-0 z-50 flex animate-fade-in flex-col bg-black/60 p-2 backdrop-blur-sm sm:p-6"
+      onClick={onClose}
+    >
+      <div
+        className="mx-auto flex max-h-full w-full max-w-4xl animate-scale-in flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-lift"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5">
+          <h2 className="mr-auto flex items-center gap-2 text-sm font-semibold">
+            <Icon name="file" className="size-4 text-muted" />
+            {title}
+          </h2>
+          <div className="flex items-center gap-1 rounded-full bg-sunken p-0.5">
+            <button className="btn-ghost px-2" disabled={current <= 1} onClick={() => setCurrent((c) => c - 1)} aria-label="Önceki sayfa">
+              <Icon name="chevronLeft" />
+            </button>
+            <span className="px-1 text-sm tabular-nums" aria-live="polite">
+              Sayfa {current}
+              {doc ? ` / ${doc.numPages}` : ""}
+            </span>
+            <button className="btn-ghost px-2" disabled={!doc || current >= doc.numPages} onClick={() => setCurrent((c) => c + 1)} aria-label="Sonraki sayfa">
+              <Icon name="chevronRight" />
+            </button>
+          </div>
+          <a className="btn" href={`/api/documents/${encodeURIComponent(documentId)}/pdf#page=${current}`} target="_blank" rel="noreferrer">
+            <Icon name="external" />
+            Yeni sekmede aç
+          </a>
+          <button ref={closeRef} className="btn" onClick={onClose}>
+            <Icon name="close" />
+            Kapat
+          </button>
         </div>
-        <div className="overflow-auto p-3">
+        {/* PDF pages are white regardless of theme, so the backdrop stays neutral. */}
+        <div className="overflow-auto bg-sunken p-3">
           {error ? (
-            <p className="text-red-700">{error}</p>
+            <p role="alert" className="flex items-center gap-2 p-6 text-danger">
+              <Icon name="alert" className="size-5" />
+              {error}
+            </p>
           ) : (
-            <div className="relative mx-auto w-fit">
-              <canvas ref={canvasRef} aria-label={`PDF sayfa ${current}`} />
+            <div className="relative mx-auto w-fit overflow-hidden rounded-lg bg-white shadow-card">
+              {!doc && <div className="skeleton h-[70vh] w-[min(80vw,56rem)] rounded-none" role="status" aria-label="PDF yükleniyor" />}
+              <canvas ref={canvasRef} aria-label={`PDF sayfa ${current}`} className={doc ? "" : "hidden"} />
               {hl && (
                 <div
                   ref={hlRef}
                   aria-hidden
-                  className="pointer-events-none absolute rounded border-2 border-amber-500 bg-amber-300/30"
+                  className="pointer-events-none absolute animate-fade-in rounded border-2 border-amber-500 bg-amber-300/30"
                   style={{ left: hl.left, top: hl.top, width: hl.width, height: hl.height }}
                 />
               )}

@@ -344,3 +344,17 @@ Cevapsız 21 sorunun 19'u reddedildi; kalan ikisi vize tarihini soruyor ve yeni 
   İkinci alıntı yalnızca aynı belgeden eklenir.
 - **Denetim:** ölçümde kaydedilen kural puanlarıyla yeniden hesaplandı: alıntılanan 62 sorunun 62'sinde beklenen bilgi var. Sorular görülmüştür ve
   bu hesap modeli çalıştırmaz; "çan eğrisi" ve "en az kaç ders" için eklenen eşanlamlılar da gerçek modelle ölçülmedi.
+
+## D-032 · Arayüz yenileme (2026-12-27)
+Arayüz işlevsel ama düzdü; öğrencinin rahat kullanacağı kartlı ve animasyonlu bir tasarıma geçildi. Uç noktalar ve veri akışı değişmedi.
+- **Renkler:** anlamsal değişkenler (`web/src/index.css`: kâğıt, yüzey, marka, vurgu, uyarı …) Tailwind'e `tailwind.config.js` üzerinden bağlandı.
+  Açık ve koyu tema aynı sınıfları kullanır; koyu tema işletim sistemi tercihine göre açılır. Katman renkleri: 1 altın, 2 lacivert, 3 yeşil, 4 mor.
+- **Yazı tipi ve simgeler:** başlıklarda sistemdeki serif, metinde sistem yazı tipi; simgeler satır içi SVG (`components/Icon.tsx`). Yeni bağımlılık
+  ve dış istek yok (yazı tipi için de).
+- **Animasyon:** yalnızca CSS (sayfa geçişi, kartların sırayla girişi, iskelet yükleme, atıf tıklanınca kaynak kartı vurgusu).
+  `prefers-reduced-motion` açıkken kapanır.
+- **Davranış eklemeleri:** soru kutusu ilk sorudan sonra alta sabitlenir, yanıt üretilirken "Durdur" düğmesi isteği iptal eder, belge sayfasında
+  madde listesi (arama ile), mevzuat tarayıcıda katman filtreleri düğme olarak.
+- **Doğrulama:** `npm run build` ve `npm run lint` geçti. Ekranlar geçici bir sahte API ile (yer tutucu metin, depoya girmedi) açık, koyu ve mobil
+  genişlikte gözle kontrol edildi. Gerçek API ve gerçek modelle denenmedi; PDF görüntüleyici tarayıcıda açılmadı. `docs/img/` ekran görüntüleri eski
+  arayüze aittir, gerçek veriyle yeniden alınmalı.
