@@ -95,7 +95,7 @@ export default function PdfViewer({ documentId, title, page, bbox, onClose }: Pr
       onClick={onClose}
     >
       <div
-        className="mx-auto flex max-h-full w-full max-w-4xl animate-scale-in flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-lift"
+        className="mx-auto flex max-h-full w-full max-w-4xl animate-scale-in flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-lift"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5">
@@ -103,7 +103,7 @@ export default function PdfViewer({ documentId, title, page, bbox, onClose }: Pr
             <Icon name="file" className="size-4 text-muted" />
             {title}
           </h2>
-          <div className="flex items-center gap-1 rounded-full bg-sunken p-0.5">
+          <div className="flex items-center gap-1 rounded-md bg-sunken p-0.5">
             <button className="btn-ghost px-2" disabled={current <= 1} onClick={() => setCurrent((c) => c - 1)} aria-label="Önceki sayfa">
               <Icon name="chevronLeft" />
             </button>

@@ -4,7 +4,6 @@ const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
-  darkMode: "media",
   theme: {
     extend: {
       colors: {
@@ -20,17 +19,17 @@ export default {
         warn: { DEFAULT: token("warn"), soft: token("warn-soft") },
         danger: { DEFAULT: token("danger"), soft: token("danger-soft") },
         plum: { DEFAULT: token("plum"), soft: token("plum-soft") },
+        sky: { DEFAULT: token("sky"), soft: token("sky-soft") },
       },
       fontFamily: {
         sans: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
-        display: ["Iowan Old Style", "Palatino Linotype", "Palatino", "Book Antiqua", "Georgia", "serif"],
       },
       boxShadow: {
-        card: "0 1px 2px rgb(var(--shadow) / 0.05), 0 6px 18px -8px rgb(var(--shadow) / 0.12)",
-        lift: "0 2px 4px rgb(var(--shadow) / 0.06), 0 18px 36px -14px rgb(var(--shadow) / 0.26)",
+        card: "0 1px 2px rgb(var(--shadow) / 0.06)",
+        lift: "0 1px 2px rgb(var(--shadow) / 0.06), 0 8px 20px -10px rgb(var(--shadow) / 0.22)",
       },
       keyframes: {
-        "fade-up": { from: { opacity: "0", transform: "translateY(10px)" }, to: { opacity: "1", transform: "none" } },
+        "fade-up": { from: { opacity: "0", transform: "translateY(6px)" }, to: { opacity: "1", transform: "none" } },
         "fade-in": { from: { opacity: "0" }, to: { opacity: "1" } },
         "scale-in": { from: { opacity: "0", transform: "scale(0.96) translateY(6px)" }, to: { opacity: "1", transform: "none" } },
         "slide-in": { from: { opacity: "0", transform: "translateX(14px)" }, to: { opacity: "1", transform: "none" } },

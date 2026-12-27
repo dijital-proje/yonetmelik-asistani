@@ -41,12 +41,12 @@ interface FeedbackItem {
 function Stat({ label, value, icon, tone, order }: { label: string; value: string | number; icon: IconName; tone: string; order: number }) {
   return (
     <div className="card flex animate-fade-up items-center gap-3 p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-lift" style={{ animationDelay: `${order * 60}ms` }}>
-      <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}>
+      <span className={`grid size-11 shrink-0 place-items-center rounded-md ${tone}`}>
         <Icon name={icon} className="size-5" />
       </span>
       <div className="min-w-0">
         <p className="truncate text-xs text-muted">{label}</p>
-        <p className="font-display text-2xl font-semibold tabular-nums">{value}</p>
+        <p className="text-2xl font-semibold tabular-nums">{value}</p>
       </div>
     </div>
   );
@@ -55,9 +55,9 @@ function Stat({ label, value, icon, tone, order }: { label: string; value: strin
 function Panel({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
   return (
     <section className="card animate-fade-up p-5">
-      <h2 className="mb-3 flex items-center gap-2 font-display text-lg font-semibold">
+      <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold">
         {title}
-        {count ? <span className="badge tone-gray font-sans">{count}</span> : null}
+        {count ? <span className="badge tone-gray">{count}</span> : null}
       </h2>
       {children}
     </section>
@@ -65,7 +65,7 @@ function Panel({ title, count, children }: { title: string; count?: number; chil
 }
 
 function Empty() {
-  return <p className="rounded-xl bg-sunken px-3 py-4 text-center text-sm text-muted">Henüz veri yok.</p>;
+  return <p className="rounded-md bg-sunken px-3 py-4 text-center text-sm text-muted">Henüz veri yok.</p>;
 }
 
 /** Plain list used by the dashboard panels. */
@@ -92,10 +92,10 @@ function Login({ onLogin }: { onLogin: () => void }) {
       }}
     >
       <div className="text-center">
-        <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand">
+        <span className="mx-auto grid size-12 place-items-center rounded-lg bg-brand-soft text-brand">
           <Icon name="lock" className="size-6" />
         </span>
-        <h1 className="mt-3 font-display text-2xl font-semibold">Yönetici girişi</h1>
+        <h1 className="mt-3 text-2xl font-semibold">Yönetici girişi</h1>
         <p className="mt-1 text-sm text-muted">Panolar, geri bildirimler ve belge yönetimi</p>
       </div>
       <label className="flex flex-col text-sm font-medium">
@@ -107,7 +107,7 @@ function Login({ onLogin }: { onLogin: () => void }) {
         <input className="input mt-1" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </label>
       {error && (
-        <p role="alert" className="flex animate-fade-up items-start gap-2 rounded-xl bg-danger-soft p-3 text-sm text-danger">
+        <p role="alert" className="flex animate-fade-up items-start gap-2 rounded-md bg-danger-soft p-3 text-sm text-danger">
           <Icon name="alert" className="mt-0.5" />
           {error}
         </p>
@@ -135,7 +135,7 @@ function FeedbackReview() {
     load();
   };
   const banner = notice && (
-    <p role="status" className={`mb-3 flex animate-fade-up items-start gap-2 rounded-xl px-3 py-2 text-sm ${notice.ok ? "bg-ok-soft text-ok" : "bg-danger-soft text-danger"}`}>
+    <p role="status" className={`mb-3 flex animate-fade-up items-start gap-2 rounded-md px-3 py-2 text-sm ${notice.ok ? "bg-ok-soft text-ok" : "bg-danger-soft text-danger"}`}>
       <Icon name={notice.ok ? "check" : "alert"} className="mt-0.5" />
       {notice.text}
     </p>
@@ -154,7 +154,7 @@ function FeedbackReview() {
       {items.map((f) => {
         const d = draft[f.id] ?? { answer: f.answer, sources: f.cited.join(", ") };
         return (
-          <li key={f.id} className="rounded-xl border border-line p-4 text-sm">
+          <li key={f.id} className="rounded-md border border-line p-4 text-sm">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className={`badge ${f.rating > 0 ? "tone-green" : "tone-red"}`}>
                 <Icon name={f.rating > 0 ? "thumbUp" : "thumbDown"} className="size-3" />
@@ -222,7 +222,7 @@ function Documents() {
   return (
     <div className="space-y-4">
       <form
-        className="grid gap-3 rounded-xl border border-dashed border-line bg-sunken/50 p-4 sm:grid-cols-2"
+        className="grid gap-3 rounded-md border border-dashed border-line bg-sunken/50 p-4 sm:grid-cols-2"
         onSubmit={async (e) => {
           e.preventDefault();
           const fd = new FormData(e.currentTarget);
@@ -255,14 +255,14 @@ function Documents() {
         <button className="btn-primary justify-center" type="submit">Yükle ve işle</button>
       </form>
       {job && (
-        <p role="status" className="flex animate-fade-up items-center gap-2 rounded-xl bg-brand-soft px-3 py-2 text-sm">
+        <p role="status" className="flex animate-fade-up items-center gap-2 rounded-md bg-brand-soft px-3 py-2 text-sm">
           {job.status === "running" && <span aria-hidden className="size-3.5 animate-spin rounded-full border-2 border-brand border-t-transparent" />}
           <span>
             İş {job.id}: {JOB_STATUS_TR[job.status] ?? job.status}{job.status === "running" ? ` – ${job.step}` : ""} {job.error && <span className="text-danger">({job.error})</span>}
           </span>
         </p>
       )}
-      <div className="overflow-x-auto rounded-xl border border-line">
+      <div className="overflow-x-auto rounded-md border border-line">
       <table className="w-full text-left text-sm">
         <thead>
           <tr className="border-b border-line bg-sunken text-xs text-muted">
@@ -322,23 +322,22 @@ export default function AdminPage() {
     if (authed) api<Dashboard>("/api/admin/dashboard").then(setDash);
   }, [authed]);
 
-  if (authed === null) return <div className="skeleton mx-auto mt-8 h-72 max-w-sm rounded-2xl" role="status" aria-label="Yükleniyor" />;
+  if (authed === null) return <div className="skeleton mx-auto mt-8 h-72 max-w-sm rounded-lg" role="status" aria-label="Yükleniyor" />;
   if (!authed) return <Login onLogin={() => setAuthed(true)} />;
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <div className="mr-auto">
-          <p className="eyebrow">Yönetim</p>
-          <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">Yönetici paneli</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Yönetici paneli</h1>
         </div>
-        <div role="tablist" className="flex gap-1 rounded-full border border-line bg-surface p-1 shadow-card">
+        <div role="tablist" className="flex gap-1 rounded-md border border-line bg-surface p-1">
           {([["pano", "Panolar"], ["geri", "Geri bildirimler"], ["belge", "Belgeler"]] as const).map(([k, l]) => (
             <button
               key={k}
               role="tab"
               aria-selected={tab === k}
-              className={`rounded-full px-3 py-1.5 text-sm font-medium transition duration-200 ${tab === k ? "bg-brand text-brand-on shadow-sm" : "text-muted hover:text-ink"}`}
+              className={`rounded px-3 py-1.5 text-sm font-medium transition duration-200 ${tab === k ? "bg-brand-soft text-brand" : "text-muted hover:text-ink"}`}
               onClick={() => setTab(k)}
             >
               {l}
@@ -354,7 +353,7 @@ export default function AdminPage() {
       {tab === "pano" && !dash && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4" role="status" aria-label="Yükleniyor">
           {[0, 1, 2, 3].map((k) => (
-            <div key={k} className="skeleton h-20 rounded-2xl" />
+            <div key={k} className="skeleton h-20 rounded-lg" />
           ))}
         </div>
       )}
