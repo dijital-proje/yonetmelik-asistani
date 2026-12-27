@@ -75,16 +75,15 @@ export default function BrowserPage() {
 
   const countIn = (l: number) => matching.filter((d) => !l || d.layer === l).length;
   const chip = (active: boolean) =>
-    `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition duration-150 active:scale-[0.97] ${
-      active ? "border-brand bg-brand text-brand-on shadow-sm" : "border-line bg-surface text-muted hover:border-brand/40 hover:text-ink"
+    `inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium transition duration-150 active:scale-[0.97] ${
+      active ? "border-brand bg-brand-soft text-brand" : "border-line bg-surface text-muted hover:border-brand/40 hover:text-ink"
     }`;
 
   return (
     <div className="space-y-6">
       <header>
-        <p className="eyebrow">Belgeler</p>
-        <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">Mevzuat tarayıcı</h1>
-        <p className="mt-2 max-w-2xl text-muted">Sistemdeki kanun, yönetmelik ve yönergeleri madde madde okuyun; atıfları ve değişiklik geçmişini izleyin.</p>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Mevzuat tarayıcı</h1>
+        <p className="mt-2 max-w-3xl text-muted">Sistemdeki kanun, yönetmelik ve yönergeleri madde madde okuyun; atıfları ve değişiklik geçmişini izleyin.</p>
       </header>
 
       <div className="card space-y-3 p-3">
@@ -106,7 +105,7 @@ export default function BrowserPage() {
           </button>
           {LAYERS.map((l) => (
             <button key={l} className={chip(layer === l)} aria-pressed={layer === l} onClick={() => setLayer(l)} title={LAYER_TR[l]}>
-              <span aria-hidden className={`size-2 rounded-full ${layer === l ? "bg-brand-on" : LAYER_TONE[l].stripe}`} />
+              <span aria-hidden className={`size-2 rounded-full ${LAYER_TONE[l].stripe}`} />
               {LAYER_TR[l].split(" · ")[1]}
               <span className="tabular-nums opacity-70">{countIn(l)}</span>
             </button>
@@ -122,7 +121,7 @@ export default function BrowserPage() {
       )}
 
       {!docs && !error && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Yükleniyor">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" role="status" aria-label="Yükleniyor">
           {Array.from({ length: 6 }, (_, k) => (
             <div key={k} className="card space-y-3 p-4">
               <div className="skeleton h-5 w-24" />
@@ -157,13 +156,13 @@ export default function BrowserPage() {
 
       {groups.map(([l, items]) => (
         <section key={l} aria-label={LAYER_TR[l] ?? `Katman ${l}`}>
-          <h2 className="mb-3 flex items-center gap-2 font-display text-lg font-semibold">
+          <h2 className="mb-3 flex items-center gap-2 font-semibold">
             <span aria-hidden className={`size-2.5 rounded-full ${(LAYER_TONE[l] ?? FALLBACK_TONE).stripe}`} />
             {LAYER_TR[l] ?? `Katman ${l}`}
-            <span className="badge tone-gray font-sans">{items.length}</span>
+            <span className="badge tone-gray">{items.length}</span>
           </h2>
           {/* Keyed by layer so the cards animate in again when the filter changes (not on every keystroke). */}
-          <div key={layer} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div key={layer} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {items.map((d, k) => (
               <DocCard key={d.id} doc={d} order={k} />
             ))}

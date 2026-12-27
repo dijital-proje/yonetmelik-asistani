@@ -25,7 +25,7 @@ export default function SourceCard({ source: s, index, highlighted, onOpenPdf }:
       <div className="flex flex-wrap items-center gap-1.5">
         <span className={`badge ${tone.badge}`}>{DOC_TYPE_TR[s.doc_type] ?? s.doc_type}</span>
         {s.cited && (
-          <span className="badge tone-blue">
+          <span className="badge tone-brand">
             <Icon name="check" className="size-3" />
             Cevapta kullanıldı
           </span>
@@ -44,7 +44,7 @@ export default function SourceCard({ source: s, index, highlighted, onOpenPdf }:
       </h3>
       {s.cited && s.cited_text && s.cited_text.length <= 900 && !open ? (
         <blockquote className="mt-2.5 whitespace-pre-line rounded-r-lg border-l-4 border-accent bg-accent-soft/60 px-3 py-2 text-sm leading-relaxed">
-          <span className="eyebrow mb-1 block text-warn">Cevabın dayandığı hüküm</span>
+          <span className="mb-1 block text-xs font-semibold text-warn">Cevabın dayandığı hüküm</span>
           {s.cited_text}
         </blockquote>
       ) : (

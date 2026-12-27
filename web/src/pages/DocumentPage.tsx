@@ -138,7 +138,7 @@ export default function DocumentPage() {
           <span className={`badge ${tone.badge}`}>{DOC_TYPE_TR[d.doc_type] ?? d.doc_type}</span>
           <span className="badge tone-gray">{LAYER_TR[d.layer] ?? `Katman ${d.layer}`}</span>
         </div>
-        <h1 className="mt-3 text-balance font-display text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{d.title}</h1>
+        <h1 className="mt-3 text-2xl font-bold leading-tight tracking-tight">{d.title}</h1>
         <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
           <Meta label="Kurum">{d.institution}</Meta>
           {d.rg_date && (
@@ -171,7 +171,7 @@ export default function DocumentPage() {
           )}
         </div>
         {d.parse_warnings.length > 0 && (
-          <p className="mt-4 flex items-start gap-2 rounded-xl bg-warn-soft p-3 text-sm text-warn">
+          <p className="mt-4 flex items-start gap-2 rounded-md bg-warn-soft p-3 text-sm text-warn">
             <Icon name="alert" className="mt-0.5" />
             <span>Ayrıştırma notları: {d.parse_warnings.join("; ")}</span>
           </p>
@@ -181,7 +181,7 @@ export default function DocumentPage() {
       {diff && (
         <section className="card animate-fade-up p-5" aria-label="Sürüm farkı">
           <div className="flex items-center gap-2">
-            <h2 className="mr-auto font-display text-lg font-semibold">Sürüm farkı</h2>
+            <h2 className="mr-auto text-lg font-semibold">Sürüm farkı</h2>
             <button className="btn-ghost" onClick={() => setDiff(null)}>
               <Icon name="close" />
               Kapat
@@ -191,7 +191,7 @@ export default function DocumentPage() {
           {diff.changes.map((c) => (
             <div key={c.number} className="mt-3">
               <p className="text-sm font-medium">md. {c.number} – {c.status}</p>
-              <pre className="mt-1 overflow-x-auto rounded-xl bg-slate-900 p-3 text-xs leading-relaxed text-slate-100">
+              <pre className="mt-1 overflow-x-auto rounded-md bg-slate-900 p-3 text-xs leading-relaxed text-slate-100">
                 {c.diff.map((l, i) => (
                   <div key={i} className={l.startsWith("+") ? "text-emerald-300" : l.startsWith("-") ? "text-rose-300" : ""}>{l}</div>
                 ))}
@@ -201,9 +201,9 @@ export default function DocumentPage() {
         </section>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <nav aria-label="Maddeler" className="hidden lg:block">
-          <div className="card sticky top-20 flex max-h-[calc(100vh-6.5rem)] flex-col p-3">
+          <div className="card sticky top-6 flex max-h-[calc(100vh-3rem)] flex-col p-3">
             <label className="relative block">
               <span className="sr-only">Madde ara</span>
               <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
@@ -234,21 +234,21 @@ export default function DocumentPage() {
           </div>
         </nav>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           {data.articles.map((a, i) => {
             const showSection = a.section && a.section !== data.articles[i - 1]?.section;
             const hasRelations = a.cites.length > 0 || a.cited_by.length > 0 || a.changes.length > 0;
             return (
               <div key={a.id}>
-                {showSection && <h2 className={`eyebrow mb-3 ${i === 0 ? "" : "mt-8"}`}>{a.section}</h2>}
+                {showSection && <h2 className={`mb-3 text-sm font-semibold text-muted ${i === 0 ? "" : "mt-8"}`}>{a.section}</h2>}
                 <article
                   id={a.id}
-                  className={`card scroll-mt-20 p-5 transition-shadow duration-200 hover:shadow-lift ${
+                  className={`card scroll-mt-4 p-5 transition-shadow duration-200 hover:shadow-lift ${
                     target === a.id ? "animate-highlight border-accent" : ""
                   } ${a.repealed ? "bg-sunken/60" : ""}`}
                 >
                   <div className="flex flex-wrap items-start gap-2">
-                    <h3 className="mr-auto font-display text-lg font-semibold leading-snug">
+                    <h3 className="mr-auto text-lg font-semibold leading-snug">
                       Madde {a.display_number}
                       {a.title ? <span className="font-sans text-base font-medium text-muted"> – {a.title}</span> : null}
                     </h3>
@@ -270,7 +270,7 @@ export default function DocumentPage() {
                           <dd className="mt-1 flex flex-wrap gap-1.5">
                             {a.cites.map((e, k) =>
                               e.target ? (
-                                <Link key={k} className="badge tone-blue transition duration-150 hover:shadow-sm" to={articleLink(e.target)}>
+                                <Link key={k} className="badge tone-brand transition duration-150 hover:shadow-sm" to={articleLink(e.target)}>
                                   {e.hint ?? e.target}
                                 </Link>
                               ) : (
@@ -285,7 +285,7 @@ export default function DocumentPage() {
                           <dt className="text-xs font-medium text-muted">Bu maddeye atıf yapanlar</dt>
                           <dd className="mt-1 flex flex-wrap gap-1.5">
                             {a.cited_by.map((e, k) => (
-                              <Link key={k} className="badge tone-blue transition duration-150 hover:shadow-sm" to={articleLink(e.source!)}>
+                              <Link key={k} className="badge tone-brand transition duration-150 hover:shadow-sm" to={articleLink(e.source!)}>
                                 {e.hint ?? e.source}
                               </Link>
                             ))}
