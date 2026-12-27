@@ -505,3 +505,60 @@ def test_temporary_article_and_university_say() -> None:
     uni = _rule_hit(0.7, [(0.3, "1", "Üniversite kuralı.")])
     uni.article.id = "uni:md11"
     assert "kural:" not in _svc(llm, arts=[old, uni]).answer("Süre?").answer
+
+
+def test_amount_question_never_quotes_a_rule_without_the_amount() -> None:
+    makeup = _rule_hit(0.7, [(0.7, "4", "Ara sınav notu, bütünleme sınavında da geçerlidir.")])
+    makeup.article.id = "firat:md28"
+    share = "Ara sınavların katkısı % 40’tan az, % 60’tan fazla olamaz."
+    q = "vize notu o dersin notunu yüzden kaç etkiler"
+    llm = FakeLLM("Katkısı % 40’tan az olamaz [K1].")
+    near = _rule_hit(0.6, [(0.6, "3", share)])
+    assert (
+        _svc(llm, arts=[makeup, near])
+        .answer(q)
+        .answer.startswith(f"Yönetmelikteki kural: “{share}”")
+    )
+    assert llm.calls == []
+    weak = _rule_hit(0.5, [(0.3, "3", share)])
+    _svc(llm, arts=[makeup, weak]).answer(q)
+    assert llm.calls  # nothing fits closely enough: the model reads both articles
+
+
+def _senate(
+    score: float, rules: list[tuple[float, str, str]], number: str = "4"
+) -> RetrievedArticle:
+    r = _rule_hit(score, rules)
+    r.document.id, r.article.id, r.article.number = "senato", f"senato:md{number}", number
+    r.document.doc_type, r.document.short_name = DocType.USUL_ESAS, "Senato Esasları"
+    return r
+
+
+def test_abbreviated_limit_is_shown_with_its_value() -> None:
+    from types import SimpleNamespace
+
+    from mevzuatai.core.models import Paragraph
+
+    fail = "100 puan üzerinden YSAS’ın altında not alan öğrenciler başarısız sayılırlar."
+    rule = _senate(0.97, [(0.97, "4", fail), (0.86, "2", "Katkısı % 40’dan az, % 60’dan fazla olamaz.")])  # fmt: skip
+    limits = _senate(0.0, [], "22").article
+    limits.paragraphs = [Paragraph(number=7, text="(7) Tüm birimlerde, Alt Sınırı (HBAS)=50 ve Yarıyıl Sonu Sınav Alt Sınırı (YSAS)=50 olarak belirlenmiştir.")]  # fmt: skip
+    svc = _svc(FakeLLM("x"), arts=[rule])
+    doc = SimpleNamespace(articles=[rule.article, limits])
+    svc.retriever.registry = SimpleNamespace(documents={"senato": doc})  # type: ignore[assignment]
+    a = svc.answer("dersi geçebilmek için finalden en az kaç almam gerekiyor").answer
+    assert (
+        fail in a
+        and "“… Yarıyıl Sonu Sınav Alt Sınırı (YSAS)=50 …” [Senato Esasları, md. 22/f. 7]" in a
+    )
+    assert "% 40" not in a
+
+
+def test_regulation_is_shown_when_the_senate_rules_only_refer_back_to_it() -> None:
+    senate = _senate(0.6, [(0.6, "3", "Yönetmelikte belirlenen şartı sağlayanlar en fazla üç ders alır.")])  # fmt: skip
+    reg = _rule_hit(0.56, [(0.56, "6", "GNO’su 3,00 olan öğrenci üst yarıyıldan ders alabilir.")])
+    q = "Üst dönemden ders için ortalamam kaç olmalı?"
+    answer = _svc(FakeLLM("x"), arts=[senate, reg]).answer(q).answer
+    assert "3,00" in answer and "belirlenen şartı" not in answer
+    reg.rules = [(0.3, reg.rules[0][1])]  # clearly weaker: the Senate rule stays
+    assert "belirlenen şartı" in _svc(FakeLLM("x"), arts=[senate, reg]).answer(q).answer

@@ -20,7 +20,10 @@ TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 cat $DS/firat_20.jsonl $DS/firat_ayrilmis_20.jsonl $DS/firat_ayrilmis2_20.jsonl > "$TMP/c.jsonl"
 cat $DS/firat_cevapsiz_5.jsonl $DS/firat_ayrilmis_cevapsiz_8.jsonl $DS/firat_ayrilmis2_cevapsiz_8.jsonl > "$TMP/n.jsonl"
 
-echo "=== [$(date '+%H:%M:%S')] 81 Fırat sorusu (60 cevaplanabilir + 21 cevapsız)"
+echo "=== [$(date '+%H:%M:%S')] 1/2 Geçme notu ve kredi soruları (10)"
+$UYANIK uv run mevzuatai smoke-answer --answerable $DS/firat_senato_10.jsonl \
+  --unanswerable $DS/firat_cevapsiz_5.jsonl --name firat_senato || hata "Senato soruları"
+echo "=== [$(date '+%H:%M:%S')] 2/2 81 Fırat sorusu (60 cevaplanabilir + 21 cevapsız)"
 $UYANIK uv run mevzuatai smoke-answer --answerable "$TMP/c.jsonl" \
-  --unanswerable "$TMP/n.jsonl" --name firat_son || hata "Fırat soruları"
+  --unanswerable "$TMP/n.jsonl" --name firat_senato_sonrasi || hata "Fırat soruları"
 echo; echo ">>> FIRAT SORULARI BİTTİ: $(date)"

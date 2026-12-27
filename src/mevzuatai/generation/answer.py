@@ -15,7 +15,7 @@ from itertools import pairwise
 from typing import Any
 
 from mevzuatai.core.interfaces import ChatMessage, LLMProvider
-from mevzuatai.core.models import UNIVERSITY_LAYER, Article
+from mevzuatai.core.models import UNIVERSITY_LAYER, Article, DocType
 from mevzuatai.core.text import fold
 from mevzuatai.generation.prompts import (
     CHOOSE_SYSTEM,
@@ -55,6 +55,11 @@ TYPE_TR = {
 
 SURE_RULE = 0.9  # reranker score that needs no agreement from the model
 Quote = tuple[RetrievedArticle, float, QuoteUnit]
+
+
+def _has_amount(text: str) -> bool:
+    """The grading scale ("100 puan üzerinden") is not an answer to "kaç"."""
+    return bool(AMOUNT_RE.search(re.sub(r"\b100(?: puan)? üzerinden", " ", text)))
 
 
 def settle_choice(picked: list[int], scores: list[float]) -> list[int]:
@@ -447,17 +452,24 @@ class AnswerService:
             if any(a.score >= self.config.min_rerank_score for a in local):
                 return []  # the university has a say in this: the model weighs both texts
             return self._choose(question, res, _best_first(national))
-        first = rules[0]
+        first = self._regulation_first(rules)
+        if value := self._defined_value(first):
+            return [first, value]
         q = fold(question)
         same = [
             r
             for r in rules
             if r[0].article.id == first[0].article.id and r[1] >= self.config.min_rerank_score
         ]
-        amount = next((r for r in same if AMOUNT_RE.search(r[2].text)), None)
-        if amount and AMOUNT_Q_RE.search(q) and not AMOUNT_RE.search(first[2].text):
-            # "Kaçı alınır?" answered by a rule without any amount: the amount is next to it.
-            return [amount, first]
+        if AMOUNT_Q_RE.search(q) and not _has_amount(first[2].text):
+            # "Kaçı alınır?" and the best rule has no amount in it: the rule with the amount is
+            # next to it, or in another article that fits about as well.
+            if amount := next((r for r in same if _has_amount(r[2].text)), None):
+                return [amount, first]
+            near = [r for r in rules if r[1] >= max(self.config.min_quote_score, 0.8 * first[1])]
+            if amount := next((r for r in near if _has_amount(r[2].text)), None):
+                return [amount]
+            return []  # quoting a rule without the amount would answer another question
         if LIST_Q_RE.search(q) and len(same) > 1:
             # Several rules of the article form the answer together; keep the regulation's order.
             place = {p.label or str(p.number): i for i, p in enumerate(first[0].article.paragraphs)}
@@ -465,12 +477,41 @@ class AnswerService:
         # A second rule only if it is just as relevant and says something else.
         more = [
             r
-            for r in rules[1:]
+            for r in rules
             if r[1] >= max(0.8, 0.95 * first[1])
+            and r[0].document.id == first[0].document.id
             and r[2].text not in first[2].text
             and first[2].text not in r[2].text
         ]
         return [first, *more[:1]]
+
+    @staticmethod
+    def _regulation_first(rules: list[Quote]) -> Quote:
+        """The Senate rules repeat or refer back to the regulation; when both fit about equally
+        well, the regulation is the text to show."""
+        first = rules[0]
+        if first[0].document.doc_type != DocType.YONETMELIK:
+            for r in rules:
+                if r[0].document.doc_type == DocType.YONETMELIK and r[1] >= 0.9 * first[1]:
+                    return r
+        return first
+
+    def _defined_value(self, quote: Quote) -> Quote | None:
+        """ "Below YSAS you fail" does not tell the student anything unless the value of YSAS is
+        shown with it. Finds "... (YSAS)=50" in the same document."""
+        registry = getattr(self.retriever, "registry", None)
+        doc = registry.documents.get(quote[0].document.id) if registry else None
+        for short in dict.fromkeys(re.findall(r"\b[A-ZÇĞİÖŞÜ]{3,}\b", quote[2].text)):
+            value = re.compile(rf"(?:[A-ZÇĞİÖŞÜ]\w*\s+){{1,6}}\({short}\)\s*=\s*\d+(?:[.,]\d+)?")
+            if value.search(quote[2].text):
+                return None  # the rule itself gives it
+            for art in doc.articles if doc else []:
+                for p in art.paragraphs:
+                    if m := value.search(p.text):
+                        hit = RetrievedArticle(art, quote[0].document, quote[0].score)
+                        unit = QuoteUnit(p.label or str(p.number), f"… {m.group(0)} …")
+                        return hit, quote[1], unit
+        return None
 
     def _choose(self, question: str, res: RetrievalResult, rules: list[Quote]) -> list[Quote]:
         """National laws put many similar rules side by side, all scored near 1.0 (tezli/tezsiz,

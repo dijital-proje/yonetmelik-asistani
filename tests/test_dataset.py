@@ -296,7 +296,8 @@ def test_firat_questions_point_at_the_configured_source() -> None:
 
     root = Path(__file__).resolve().parents[1]
     cfg = yaml.safe_load((root / "config/sources.yaml").read_text("utf-8"))
-    (cand,) = [c for c in local_candidates(cfg) if c.institution == "Fırat Üniversitesi"]
+    ids = [c.doc_id for c in local_candidates(cfg) if c.institution == "Fırat Üniversitesi"]
+    assert len(set(ids)) == 2  # the regulation and the Senate rules it refers to
     items = [
         json.loads(x)
         for x in (root / "eval/datasets/firat_20.jsonl").read_text("utf-8").splitlines()
@@ -309,4 +310,7 @@ def test_firat_questions_point_at_the_configured_source() -> None:
         assert not {i["soru"] for i in items} & {i["soru"] for i in held_out}
         items += held_out
     golds = {g for i in items for g in i["kaynak_maddeler"] if not g.startswith("mvz-")}
-    assert {g.split(":")[0] for g in golds} == {cand.doc_id}
+    assert {g.split(":")[0] for g in golds} == {ids[0]}
+    text = (root / "eval/datasets/firat_senato_10.jsonl").read_text("utf-8")
+    senate = [json.loads(x) for x in text.splitlines()]
+    assert {g.split(":")[0] for i in senate for g in i["kaynak_maddeler"]} == set(ids)

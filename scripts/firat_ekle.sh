@@ -1,7 +1,7 @@
 #!/bin/bash
-# Fırat Üniversitesi yönetmeliğini ekler ve ölçer (D-025): indir -> ayrıştır -> indeksle -> yeni sorular -> eski sorular.
-# Yalnızca üniversite belgesini indirir; diğer 35 belge yeniden indirilmez. Yeniden çalıştırmak güvenlidir.
-# Gerekli: Docker, Ollama (qwen2.5:7b). Çalışırken `make api` kapalı olsun (bellek).
+# Fırat Üniversitesi yönetmeliğini ve Senato Esaslarını ekler (D-025, D-030): indir -> ayrıştır -> denetle -> indeksle.
+# Ölçüm: bash scripts/firat_test.sh. Yalnızca üniversite belgelerini indirir; diğer 35 belge yeniden indirilmez. Yeniden çalıştırmak güvenlidir.
+# Gerekli: Docker. Çalışırken `make api` kapalı olsun (bellek).
 # Kullanım (repo kökünden): bash scripts/firat_ekle.sh
 set -uo pipefail
 for p in /opt/homebrew/bin /usr/local/bin; do [ -d "$p" ] && PATH="$p:$PATH"; done
@@ -14,7 +14,7 @@ adim() { echo; echo "=== [$(date '+%H:%M:%S')] $1"; }
 hata() { echo "!!! BAŞARISIZ: $1 (log: $LOG)"; exit 1; }
 UYANIK=""; command -v caffeinate >/dev/null && UYANIK="caffeinate -i"
 
-adim "1/5 Hazırlık"
+adim "1/4 Hazırlık"
 git log --oneline -1
 uv sync -q --extra ml || hata "uv sync"
 docker compose up -d postgres qdrant || hata "Docker Desktop açık mı?"
@@ -24,23 +24,35 @@ for _ in $(seq 1 30); do
   sleep 2
 done
 [ "$hazir" = 1 ] || hata "qdrant/postgres hazır olmadı"
-curl -s -m 5 http://localhost:11434/api/tags | grep -q 'qwen2.5:7b' || hata "Ollama kapalı ya da qwen2.5:7b yok"
 
-adim "2/5 Yönetmeliği indir (Resmî Gazete)"
+adim "2/4 Belgeleri indir (Resmî Gazete, firat.edu.tr)"
 uv run mevzuatai ingest --local || hata "indirme"
+ls data/raw/www-firat-universitesi-onlisans-ve-lisans-egitim-ogret/*.pdf >/dev/null 2>&1 \
+  || hata "Senato Esasları indirilemedi (adres değişmiş olabilir, bkz. config/sources.yaml)"
 
-adim "3/5 Ayrıştır, atıf grafı, indeksle"
-make index || hata "indeksleme"
-uv run python - <<'PY' || hata "yönetmelik beklenen gibi ayrıştırılmadı"
+adim "3/4 Ayrıştır ve denetle"
+ESKI="$(mktemp)"; trap 'rm -f "$ESKI"' EXIT
+OZET='
+import json, sys
+from mevzuatai.core.config import get_settings
+from mevzuatai.parse.pipeline import load_parsed
+json.dump({d.document.id: [a.text for a in d.articles] for d in load_parsed(get_settings())}, open(sys.argv[1], "w"))
+'
+uv run python -c "$OZET" "$ESKI" || hata "eski belgeler okunamadı"
+make parse || hata "ayrıştırma"
+uv run python - "$ESKI" <<'PY' || hata "belgeler beklenen gibi ayrıştırılmadı; indeks değiştirilmedi"
+import json
 import sys
 from mevzuatai.core.config import get_settings
 from mevzuatai.parse.pipeline import load_parsed
 
 docs = load_parsed(get_settings())
-firat = [d for d in docs if d.document.institution == "Fırat Üniversitesi"]
-if len(firat) != 1:
-    sys.exit(f"Fırat belgesi sayısı: {len(firat)}")
-d = firat[0]
+by_id = {d.document.id: d for d in docs}
+d = by_id["www-firat-universitesi-on-lisans-ve-lisans-egitim-ogre"]
+e = by_id["www-firat-universitesi-onlisans-ve-lisans-egitim-ogret"]
+es = {a.number: " ".join(a.text.split()) for a in e.articles}
+eski = json.load(open(sys.argv[1]))
+degisen = [i for i, t in eski.items() if i in by_id and i != e.document.id and t != [a.text for a in by_id[i].articles]]
 nums = [a.number for a in d.articles]
 md = {a.number: " ".join(a.text.split()) for a in d.articles}
 checks = {
@@ -51,25 +63,23 @@ checks = {
     "katman 3": d.document.layer == 3,
     "düzey": d.document.student_levels == ["onlisans", "lisans"],
     "RG tarihi": str(d.document.rg_date) == "2024-07-08",
-    "36 belge": len(docs) == 36,
+    "37 belge": len(docs) == 37,
+    "Senato Esasları 22 madde": [a.number for a in e.articles] == [str(i) for i in range(1, 23)],
+    "Senato md. 22 sınırlar": "YSAS" in es.get("22", "") and "50" in es.get("22", ""),
+    "Senato md. 4 final oranı": "40" in es.get("4", "") and "60" in es.get("4", ""),
+    "Senato katman ve düzey": e.document.layer == 3 and e.document.student_levels == ["onlisans", "lisans"],
+    f"diğer belgeler değişmedi {degisen}": not degisen,
 }
+if "Sayfa" in " ".join(es.values()):
+    print("! sayfa başlığı metne karışmış olabilir")
 for k, ok in checks.items():
     print("✔" if ok else "✘", k)
 if not all(checks.values()):
-    print("maddeler:", nums)
+    print("maddeler:", nums, [a.number for a in e.articles])
     sys.exit(1)
 PY
-echo ">>> FIRAT EKLENDİ. Kalan adımlar yalnızca ölçüm."
 
-adim "4/5 Fırat soruları: düzeltmelerde kullanılan 20 + 5, sonra hiç görülmemiş 20 + 8"
-$UYANIK uv run mevzuatai smoke-answer --answerable eval/datasets/firat_20.jsonl \
-  --unanswerable eval/datasets/firat_cevapsiz_5.jsonl --name firat_gelistirme || hata "Fırat soruları"
-$UYANIK uv run mevzuatai smoke-answer --answerable eval/datasets/firat_ayrilmis_20.jsonl \
-  --unanswerable eval/datasets/firat_ayrilmis_cevapsiz_8.jsonl --name firat_ayrilmis || hata "ayrılmış Fırat soruları"
-echo ">>> FIRAT SORULARI BİTTİ. Son adım eski soruları denetler (~25 dk)."
-
-adim "5/5 Eski sorular bozuldu mu? (352 soru)"
-$UYANIK uv run mevzuatai eval ret || hata "eski sorular"
-cat "$(ls -td eval/results/*_ret_esigi_universiteli | head -1)/metrics.md"
-
-echo; echo ">>> FIRAT TESTİ BİTTİ: $(date)"
+adim "4/4 İndeksle"
+make graph || hata "atıf grafı"
+uv run mevzuatai index || hata "indeksleme"
+echo; echo ">>> FIRAT BELGELERİ EKLENDİ: $(date). Ölçüm: bash scripts/firat_test.sh"

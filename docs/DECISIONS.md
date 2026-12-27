@@ -317,3 +317,30 @@ D-026'daki alıntı yöntemi ulusal mevzuatta üç biçimde denendi. Aynı 60 ce
 yanlış yere "bulunamadı" yok; 10 cevapsız sorunun 10'u reddedildi. Cevaplar yapay zekâyla tek tek okundu: 35'i tam doğru, 4'ü eksik ya da kısmen
 ilgili, 1'i yanlış ("dikey geçişte not ortalaması etkiler mi" sorusunda modelin yazdığı cevap). Fırat soruları bozulmadı: 60/60 ve 21/21.
 Ana setin soruları maddelerden üretildiği için gerçek öğrenci sorularında oran daha düşük olabilir.
+
+## D-029 · Miktar sorusuna miktarsız kural gösterilmez (2026-12-27)
+Sitede "vize notu o dersin notunu yüzden kaç etkiler" sorusuna bütünleme kuralı (md. 28/4) gösterildi; doğrusu md. 25/3'tür. D-027 miktarı yalnızca
+aynı maddede arıyordu. Artık en iyi kuralda miktar yoksa önce aynı maddede, sonra yakın puanlı (en az 0,8 katı) başka maddede aranır; o da yoksa
+alıntı yapılmaz ve cevabı model iki maddeyi okuyarak yazar. "Kaç etkiler, notuna etkisi, kaçı alınır" ifadeleri "başarı notuna katkısı" terimiyle
+genişletildi. Kayıtlı soru setlerinde yalnızca iki Fırat sorusunun sorgusu değişir. Gerçek modelle ölçülmedi.
+
+## D-030 · Fırat Senato Esasları (2026-12-27)
+"Dersi geçmek için finalden en az kaç almam gerekiyor" sorusuna sınava girme şartları (md. 27/2) gösterildi. Yönetmelik bu sınırı yazmaz, md. 31 ile
+Senato'ya bırakır. Sayı (final en az 50) Senato Esasları md. 22/7'dedir; belge katman 3'e `usul_esas` olarak eklendi.
+- **Sürüm:** üniversitenin "Yönetmelikler ve Yönergeler" sayfasındaki 9/10/2025 tarihli belge kullanıldı. İlk denenen Aralık 2024 dosyası kaldırılmıştı
+  (404); onda dönemlik kredi sınırları vardı, yeni sürümde ders sayısı var. Geçme sınırları iki sürümde de aynıdır.
+- **Güncellik riski:** belgenin içindeki karar no ve tarih alanları boştur; yeni sürüm çıkınca adres değişir, sistem bunu kendiliğinden fark etmez.
+  Tıp ve Diş Hekimliği fakülteleri kapsam dışıdır.
+- Ayrıştırıcı, dar kenar boşluğu dışında kalan yinelenen sayfa başlıklarını atar. Alıntı adayı üniversite maddesi 3'ten 4'e çıktı.
+- Kurulum ve denetim: `bash scripts/firat_ekle.sh`; ölçüm: `bash scripts/firat_test.sh`.
+
+**Ölçüm (2026-12-27):** 10 yeni soruda 7 (`2026-12-27_firat_senato`), eski 60 Fırat sorusunda 59 beklenen bilgi (`2026-12-27_firat_senato_sonrasi`).
+Cevapsız 21 sorunun 19'u reddedildi; kalan ikisi vize tarihini soruyor ve yeni belgede ilgili kural var (md. 3/8: 5.–12. hafta).
+
+## D-031 · Kısaltmanın değeri ve yönetmelik önceliği (2026-12-27)
+- **Değer:** "Finalden en az kaç" sorusuna md. 4/4 ("YSAS'ın altında … başarısız") gösterildi, YSAS'ın 50 olduğu yazılmadı. Alıntılanan kural bir
+  kısaltma kullanıyorsa ve aynı belge ona değer veriyorsa ("… (YSAS)=50"), o parça da atıfıyla gösterilir. "100 puan üzerinden" miktar sayılmaz.
+- **Öncelik:** Senato Esasları yönetmeliği yineler ya da ona gönderme yapar. Yönetmelik kuralının puanı en az 0,9 katıysa yönetmelik gösterilir.
+  İkinci alıntı yalnızca aynı belgeden eklenir.
+- **Denetim:** ölçümde kaydedilen kural puanlarıyla yeniden hesaplandı: alıntılanan 62 sorunun 62'sinde beklenen bilgi var. Sorular görülmüştür ve
+  bu hesap modeli çalıştırmaz; "çan eğrisi" ve "en az kaç ders" için eklenen eşanlamlılar da gerçek modelle ölçülmedi.

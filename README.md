@@ -138,7 +138,7 @@ scripts/           temiz kurulum kontrolü
 ## Durum
 
 M0–M10 tamamlandı; M11 (dokümantasyon ve teslim) sürüyor. Sistem kanun, Cumhurbaşkanı kararı ve YÖK
-düzeyindeki 35 belgeyi ve Fırat Üniversitesinin ön lisans ve lisans yönetmeliğini biliyor. Üniversite yönetmeliğini kurmak için bir kez
+düzeyindeki 35 belgeyi ve Fırat Üniversitesinin ön lisans ve lisans yönetmeliği ile Senato Esaslarını biliyor. Üniversite yönetmeliğini kurmak için bir kez
 `bash scripts/firat_ekle.sh` çalıştırın. Fakülte belgeleri (katman 4) eklenmedi.
 
 Ayrıntılar ve ölçümler: [`docs/PROGRESS.md`](docs/PROGRESS.md) · Teknik kararlar: [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
