@@ -371,3 +371,14 @@ D-032 ölçümündeki yanlışların nedenleri ve çözümleri:
 - **Doğrulanamayan cevap:** modelin yazdığı cevaptan geriye bir şey kalmazsa ve uyan bir üniversite kuralı varsa "bulunamadı" yerine o kural gösterilir.
 - Başvuru sorularında başvuru şartı, mezuniyet şartından önce yazılır.
 - **Ölçüm:** `bash scripts/firat_test.sh kisa` (33 soru). İçindeki `firat_yonerge_ayrilmis_12` bu düzeltmelerden sonra yazıldı.
+
+**Ölçüm (`2026-12-27_firat_konu`, 33 soru; cevaplar yapay zekâyla tek tek okundu):** görülmemiş 12 sorunun 9'u doğru; staj sırasında ders (z05) ve ilk
+dönemde yatay geçiş (z10) sorularına ilgisiz kural, yakının ölümü (z08) sorusuna eksik cevap verildi. Bilinen 14 yönerge sorusunun 11'i doğru (yanlış ya da kusurlu:
+y04, y07, y13), bozulan 4 eski sorunun 4'ü düzeldi, cevapsız 3 sorunun 3'ü reddedildi. Otomatik sayım 25/30'dur: y07 ve y13'ü yanlışlıkla doğru, z11'i
+yanlışlıkla yanlış saydı (doğru cevap ikinci bir maddedeydi; veri setine eklendi).
+
+Ölçümden sonra düzeltilenler, **gerçek modelle ölçülmedi**:
+- Model bir cevapta Çinceye geçti ve denetim bunu yakalamadı (y13). Başka alfabeyle yazılmış cümleler artık atılıyor.
+- Yönerge soruya daha iyi uyuyorsa yönetmelik kuralının yanında o da gösterilir (z08).
+- "Bölüm değiştirmek" sorguda "kurum içi yatay geçiş" olur (y04); z05 ve z10 için eşanlamlı eklendi.
+- **Açık:** "azami sürem doldu, tek dersim kaldı" sorusunda doğru bent (md. 7/1-d, sınırsız sınav hakkı) yerine komşu bentler gösteriliyor (y07).

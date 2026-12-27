@@ -70,5 +70,5 @@ Docker 29.10, Ollama + `qwen2.5:7b`. Temiz klondan `uv sync --extra ml` → inge
 - `data/manifest.jsonl` ham dosya yollarını mutlak tutuyor (`/Users/<kişi>/…`). Temiz klonda artık sahte yeni sürüm oluşmuyor (D-019), ama her makinede `ingest` yolları kendi diskine göre yeniden yazar; bu satırlar commit'lenmemeli. Kalıcı çözüm: yolları `data/` göreli tutmak.
 - **Fırat Üniversitesi (D-025):** kod hazır. Kurulum: `bash scripts/firat_ekle.sh`. Son düzeltmelerin (D-027) denetimi: `bash scripts/firat_test.sh`. Görülmemiş 20 sorunun 18'i doğru, 2'si "bulunamadı", 8/8 ret; rapora, demo senaryosuna ve sunuma işlendi. D-027 denetimi: 60/60 doğru, 21/21 ret (sorular görülmüş). Fakülte belgeleri `config/sources.yaml` içinde hâlâ `TODO`.
 - **Ulusal mevzuatta kural alıntısı (D-028):** açık (`config/app.yaml`). Görülmemiş 40 sorunun 35'i tam doğru, 10/10 doğru ret; ölçüm: `bash scripts/son_test.sh`. Eski af maddeleri (geçici) af sorusunda hâlâ öne çıkıyor.
-- **Fırat yönergeleri ve 2026-2027 harç kararı (D-032, D-033):** belgeler eklendi; ilk ölçümdeki yanlışlar düzeltildi, gerçek modelle denetimi bekliyor:
-  `bash scripts/firat_ekle.sh && bash scripts/firat_test.sh kisa`.
+- **Fırat yönergeleri ve 2026-2027 harç kararı (D-032, D-033):** 45 belge. Görülmemiş 12 yönerge sorusunun 9'u doğru; ölçümden sonraki son düzeltmeler
+  gerçek modelle ölçülmedi. İstenirse: `bash scripts/firat_test.sh kisa`. Açık sorun: azami süresi dolmuş, tek dersi kalmış öğrenci sorusu.

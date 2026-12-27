@@ -41,6 +41,7 @@ TAG_RE = re.compile(
 )
 # Sentence end: punctuation, then any citation tags that belong to the sentence, then space.
 SENT_END = re.compile(r"([.!?…](?:\s*\[[^\]]+\])*)\s+(?=[A-ZÇĞİÖŞÜ0-9(\"“\-•])")
+FOREIGN_RE = re.compile(r"[\u0400-\u04ff\u0600-\u06ff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
 LEVEL_TR = {"onlisans": "önlisans", "lisans": "lisans", "lisansustu": "lisansüstü"}
 TYPE_TR = {
     "kanun": "Kanun",
@@ -85,6 +86,9 @@ def _time_limits(text: str) -> set[tuple[int, str]]:
 
 def _deadline_warning(quotes: list[Quote]) -> list[str]:
     if len({r.document.id for r, _, _ in quotes}) < 2:
+        return []
+    first, second = (_time_limits(u.text) for _, _, u in quotes[:2])
+    if not first or not second or first & second:
         return []
     return [
         "Üniversitenin iki belgesi bu konuda farklı süre veriyor. Hak kaybetmemek için kısa olan "
@@ -506,6 +510,8 @@ class AnswerService:
             return sorted(same[:3], key=lambda r: place.get(r[2].para.split("/")[0], 99))
         if other := self._other_deadline(question, first, rules):
             return [first, other]
+        if rules[0][0].document.doc_type == DocType.YONERGE and first is not rules[0]:
+            return [first, rules[0]]  # the directive fits better: it has the details
         # A second rule only if it is just as relevant and says something else.
         more = [
             r
@@ -732,6 +738,8 @@ class AnswerService:
         sentences: list[SentenceCheck] = []
         said: set[str] = set()
         for s in split_sentences(raw_answer):
+            if FOREIGN_RE.search(s):
+                continue  # Qwen sometimes slips into Chinese; the checks cannot read that
             plain = " ".join(re.findall(r"\w+", fold(TAG_RE.sub(" ", s))))
             if plain in said:
                 continue  # the model repeated itself

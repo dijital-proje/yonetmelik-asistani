@@ -591,3 +591,17 @@ def test_application_conditions_come_first_when_asked() -> None:
     hit = _rule_hit(0.99, [(0.99, "8", "Mezun olabilmesi için ortalama 70 olmalıdır."), (0.98, "6", "Başvurabilmesi için ortalama 2.72 olmalıdır.")])  # fmt: skip
     a = _svc(FakeLLM("x"), arts=[hit]).answer("Başvurmak için ortalamam kaç olmalı?").answer
     assert a.index("2.72") < a.index("Mezun")
+
+
+def test_sentences_in_another_script_are_dropped() -> None:
+    raw = "Mazeretsiz girilmeyen sınav sıfır sayılır [K1]. Sonraki dönem için的学习中 ücret [K1]."
+    sentences, _ = _svc(FakeLLM("x"))._check(raw, [_ra("33")])
+    assert [s.text for s in sentences] == ["Mazeretsiz girilmeyen sınav sıfır sayılır [K1]."]
+
+
+def test_directive_on_the_subject_is_shown_next_to_the_regulation() -> None:
+    directive = _senate(0.92, [(0.92, "4", "Yakınının ölümü hâlinde mazeret sınavı verilir.")])
+    directive.document.doc_type = DocType.YONERGE
+    reg = _rule_hit(0.9, [(0.9, "2", "Mazeret sınavı bir defa yapılır.")])
+    a = _svc(FakeLLM("x"), arts=[directive, reg]).answer("Dedem öldü, mazeret sınavı var mı?")
+    assert "ölümü" in a.answer and "bir defa" in a.answer and not a.warnings
