@@ -32,7 +32,9 @@ from mevzuatai.retrieval.quotes import QuoteUnit, quote_units
 
 RRF_K = 60
 NATIONAL_ARTICLES = 3  # the same for national articles
-QUOTED_ARTICLES = 4  # best university articles whose single rules are scored too
+# Students ask about their "ortalama"; the reranker does not know what GNO stands for.
+ABBREVIATION, FULL_FORM = re.compile(r"\bGNO\b"), "genel not ortalaması (GNO)"
+QUOTED_ARTICLES = 8  # best university articles whose single rules are scored too
 
 
 @dataclass
@@ -160,8 +162,10 @@ class SynonymExpander:
         query, _ = self.standardize(query)
         q = fold(query)
         added: list[str] = []
-        for pat, terms in self.rules:
-            if pat.search(q):
+        found = [(m.group(0), terms) for pat, terms in self.rules if (m := pat.search(q))]
+        for key, terms in found:
+            # "başka üniversiteye yatay geçiş" is more specific than "yatay geçiş"
+            if not any(key != other and key in other for other, _ in found):
                 added += [t for t in terms if fold(t) not in q and t not in added]
         return (f"{query} ({'; '.join(added)})" if added else query), added
 
@@ -172,13 +176,30 @@ class ArticleRegistry:
             a.id: (d.document, a) for d in docs for a in d.articles
         }
         self.documents = {d.document.id: d for d in docs}
-        self.unpublished: set[str] = set()
+        self.unpublished: set[str] = set()  # hidden by the administrator
+        self.superseded: set[str] = set()  # replaced by a newer document (sources.yaml)
+        # Directives for one subject, used only when the question is about it (sources.yaml).
+        self.only_about: dict[str, list[str]] = {}
+
+    @property
+    def hidden(self) -> set[str]:
+        return self.unpublished | self.superseded
 
     def get(self, article_id: str) -> tuple[Document, Article] | None:
         hit = self.articles.get(article_id)
-        if hit is None or hit[0].id in self.unpublished:
+        if hit is None or hit[0].id in self.hidden:
             return None
         return hit
+
+    def off_topic(self, query: str) -> set[str]:
+        """Documents whose subject the question does not mention. "Mezun olmak için ortalamam
+        kaç olmalı" must not be answered with the average for a double major."""
+        q = fold(query)
+        return {
+            doc_id
+            for doc_id, words in self.only_about.items()
+            if not any(fold(w) in q for w in words)
+        }
 
 
 def _date_int(d: date | None) -> int | None:
@@ -262,11 +283,13 @@ class Retriever:
 
         rules: dict[str, list[tuple[float, QuoteUnit]]] = {}
         # Article aggregation (best chunk per article).
+        off_topic = self.registry.off_topic(expanded)
         art_scores: dict[str, float] = {}
         art_chunks: dict[str, list[str]] = {}
         for cid in chunk_order:
             aid = payloads[cid]["article_id"]
-            if self.registry.get(aid) is None:
+            hit = self.registry.get(aid)
+            if hit is None or hit[0].id in off_topic:
                 continue
             art_chunks.setdefault(aid, []).append(cid)
             art_scores.setdefault(aid, fused[cid])
@@ -284,6 +307,7 @@ class Retriever:
             art_scores = dict(zip(cands, scores, strict=True))
             ranked = sorted(cands, key=lambda a: -art_scores[a])
             debug["reranked"] = len(cands)
+            debug["article_scores"] = {a: round(art_scores[a], 4) for a in ranked[:20]}
             local = [a for a in ranked if self._is_local(a)][:QUOTED_ARTICLES]
             rules = self._score_rules(expanded, local)
             for aid, scored in rules.items():
@@ -337,11 +361,13 @@ class Retriever:
         passages: list[str] = []
         for aid in articles:
             doc, art = self.registry.get(aid)  # type: ignore[misc]
-            title = f" – {art.title}" if art.title else ""
+            title = f" – {self._rule_title(art)}" if art.title else ""
             for u in quote_units(art):
                 pairs.append((aid, u))
                 passages.append(
-                    f"{doc.short_name}, md. {art.display_number}{title}\n{u.text}"[:2000]
+                    f"{doc.short_name}, md. {art.display_number}{title}\n{ABBREVIATION.sub(FULL_FORM, u.text)}"[
+                        :2000
+                    ]
                 )
         if not pairs:
             return {}
@@ -351,6 +377,14 @@ class Retriever:
         for scored in out.values():
             scored.sort(key=lambda x: -x[0])
         return out
+
+    def _rule_title(self, art: Article) -> str | None:
+        """Titles like "Başvuru şartları" occur once per transfer type; only the section says
+        which one this is."""
+        siblings = self.registry.documents[art.document_id].articles
+        if art.section and sum(a.title == art.title for a in siblings) > 1:
+            return f"{art.section.split(' – ')[-1]} – {art.title}"
+        return art.title
 
     def _is_local(self, aid: str) -> bool:
         hit = self.registry.get(aid)

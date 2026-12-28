@@ -467,7 +467,7 @@ def test_model_picks_the_national_rule_and_the_rule_itself_is_shown() -> None:
         llm = FakeLLM("BULUNAMADI", judge=judge)
         assert _svc(llm, arts=[nat]).answer("Tezli kaç dönem?").not_found and len(llm.calls) == 2
     # A fitting university rule needs no choice.
-    uni = _rule_hit(0.8, [(0.8, "1", "Üniversitedeki kural budur.")])
+    uni = _rule_hit(0.93, [(0.93, "1", "Üniversitedeki kural budur.")])
     uni.article.id = "uni:md11"
     llm = FakeLLM("x")
     assert "Üniversitedeki" in _svc(llm, arts=[nat, uni]).answer("Süre?").answer
@@ -519,7 +519,7 @@ def test_amount_question_never_quotes_a_rule_without_the_amount() -> None:
         .answer(q)
         .answer.startswith(f"Yönetmelikteki kural: “{share}”")
     )
-    assert llm.calls == []
+    llm.calls.clear()  # it was asked for its pick, which was no use
     weak = _rule_hit(0.5, [(0.3, "3", share)])
     _svc(llm, arts=[makeup, weak]).answer(q)
     assert llm.calls  # nothing fits closely enough: the model reads both articles
@@ -562,3 +562,62 @@ def test_regulation_is_shown_when_the_senate_rules_only_refer_back_to_it() -> No
     assert "3,00" in answer and "belirlenen şartı" not in answer
     reg.rules = [(0.3, reg.rules[0][1])]  # clearly weaker: the Senate rule stays
     assert "belirlenen şartı" in _svc(FakeLLM("x"), arts=[senate, reg]).answer(q).answer
+
+
+def test_two_documents_with_different_deadlines_are_both_shown() -> None:
+    reg = _rule_hit(0.91, [(0.91, "1", "Muafiyet için en geç bir ay içinde başvurulur.")])
+    other = _senate(0.77, [(0.77, "1", "Muafiyet için en geç 2 (iki) hafta içinde başvurulur.")])
+    svc = _svc(FakeLLM("x"), arts=[reg, other])
+    a = svc.answer("Muafiyet için ne kadar sürede başvurmalıyım?")
+    assert "bir ay" in a.answer and "2 (iki) hafta" in a.answer
+    assert any("kısa olan" in w for w in a.warnings)
+    a = svc.answer("Muafiyet için kime başvurmalıyım?")  # not about time
+    assert "hafta" not in a.answer and not a.warnings
+
+
+def test_rule_replaces_a_written_answer_that_could_not_be_verified() -> None:
+    rule = "Ücretini ödemeyen öğrenci derslere devam edemez."
+    local = _rule_hit(0.51, [(0.51, "3", rule)])
+    national = _ra("7", layer=1, score=0.7, doc_type=DocType.KANUN)  # too close to quote at once
+    llm = FakeLLM("Öğrenci 45 gün hapis yatar [K1].")
+    a = _svc(llm, arts=[national, local], verifier="rule").answer("Ücreti ödemezsem?")
+    assert llm.calls and rule in a.answer and not a.not_found
+    local.rules = [(0.3, local.rules[0][1])]
+    a = _svc(llm, arts=[national, local], verifier="rule").answer("Ücreti ödemezsem?")
+    assert a.not_found
+
+
+def test_application_conditions_come_first_when_asked() -> None:
+    hit = _rule_hit(0.99, [(0.99, "8", "Mezun olabilmesi için ortalama 70 olmalıdır."), (0.98, "6", "Başvurabilmesi için ortalama 2.72 olmalıdır.")])  # fmt: skip
+    a = _svc(FakeLLM("x"), arts=[hit]).answer("Başvurmak için ortalamam kaç olmalı?").answer
+    assert a.index("2.72") < a.index("Mezun")
+
+
+def test_sentences_in_another_script_are_dropped() -> None:
+    raw = "Mazeretsiz girilmeyen sınav sıfır sayılır [K1]. Sonraki dönem için的学习中 ücret [K1]."
+    sentences, _ = _svc(FakeLLM("x"))._check(raw, [_ra("33")])
+    assert [s.text for s in sentences] == ["Mazeretsiz girilmeyen sınav sıfır sayılır [K1]."]
+
+
+def test_directive_on_the_subject_is_shown_next_to_the_regulation() -> None:
+    directive = _senate(0.92, [(0.92, "4", "Yakınının ölümü hâlinde mazeret sınavı verilir.")])
+    directive.document.doc_type = DocType.YONERGE
+    reg = _rule_hit(0.9, [(0.9, "2", "Mazeret sınavı bir defa yapılır.")])
+    a = _svc(FakeLLM("x"), arts=[directive, reg]).answer("Dedem öldü, mazeret sınavı var mı?")
+    assert "ölümü" in a.answer and "bir defa" in a.answer and not a.warnings
+
+
+def test_model_is_asked_when_the_best_university_rule_is_not_sure() -> None:
+    general = "Mazeretli öğrenciye mazeret sınavı açılır."
+    exact = "Mezuniyet sınavı için mazeret sınavı yapılmaz."
+    q = "Mezuniyet sınavına giremezsem mazeret sınavı açılır mı?"
+    hit = _rule_hit(0.83, [(0.83, "1", general), (0.81, "2", exact), (0.4, "3", "Uzak bir kural.")])
+    a = _svc(FakeLLM("x", judge={"secim": [2]}), arts=[hit]).answer(q).answer
+    assert exact in a and general not in a
+    a = (
+        _svc(FakeLLM("x", judge={"secim": [3]}), arts=[hit]).answer(q).answer
+    )  # clearly weaker: ignored
+    assert general in a
+    hit.rules[0] = (0.95, hit.rules[0][1])  # sure: not asked
+    llm = FakeLLM("x", judge={"secim": [2]})
+    assert general in _svc(llm, arts=[hit]).answer(q).answer and llm.calls == []

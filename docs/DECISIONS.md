@@ -361,3 +361,61 @@ Arayüz işlevsel ama düzdü; öğrencinin rahat kullanacağı kartlı ve anima
 - **Doğrulama:** `npm run build` ve `npm run lint` geçti. Ana sayfa, mevzuat tarayıcı ve belge sayfası gerçek API ve gerçek belgelerle (36 belge)
   açılıp gözle kontrol edildi. Cevap ekranı yalnızca geçici bir sahte API ile (yer tutucu metin, depoya girmedi) görüldü; gerçek modelle denenmedi.
   `docs/img/` ekran görüntüleri eski arayüze aittir, gerçek veriyle yeniden alınmalı.
+
+## D-033 · Fırat yönergeleri ve yeni harç kararı (2026-12-27)
+- **Harç kararı:** sistemdeki 2025-2026 kararının yerine 15/8/2026 tarihli 2026-2027 kararı (sayı 11625) eklendi. Eskisi `superseded` listesindedir:
+  dosyası ve indeksi durur (AR deneylerinin etiketleri ona bakar), ama cevaplarda kullanılmaz. Karar her yıl yenilenir ve **elle** değiştirilir.
+  Yıllık karar, giriş yılı seçilse de gizlenmez.
+- **Yönergeler:** öğrencinin en çok soracağı 7 belge eklendi (çift anadal ve yandal, muafiyet ve intibak, staj, haklı ve geçerli nedenler, azami süre,
+  yatay geçiş, başka üniversitenin yaz okulu). Üniversitenin sayfasında öğrenciyle ilgili yaklaşık 60 belge var; eski sürümler, lisansüstü ve Tıp
+  Fakültesi belgeleri alınmadı.
+- **Bilinen çelişki:** muafiyet başvurusu için yönetmelik md. 9/1 bir ay, yönerge md. 5/1 iki hafta der. Norm hiyerarşisinde yönetmelik üsttedir.
+- Ulusal liste 20/12/2026'da taranmıştı: 35 belge alındı, öğrenciyle ilgisi olmayanlar elendi (`data/discovery_report.json`).
+
+**Ölçüm (2026-12-27, `2026-12-27_firat_yonerge`, `2026-12-27_firat_yonerge_sonrasi`):** 14 yeni sorunun 9'unda beklenen bilgi cevapta; 3 cevap yanlış ya da
+konu dışı (y03, y07, y14), 2 soruda yanlış yere "bulunamadı" (y04, y13). Senato soruları 10/10. Eski 60 sorunun 59'u, cevapsız 21 sorunun 18'i. Yeni belge
+eski bir cevabı bozdu: "mezun olmak için ortalama" sorusuna çift anadal şartı (70) gösterildi.
+
+## D-034 · Tek konulu yönergeler, taranmış karar, farklı süreler (2026-12-27)
+D-033 ölçümündeki yanlışların nedenleri ve çözümleri:
+- **Konu dışı yönerge:** çift anadal, yaz okulu, yatay geçiş ve staj belgeleri yalnızca soru o konudan söz ediyorsa kullanılır (`sources.yaml` → `only_about`).
+- **Aynı adlı maddeler:** yatay geçiş yönergesinde "Başvuru şartları" üç kez geçer; hangisi olduğunu bölüm başlığı söyler. Kural puanlanırken bu
+  durumda bölüm adı da verilir. Eşanlamlılarda uzun ifade ("başka üniversiteye yatay geçiş"), içindeki kısa ifadenin yerine geçer.
+- **Taranmış harç kararı:** OCR "%" işaretini "9o" ya da "“e" okumuş, 3., 13., 15., 19., 20. ve 21. maddeler önceki maddenin içinde kalmıştı. İşaret, madde başlıkları
+  ve yanlış okunan fıkra numaraları onarılır (`tidy_ocr_units`); iki yüzde işareti PDF görüntüsünden doğrulandı. Diğer OCR hataları (ör. "almacak") kalabilir.
+- **Farklı süreler:** iki üniversite belgesi aynı iş için farklı süre veriyorsa (muafiyet: yönetmelik bir ay, yönerge iki hafta) ikisi de gösterilir ve
+  kısa olana uyulması söylenir.
+- **Doğrulanamayan cevap:** modelin yazdığı cevaptan geriye bir şey kalmazsa ve uyan bir üniversite kuralı varsa "bulunamadı" yerine o kural gösterilir.
+- Başvuru sorularında başvuru şartı, mezuniyet şartından önce yazılır.
+- **Ölçüm:** `bash scripts/firat_test.sh kisa` (33 soru). İçindeki `firat_yonerge_ayrilmis_12` bu düzeltmelerden sonra yazıldı.
+
+**Ölçüm (`2026-12-27_firat_konu`, 33 soru; cevaplar yapay zekâyla tek tek okundu):** görülmemiş 12 sorunun 9'u doğru; staj sırasında ders (z05) ve ilk
+dönemde yatay geçiş (z10) sorularına ilgisiz kural, yakının ölümü (z08) sorusuna eksik cevap verildi. Bilinen 14 yönerge sorusunun 11'i doğru (yanlış ya da kusurlu:
+y04, y07, y13), bozulan 4 eski sorunun 4'ü düzeldi, cevapsız 3 sorunun 3'ü reddedildi. Otomatik sayım 25/30'dur: y07 ve y13'ü yanlışlıkla doğru, z11'i
+yanlışlıkla yanlış saydı (doğru cevap ikinci bir maddedeydi; veri setine eklendi).
+
+Ölçümden sonra düzeltilenler, **gerçek modelle ölçülmedi**:
+- Model bir cevapta Çinceye geçti ve denetim bunu yakalamadı (y13). Başka alfabeyle yazılmış cümleler artık atılıyor.
+- Yönerge soruya daha iyi uyuyorsa yönetmelik kuralının yanında o da gösterilir (z08).
+- "Bölüm değiştirmek" sorguda "kurum içi yatay geçiş" olur (y04); z05 ve z10 için eşanlamlı eklendi.
+- **Açık:** "azami sürem doldu, tek dersim kaldı" sorusunda doğru bent (md. 7/1-d, sınırsız sınav hakkı) yerine komşu bentler gösteriliyor (y07).
+
+## D-035 · Kural seçimini kayıttan ayarlamak (2026-12-27)
+Görülmemiş 12 yönerge sorusunda 9 doğru (D-034) az bulundu. Her ayar için testi yeniden çalıştırmak yerine 153 Fırat sorusunda bütün kuralların puanı ve modelin
+seçimi bir kez kaydedildi (`scripts/firat_kayit.sh` → `eval/results/firat_kural_kaydi`); ayarlar bu kayıttan hesaplandı.
+- **Görülmemiş 30 + 6 soru** (`firat_ayrilmis3_*`, ayarlardan önce yazıldı; D-034 sistemi): 30 sorunun 25'i doğru, 2'si yanlış (c11, c30), 3'üne yanlış yere
+  "bulunamadı" (c04, c13, c25); cevapsız 6 sorunun 6'sı reddedildi. Doğruların 24'ü alıntı (kayıttan hesap), 1'i modelin yazdığı cevap (c03).
+- **Denenip işe yaramayanlar:** 4 yerine 6, 8 ya da 10 maddenin kurallarını puanlamak sonucu değiştirmedi. Sorguyu eşanlamlı eklemeden puanlamak ve iki puanın
+  ortalaması daha kötüydü. Kuralı her soruda modele seçtirmek 6 ila 10 doğru cevabı bozdu.
+- **Karar:** en iyi üniversite kuralının puanı 0,90'ın altındaysa model de seçer; seçimi `settle_choice` koşuluna uyarsa kullanılır. Kayıtta 1 soruyu düzeltti
+  (c11), hiçbirini bozmadı. Eşik ulusal kurallardakiyle aynıdır. c11 bu kurala bakılırken görüldü; bağımsız kanıt sayılmaz.
+- Reranker "GNO" kısaltmasını bilmediği için puanlamada "genel not ortalaması (GNO)" yazılır; alıntıda metin değişmez. c04, c13 ve c25 için eşanlamlı eklendi.
+  Bu ikisi gerçek modelle ölçülmedi: `bash scripts/firat_test.sh son`. Bu ölçümde artık hiçbir soru "görülmemiş" değildir.
+- **Ayrıştırma:** azami süre yönergesinde çizgisiz yazılmış "MADDE 10 (1)" ayrı madde oldu; staj yönergesindeki "5 / 13" sayfa numaraları metinden çıkarıldı.
+
+**Son denetim (`2026-12-27_firat_son`, 126 + 27 soru, hepsi daha önce görülmüş):** otomatik sayımda 125/126 beklenen bilgi, 25/27 doğru ret; kaynaksız cevap yok, cevap
+başına ortalama 5,7 saniye. Cevaplar yapay zekâyla okundu; otomatik sayımın doğru saydığı üç cevap doğru değildir, gerçek sayı **122/126**'dır:
+- c30 (çift anadalda uzayan süre için katkı payı): yandal kuralı gösterildi. y07 (tek dersi kalan öğrenci): komşu bentler gösterildi.
+- firat-20 (yüksek lisans için ALES): model bu kez doğru kuralın (md. 5/1) yerine tamamlama ve doktora kurallarını seçti; önceki ölçümde doğruydu.
+- z06 (stajdan vazgeçme): yönergenin sonundaki boş taahhüt formu alıntılandı. Boş formlar artık kural sayılmaz; bu düzeltmenin yalnızca birim testi var.
+- z10'da doğru kural var ama önünde ilgisiz bir kural duruyor. Reddedilmeyen iki cevapsız soru vize tarihini soruyor ve cevapta ilgili kural var (md. 3/8).

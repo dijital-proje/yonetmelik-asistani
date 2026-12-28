@@ -25,7 +25,7 @@ from mevzuatai.parse.units import Unit
 DASH = r"[–—\-−]"
 ARTICLE_RE = re.compile(
     rf"^(?P<kind>(?:GEÇİCİ|Geçici|geçici|EK|Ek|ek)\s+)?(?:MADDE|Madde|madde)\s*(?P<no>\d+)?"
-    rf"(?:\s*/\s*(?P<suffix>[A-ZÇĞİÖŞÜ]))?\s*(?:{DASH}|\.(?!\d))\s*(?P<rest>.*)$",
+    rf"(?:\s*/\s*(?P<suffix>[A-ZÇĞİÖŞÜ]))?\s*(?:{DASH}|\.(?!\d)|(?=\(1\)))\s*(?P<rest>.*)$",
     re.S,
 )
 SECTION_RE = re.compile(

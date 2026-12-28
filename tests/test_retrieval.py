@@ -341,3 +341,46 @@ def test_sub_items_stay_with_their_clause() -> None:
     units = quote_units(a)
     assert [u.para for u in units] == ["1/b. a", "1/b. b"]
     assert units[0].text.endswith("2) Sınavda kopyaya teşebbüs etmek.")
+
+
+def test_superseded_document_is_not_used_and_is_configured() -> None:
+    from pathlib import Path
+
+    import yaml
+
+    registry = ArticleRegistry(_uni_docs())
+    registry.superseded = {"firat"}
+    assert registry.get("firat:md1") is None and registry.get("yok:md1") is not None
+    registry.unpublished = set()  # refreshing the administrator's list does not bring it back
+    assert registry.get("firat:md1") is None
+    cfg = yaml.safe_load((Path(__file__).parents[1] / "config/sources.yaml").read_text("utf-8"))
+    assert cfg["superseded"] == ["www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur"]
+
+
+def test_directive_for_one_subject_needs_that_subject_in_the_question() -> None:
+    from mevzuatai.core.config import get_settings
+    from mevzuatai.retrieval.factory import subject_documents
+
+    registry = ArticleRegistry(_uni_docs())
+    registry.only_about = {"firat": ["yandal", "çift anadal"]}
+    assert registry.off_topic("Mezun olmak için ortalamam kaç olmalı?") == {"firat"}
+    assert registry.off_topic("ÇİFT ANADAL için ortalamam kaç olmalı?") == set()
+    assert len(subject_documents(get_settings())) == 4
+
+
+def test_longer_student_phrase_replaces_the_shorter_one() -> None:
+    between, within = "kurumlar arası", "kurum içi"
+    s = SynonymExpander(
+        {"yatay geçiş": [between, within], "başka üniversiteye yatay geçiş": [between]}
+    )
+    assert s.expand("Başka üniversiteye yatay geçiş nasıl?")[1] == [between]
+    assert s.expand("Yatay geçiş nasıl?")[1] == [between, within]
+
+
+def test_blank_forms_are_not_rules() -> None:
+    from mevzuatai.retrieval.quotes import quote_units
+
+    text = "(1) Bu Yönerge kabul tarihinden itibaren uygulanır. Adı Soyadı: Tarih: İmza: Stajımdan 3 gün önce vazgeçeceğimi taahhüt ederim."  # fmt: skip
+    a = Article(id="s:md1", document_id="s", number="1", text="x",
+                paragraphs=[Paragraph(number=1, text=text)])  # fmt: skip
+    assert [u.text for u in quote_units(a)] == ["Bu Yönerge kabul tarihinden itibaren uygulanır."]

@@ -12,6 +12,8 @@ from mevzuatai.parse.structure import strip_notes
 MIN_UNIT = 15  # what is left of repealed clauses ("b)", "Mülga") is not a rule
 MAX_UNIT = 500  # characters; longer paragraphs are divided into clauses or sentences
 _SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÇĞİÖŞÜ])")
+# Blank forms are appended to some directives and end up in their last article.
+_FORM = re.compile(r"Adı\s+Soyadı|İmza\s*:|\.{8,}|…{3,}")
 # A sentence opening like this only makes sense together with the one before it.
 _LEANS = re.compile(r"^(bu|bunlar|bunun|ancak|ayrica|aksi|ayni|soz konusu|soyle)\b")
 
@@ -50,6 +52,8 @@ def quote_units(a: Article) -> list[QuoteUnit]:
     out: list[QuoteUnit] = []
     for p in _joined(a):
         para = p.label or str(p.number)
+        if m := _FORM.search(p.text):
+            p = p.model_copy(update={"text": p.text[: m.start()]})
         text = _tidy(p.text)
         if not text:
             continue

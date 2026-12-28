@@ -34,6 +34,7 @@ def local_candidates(cfg: dict[str, Any]) -> list[Candidate]:
                 layer=int(item["layer"]),
                 institution=item.get("institution", "Belirtilmemiş"),
                 short_name=item.get("short_name"),
+                student_levels=list(item.get("student_levels", [])),
             )
         )
     return out

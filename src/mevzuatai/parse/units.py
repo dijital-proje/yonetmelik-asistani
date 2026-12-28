@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from bs4 import BeautifulSoup, Tag
@@ -101,7 +101,7 @@ def pdf_text_chars(path: Path) -> tuple[int, int]:
 
 # Page numbers and the document-control box some universities print on the first page.
 _PAGE_FURNITURE = re.compile(
-    r"\d{1,4}|Sayfa\s*:?\s*\d+\s*/\s*\d+"
+    r"\d{1,4}|\d{1,3} / \d{2,3}|Sayfa\s*:?\s*\d+\s*/\s*\d+"
     r"|(?:Senato Karar No|İlk Yayın Tarihi|Revizyon Tarihi|Revizyon No)\s*:?\s*[\d./-]*"
 )
 
@@ -209,6 +209,43 @@ def units_from_pdf(path: Path) -> list[Unit]:
 
 
 # --------------------------------------------------------------------------- OCR
+_OCR_PERCENT = re.compile(r"(?<!\S)(?:9o|%o|[“\"]e)\s+(?=\d)")  # Tesseract's readings of "%"
+_INLINE_ARTICLE = re.compile(r"(?<!GEÇİCİ)(?<!EK)\s+(?=MADDE\s+\d+\s*[-–]\s*\(1\))")
+
+
+_PARA_NO = re.compile(r"(?P<first>(?:(?:GEÇİCİ|EK)\s+)?MADDE\s+\d+\s*[-–]\s*)?\((?P<n>\d{1,2})\)")
+
+
+def tidy_ocr_units(units: list[Unit]) -> list[Unit]:
+    """Repair what the page segmentation of scanned decrees gets wrong: a misread percent sign,
+    an article header glued to its title, and a title broken into several units."""
+    out: list[Unit] = []
+    for u in units:
+        for part in _INLINE_ARTICLE.split(_OCR_PERCENT.sub("% ", u.text)):
+            out.append(replace(u, text=part))
+    i = 1
+    while i < len(out):
+        if re.match(r"(?:(?:GEÇİCİ|EK)\s+)?MADDE\s+\d", out[i].text):
+            k = i - 1
+            while k > 0 and out[k].text[:1].islower() and out[k - 1].text[-1:].isalpha():
+                out[k - 1] = replace(out[k - 1], text=f"{out[k - 1].text} {out[k].text}")
+                del out[k]
+                k -= 1
+                i -= 1
+        i += 1
+    # "(4) ... (9) ... (6)": the number between is 5.
+    paras = [(k, m) for k, u in enumerate(out) if (m := _PARA_NO.match(u.text))]
+    last = 0
+    for j, (k, m) in enumerate(paras):
+        n = int(m.group("n"))
+        following = int(paras[j + 1][1].group("n")) if j + 1 < len(paras) else None
+        if not m.group("first") and n != last + 1 and following == last + 2:
+            n = last + 1
+            out[k] = replace(out[k], text=f"({n}){out[k].text[m.end() :]}")
+        last = n
+    return out
+
+
 def units_from_ocr(path: Path, lang: str = "tur", dpi: int = 300) -> tuple[list[Unit], float]:
     """OCR a scanned PDF with Tesseract. Returns (units, mean word confidence 0-100)."""
     import io
@@ -241,7 +278,7 @@ def units_from_ocr(path: Path, lang: str = "tur", dpi: int = 300) -> tuple[list[
                 y1 = max(data["top"][i] + data["height"][i] for i in idxs) * scale
                 units.append(Unit(text=text, page=pno, bbox=(x0, y0, x1, y1)))
     mean_conf = sum(confs) / len(confs) if confs else 0.0
-    return units, mean_conf
+    return tidy_ocr_units(units), mean_conf
 
 
 # --------------------------------------------------------------------------- DOCX

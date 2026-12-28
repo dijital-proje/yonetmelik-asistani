@@ -155,6 +155,62 @@ local_sources:
     doc_type: usul_esas
     layer: 3
     institution: Fırat Üniversitesi
+  # Yönergeler (D-033): üniversitenin "Yönetmelikler ve Yönergeler" sayfasındaki en yeni sürümler (27/12/2026'da bakıldı).
+  - title: Fırat Üniversitesi Çift Anadal ve Yandal Programı Yönergesi  # sayfadaki tarih: 11/11/2025
+    short_name: Fırat Üni. Çift Anadal ve Yandal Yönergesi
+    url: https://www.firat.edu.tr/documents/1762842608.pdf
+    doc_type: yonerge
+    layer: 3
+    institution: Fırat Üniversitesi
+    student_levels: [onlisans, lisans]
+  - title: Fırat Üniversitesi Muafiyet ve İntibak İşlemleri Yönergesi  # sayfadaki tarih: 9/10/2025
+    short_name: Fırat Üni. Muafiyet ve İntibak Yönergesi
+    url: https://www.firat.edu.tr/documents/1759987765.pdf
+    doc_type: yonerge
+    layer: 3
+    institution: Fırat Üniversitesi
+    student_levels: [onlisans, lisans]
+  - title: Fırat Üniversitesi İşletmede Meslek Eğitimi ve Staj Yönergesi  # sayfadaki tarih: 30/6/2025
+    short_name: Fırat Üni. Staj Yönergesi
+    url: https://www.firat.edu.tr/documents/1751264042.pdf
+    doc_type: yonerge
+    layer: 3
+    institution: Fırat Üniversitesi
+    student_levels: [onlisans, lisans]
+  - title: Fırat Üniversitesi Haklı ve Geçerli Nedenler Yönergesi  # sayfadaki tarih: 24/4/2025
+    short_name: Fırat Üni. Haklı ve Geçerli Nedenler Yönergesi
+    url: https://www.firat.edu.tr/documents/1745499263.pdf
+    doc_type: yonerge
+    layer: 3
+    institution: Fırat Üniversitesi
+  - title: Fırat Üniversitesi Önlisans ve Lisans Azami Öğrenim Süre Yönergesi  # sayfadaki tarih: 30/1/2025
+    short_name: Fırat Üni. Azami Öğrenim Süre Yönergesi
+    url: https://www.firat.edu.tr/documents/1738235213.pdf
+    doc_type: yonerge
+    layer: 3
+    institution: Fırat Üniversitesi
+    student_levels: [onlisans, lisans]
+  - title: Fırat Üniversitesi Önlisans ve Lisans Programları Yatay Geçiş Yönergesi  # sayfadaki tarih: 22/9/2023
+    short_name: Fırat Üni. Yatay Geçiş Yönergesi
+    url: https://www.firat.edu.tr/documents/1695379863.pdf
+    doc_type: yonerge
+    layer: 3
+    institution: Fırat Üniversitesi
+    student_levels: [onlisans, lisans]
+  - title: Fırat Üniversitesi Öğrencilerinin Diğer Yükseköğretim Kurumlarının Yaz Okullarından Ders Alma İşlemlerine İlişkin Esaslar  # sayfadaki tarih: 11/11/2025
+    short_name: Fırat Üni. Yaz Okulundan Ders Alma Esasları
+    url: https://www.firat.edu.tr/documents/1762848869.pdf
+    doc_type: usul_esas
+    layer: 3
+    institution: Fırat Üniversitesi
+    student_levels: [onlisans, lisans]
+  # Her yıl yenilenir: yeni karar çıkınca bunu değiştirin, eskisini `superseded` listesine ekleyin.
+  - title: 2026-2027 Eğitim-Öğretim Yılında Yükseköğretim Kurumlarında Cari Hizmet Maliyetlerine Öğrenci Katkısı Olarak Alınacak Katkı Payları ve Öğrenim Ücretlerinin Tespitine Dair Karar (Karar Sayısı 11625)
+    short_name: 2026-2027 Katkı Payı ve Öğrenim Ücreti Kararı
+    url: https://www.resmigazete.gov.tr/eskiler/2026/08/20260815-7.pdf
+    doc_type: cb_karari
+    layer: 1
+    institution: Cumhurbaşkanlığı
   - title: TODO Fakülte yönergesi
     url: TODO
     doc_type: yonerge
@@ -165,3 +221,14 @@ local_sources:
     doc_type: sss
     layer: 4
     institution: TODO Fakülte adı
+
+# Yerine yenisi gelen belgeler: silinmez (eski deneyler bunlara bakar) ama cevaplarda kullanılmaz.
+superseded:
+  - www-2025-2026-egitim-ogretim-yilinda-yuksekogretim-kur
+
+# Tek bir konunun belgeleri: yalnızca soruda bu sözcüklerden biri geçerse kullanılır (D-034).
+only_about:
+  www-firat-universitesi-cift-anadal-ve-yandal-programi: [anadal, ana dal, yandal, yan dal]
+  www-firat-universitesi-ogrencilerinin-diger-yuksekogre: [yaz okul, yaz öğretim, yaz dönem, yazın]
+  www-firat-universitesi-onlisans-ve-lisans-programlari: [geçiş, başka üniversite, başka bir üniversite, nakil]
+  www-firat-universitesi-isletmede-meslek-egitimi-ve-sta: [staj, işletmede, uygulamalı eğitim, mesleki eğitim, meslek eğitimi, iş yeri]
